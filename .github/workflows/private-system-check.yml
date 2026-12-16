@@ -91,6 +91,7 @@ jobs:
           REPORT_TO: ${{ secrets.REPORT_TO }}
           REPORT_FROM: ${{ secrets.REPORT_FROM }}
           ASHARE_HOLDINGS_JSON: ${{ secrets.ASHARE_HOLDINGS_JSON }}
+          ASHARE_T_FRESHNESS_POLICY: ${{ secrets.ASHARE_T_FRESHNESS_POLICY }}
         run: |
           set -euo pipefail
           python3 --version
