@@ -56,6 +56,7 @@ jobs:
           test -f private-source/README.md
           test -f private-source/requirements.txt
           echo "Private repository clone succeeded."
+          echo "Private source commit: $(git -C private-source rev-parse HEAD)"
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
