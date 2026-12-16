@@ -52,7 +52,8 @@ jobs:
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
-          git clone --depth 1 git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          SOURCE_REF="work/strategy-feature-framework-20261216"
+          git clone --depth 1 --branch "$SOURCE_REF" git@github.com:liyinghui0002/a-share-independent-system.git private-source
           test -f private-source/README.md
           test -f private-source/requirements.txt
           echo "Private repository clone succeeded."
