@@ -1,3 +1,3 @@
-Owner-triggered verification marker. This file contains no private source or credentials.
+Owner-triggered verification marker. No private source or credentials are stored here.
 Test-only private source branch: work/strategy-feature-framework-20261216
-Validation request: execute Python 3.11 unit tests and safe CLI checks only; skip live provider smoke, bootstrap capture, notifications and holdings ingestion.
+Validation request: Python 3.11 unit tests plus safe CLI checks only. Skip live provider smoke, bootstrap capture, holdings ingestion, and notifications.
