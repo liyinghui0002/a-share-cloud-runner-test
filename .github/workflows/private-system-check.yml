@@ -3,8 +3,18 @@ name: private-system-readonly-check
 on:
   push:
     branches: [main]
+    paths:
+      - .github/workflows/private-system-check.yml
   workflow_dispatch:
     inputs:
+      source_ref:
+        description: "Private repository branch to validate"
+        required: false
+        default: "work/strategy-feature-framework-20261216"
+        type: choice
+        options:
+          - work/strategy-feature-framework-20261216
+          - main
       run_provider_smoke:
         description: "Run bounded live-source connectivity smoke test"
         required: false
@@ -12,7 +22,6 @@ on:
         type: choice
         options: ["false", "true"]
   schedule:
-    # China Standard Time (UTC+8); GitHub cron is UTC. Holiday guard is in the private app.
     - cron: '24,26,30,31,38,45 1 * * 1-5'
     - cron: '0,5,15,23,30,45 2 * * 1-5'
     - cron: '0,15 3 * * 1-5'
@@ -32,9 +41,11 @@ jobs:
     concurrency:
       group: a-share-runtime-${{ github.ref }}
       cancel-in-progress: false
-    if: (github.actor == 'liyinghui0002' || github.event_name == 'schedule') && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'push' || github.actor == 'liyinghui0002')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    env:
+      SOURCE_REF: ${{ inputs.source_ref || 'work/strategy-feature-framework-20261216' }}
     steps:
       - name: Configure read-only SSH access
         env:
@@ -43,7 +54,7 @@ jobs:
           set -euo pipefail
           test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY secret"; exit 1; }
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          printf '%s\\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
           chmod 600 ~/.ssh/known_hosts
@@ -52,12 +63,25 @@ jobs:
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
-          SOURCE_REF="work/strategy-feature-framework-20261216"
+          case "$SOURCE_REF" in
+            main|work/strategy-feature-framework-20261216) ;;
+            *) echo "Rejected unapproved private source ref"; exit 1 ;;
+          esac
           git clone --depth 1 --branch "$SOURCE_REF" git@github.com:liyinghui0002/a-share-independent-system.git private-source
           test -f private-source/README.md
           test -f private-source/requirements.txt
+          PRIVATE_SHA="$(git -C private-source rev-parse HEAD)"
           echo "Private repository clone succeeded."
-          echo "Private source commit: $(git -C private-source rev-parse HEAD)"
+          echo "Private source ref: $SOURCE_REF"
+          echo "Private source commit: $PRIVATE_SHA"
+          {
+            echo "### Private source under test"
+            echo "- Ref: $SOURCE_REF"
+            echo "- Commit: $PRIVATE_SHA"
+            echo "- Runner workflow commit: ${{ github.sha }}"
+            echo "- Run ID: ${{ github.run_id }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "PRIVATE_SOURCE_SHA=$PRIVATE_SHA" >> "$GITHUB_ENV"
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
@@ -71,10 +95,14 @@ jobs:
           key: ashare-run-ledger-${{ github.run_id }}
           restore-keys: |
             ashare-run-ledger-
-      - name: Run source tests
+      - name: Install private source dependencies
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Run source tests and diagnostics
         working-directory: private-source
         env:
-          # Credentials are injected only from encrypted runner repository secrets.
           SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
           PUSHPLUS_ACCESS_KEY: ${{ secrets.PUSHPLUS_ACCESS_KEY }}
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
@@ -95,27 +123,19 @@ jobs:
         run: |
           set -euo pipefail
           python3 --version
-          python3 -m pip install --disable-pip-version-check -r requirements.txt
-          python3 -m unittest discover -s tests -v
+          python3 -m unittest discover -s tests -v 2>&1 | tee unittest.log
+          echo "- Unit tests: passed" >> "$GITHUB_STEP_SUMMARY"
           python3 -m ashare.cli shadow-start
           python3 -m ashare.cli calendar-check
           python3 -m ashare.cli self-check
           python3 -m ashare.cli demo
-          if [ "${{ github.event_name }}" = "schedule" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
             python3 -m ashare.cli scheduled-run
-          fi
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.run_provider_smoke }}" = "true" ]; then
+          elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "${{ inputs.run_provider_smoke }}" = "true" ]; then
             python3 -m ashare.cli provider-smoke
-          fi
-          if [ "${{ github.event_name }}" = "push" ] && [[ "${{ github.event.head_commit.message }}" == *"[provider-smoke]"* ]]; then
-            # Explicit one-off provider validation; do not also run bootstrap.
-            python3 -m ashare.cli provider-smoke
-          elif [ "${{ github.event_name }}" = "push" ] && [[ "${{ github.event.head_commit.message }}" == *"[test-only]"* ]]; then
-            # Test-only pushes run validation but never capture live data or send notifications.
-            echo "Test-only run: bootstrap and provider smoke intentionally skipped."
-          elif [ "${{ github.event_name }}" = "push" ]; then
-            # Normal pushes perform one bootstrap pass only.
-            python3 -m ashare.cli bootstrap
+          else
+            echo "Validation-only run: no bootstrap, live provider smoke, or notification dispatch."
+            echo "- Runtime mode: validation-only" >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Save non-sensitive run idempotency ledger
         if: always() && hashFiles('private-source/data/run_ledger.jsonl') != ''
