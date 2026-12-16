@@ -29,9 +29,12 @@ permissions:
 
 jobs:
   verify-private-system:
+    concurrency:
+      group: a-share-runtime-${{ github.ref }}
+      cancel-in-progress: false
     if: (github.actor == 'liyinghui0002' || github.event_name == 'schedule') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Configure read-only SSH access
         env:
@@ -57,6 +60,13 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Restore non-sensitive run idempotency ledger
+        uses: actions/cache/restore@v4
+        with:
+          path: private-source/data/run_ledger.jsonl
+          key: ashare-run-ledger-${{ github.run_id }}
+          restore-keys: |
+            ashare-run-ledger-
       - name: Run source tests
         working-directory: private-source
         run: |
@@ -74,6 +84,15 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.run_provider_smoke }}" = "true" ]; then
             python3 -m ashare.cli provider-smoke
           fi
+          if [ "${{ github.event_name }}" = "push" ]; then
+            python3 -m ashare.cli provider-smoke
+          fi
+      - name: Save non-sensitive run idempotency ledger
+        if: always() && hashFiles('private-source/data/run_ledger.jsonl') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: private-source/data/run_ledger.jsonl
+          key: ashare-run-ledger-${{ github.run_id }}
       - name: Remove SSH material
         if: always()
         run: |
