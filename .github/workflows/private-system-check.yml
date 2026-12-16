@@ -76,6 +76,18 @@ jobs:
           SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
           PUSHPLUS_ACCESS_KEY: ${{ secrets.PUSHPLUS_ACCESS_KEY }}
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          PUSHPLUSTOKEN: ${{ secrets.PUSHPLUSTOKEN }}
+          SMTPHOST: ${{ secrets.SMTPHOST }}
+          SMTPPORT: ${{ secrets.SMTPPORT }}
+          SMTPUSER: ${{ secrets.SMTPUSER }}
+          SMTPPASS: ${{ secrets.SMTPPASS }}
+          MAILTO: ${{ secrets.MAILTO }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          REPORT_TO: ${{ secrets.REPORT_TO }}
+          REPORT_FROM: ${{ secrets.REPORT_FROM }}
           ASHARE_HOLDINGS_JSON: ${{ secrets.ASHARE_HOLDINGS_JSON }}
         run: |
           set -euo pipefail
