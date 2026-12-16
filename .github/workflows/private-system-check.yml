@@ -73,6 +73,7 @@ jobs:
       - name: Run source tests
         working-directory: private-source
         env:
+          # Credentials are injected only from encrypted runner repository secrets.
           SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
           PUSHPLUS_ACCESS_KEY: ${{ secrets.PUSHPLUS_ACCESS_KEY }}
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
