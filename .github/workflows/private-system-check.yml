@@ -34,6 +34,10 @@ jobs:
           test -f private-source/README.md
           test -f private-source/requirements.txt
           echo "Private repository clone succeeded."
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - name: Run source tests
         working-directory: private-source
         run: |
