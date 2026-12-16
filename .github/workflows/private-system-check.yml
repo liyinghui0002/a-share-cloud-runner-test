@@ -90,6 +90,7 @@ jobs:
             python3 -m ashare.cli provider-smoke
           fi
           if [ "${{ github.event_name }}" = "push" ]; then
+            python3 -m ashare.cli bootstrap
             python3 -m ashare.cli provider-smoke
           fi
       - name: Save non-sensitive run idempotency ledger
