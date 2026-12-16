@@ -1,4 +1,5 @@
 name: private-system-readonly-check
+# Canonical private checkout uses the existing read-only SSH deploy key secret ASHARE_PRIVATE_REPO_KEY; no PAT or ASHARE_READ_TOKEN is required.
 
 on:
   push:
