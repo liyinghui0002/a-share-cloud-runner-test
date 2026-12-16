@@ -74,6 +74,8 @@ jobs:
         working-directory: private-source
         env:
           SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+          PUSHPLUS_ACCESS_KEY: ${{ secrets.PUSHPLUS_ACCESS_KEY }}
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
           ASHARE_HOLDINGS_JSON: ${{ secrets.ASHARE_HOLDINGS_JSON }}
         run: |
           set -euo pipefail
