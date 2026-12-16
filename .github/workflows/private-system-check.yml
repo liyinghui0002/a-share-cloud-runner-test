@@ -45,6 +45,9 @@ jobs:
           python3 --version
           python3 -m pip install --disable-pip-version-check -r requirements.txt
           python3 -m unittest discover -s tests -v
+          python3 -m ashare.cli shadow-start
+          python3 -m ashare.cli self-check
+          python3 -m ashare.cli demo
       - name: Remove SSH material
         if: always()
         run: |
