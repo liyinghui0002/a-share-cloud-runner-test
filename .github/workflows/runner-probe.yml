@@ -1,0 +1,28 @@
+name: public-runner-probe
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Show runner environment
+        run: |
+          echo "RUNNER_OS=$RUNNER_OS"
+          python --version
+          python -c "import platform; print('PLATFORM=' + platform.platform())"
+      - name: Run isolated tests
+        run: python runner_probe.py
