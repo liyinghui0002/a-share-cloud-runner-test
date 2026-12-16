@@ -93,8 +93,10 @@ jobs:
             python3 -m ashare.cli provider-smoke
           fi
           if [ "${{ github.event_name }}" = "push" ]; then
+            # One live-source pass per push. provider-smoke is manual-only because it
+            # repeats the same upstream calls immediately after bootstrap and can
+            # amplify transient rate limits/timeouts.
             python3 -m ashare.cli bootstrap
-            python3 -m ashare.cli provider-smoke
           fi
       - name: Save non-sensitive run idempotency ledger
         if: always() && hashFiles('private-source/data/run_ledger.jsonl') != ''
