@@ -92,10 +92,11 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.run_provider_smoke }}" = "true" ]; then
             python3 -m ashare.cli provider-smoke
           fi
-          if [ "${{ github.event_name }}" = "push" ]; then
-            # One live-source pass per push. provider-smoke is manual-only because it
-            # repeats the same upstream calls immediately after bootstrap and can
-            # amplify transient rate limits/timeouts.
+          if [ "${{ github.event_name }}" = "push" ] && [[ "${{ github.event.head_commit.message }}" == *"[provider-smoke]"* ]]; then
+            # Explicit one-off provider validation; do not also run bootstrap.
+            python3 -m ashare.cli provider-smoke
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            # Normal pushes perform one bootstrap pass only.
             python3 -m ashare.cli bootstrap
           fi
       - name: Save non-sensitive run idempotency ledger
