@@ -1,1 +1,0 @@
-One-time trigger: validate the latest private A-share repository commit using the existing owner-guarded read-only workflow. No secrets or strategy source are stored here.
