@@ -69,6 +69,9 @@ jobs:
             ashare-run-ledger-
       - name: Run source tests
         working-directory: private-source
+        env:
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+          ASHARE_HOLDINGS_JSON: ${{ secrets.ASHARE_HOLDINGS_JSON }}
         run: |
           set -euo pipefail
           python3 --version
