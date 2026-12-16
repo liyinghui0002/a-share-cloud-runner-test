@@ -1,2 +1,0 @@
-Purpose: trigger the owner-guarded read-only validation workflow for the private A-share system after the market-regime-aware schedule configuration update.
-Scope: read-only clone and tests only. No live market data, no production scheduler, no trading, no secrets.
