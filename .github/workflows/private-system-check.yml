@@ -1,0 +1,45 @@
+name: private-system-readonly-check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-private-system:
+    if: github.actor == 'liyinghui0002' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Configure read-only SSH access
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY secret"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout private source (read-only deploy key)
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          test -f private-source/README.md
+          test -f private-source/requirements.txt
+          echo "Private repository clone succeeded."
+      - name: Run source tests
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          python3 --version
+          python3 -m pip install --disable-pip-version-check -r requirements.txt
+          python3 -m unittest discover -s tests -v
+      - name: Remove SSH material
+        if: always()
+        run: |
+          rm -f ~/.ssh/id_ed25519
