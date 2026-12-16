@@ -52,7 +52,8 @@ jobs:
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
-          git clone --depth 1 git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          SOURCE_REF="work/strategy-feature-framework-20261216"
+          git clone --depth 1 --branch "$SOURCE_REF" git@github.com:liyinghui0002/a-share-independent-system.git private-source
           test -f private-source/README.md
           test -f private-source/requirements.txt
           echo "Private repository clone succeeded."
@@ -108,6 +109,9 @@ jobs:
           if [ "${{ github.event_name }}" = "push" ] && [[ "${{ github.event.head_commit.message }}" == *"[provider-smoke]"* ]]; then
             # Explicit one-off provider validation; do not also run bootstrap.
             python3 -m ashare.cli provider-smoke
+          elif [ "${{ github.event_name }}" = "push" ] && [[ "${{ github.event.head_commit.message }}" == *"[test-only]"* ]]; then
+            # Test-only branch validation: never capture live market data or send notifications.
+            echo "Test-only run: bootstrap and provider smoke intentionally skipped."
           elif [ "${{ github.event_name }}" = "push" ]; then
             # Normal pushes perform one bootstrap pass only.
             python3 -m ashare.cli bootstrap
