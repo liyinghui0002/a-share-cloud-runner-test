@@ -63,7 +63,9 @@ jobs:
       - name: Restore non-sensitive run idempotency ledger
         uses: actions/cache/restore@v4
         with:
-          path: private-source/data/run_ledger.jsonl
+          path: |
+            private-source/data/run_ledger.jsonl
+            private-source/data/notification_ledger.jsonl
           key: ashare-run-ledger-${{ github.run_id }}
           restore-keys: |
             ashare-run-ledger-
