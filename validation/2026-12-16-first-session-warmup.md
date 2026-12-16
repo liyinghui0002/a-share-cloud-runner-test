@@ -1,0 +1,5 @@
+# First-session warmup validation trigger
+
+This non-sensitive marker triggers the owner-guarded read-only runner to clone the latest private A-share system and execute its tests, bootstrap capture, and bounded provider smoke checks.
+
+No strategy source, holdings, raw market data, or credentials are stored in this public repository.
