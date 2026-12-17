@@ -1,4 +1,5 @@
 name: private-system-readonly-check
+# Forward outcome labels use the capture-availability timestamp and exclude any source bars later than that timestamp.
 # Candidate-T forward-path outcomes are now appended from later captured bars; labels remain separate from user trades and source verification.
 # Persistent market-event versions now transition through EvidenceBus; event bus, research directives and company-history heartbeat are carried in the shared rolling cache.
 # Full source validation runs on push/manual and once weekly; scheduled business tasks run only in ashare-runtime.yml.
