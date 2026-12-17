@@ -28,6 +28,7 @@ name: private-system-readonly-check
 # Scheduler unit tests use a no-op sleeper so the 15-second production spacing policy does not slow deterministic CI fixtures.
 # Candidate T outcome tests are placed inside unittest discovery classes, not after the direct-execution guard.
 # Candidate pool lifecycle events preserve enter/exit/re-entry lineage in the research journal.
+# Candidate pool lifecycle writes are isolated from selection-to-T handoff failures and checked by unit-check.
 
 on:
   push:
