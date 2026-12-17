@@ -166,6 +166,8 @@ jobs:
             private-source/governance/ledger/outcomes.jsonl
             private-source/governance/ledger/AUTO_OUTCOME_INDEX.md
             private-source/governance/ledger/LEARNING_REVIEW.md
+            private-source/governance/ledger/AUTO_ERROR_CASES.md
+            private-source/governance/ledger/AUTO_SUCCESS_CASES.md
           if-no-files-found: warn
           retention-days: 90
       - name: Record tested source revision
