@@ -1,4 +1,5 @@
 name: private-system-readonly-check
+# Regression coverage now exercises failure-pool enter and verified requalification exit through the scheduled strategy runtime.
 # Evidence-backed strategy failure pools now append non-qualified samples and close them on later verified qualification; validate isolated lifecycle writes.
 # Candidate-T outcome labels require contiguous same-session forward bars, with explicit A-share lunch-resume handling.
 # Candidate observation reference_price/reference_bar_at fields are now declared with backward-compatible defaults; revalidate the corrected dataclass contract.
