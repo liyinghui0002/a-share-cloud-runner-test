@@ -169,7 +169,7 @@ jobs:
             private-source/data/research_directives.jsonl
             private-source/data/company_history_heartbeat.jsonl
             private-source/data/monthly_review_archive.jsonl
-          key: ashare-run-ledger-${{ github.run_id }}
+          key: ashare-run-ledger-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             ashare-run-ledger-
       - name: Install private source dependencies
@@ -231,7 +231,7 @@ jobs:
             private-source/data/research_directives.jsonl
             private-source/data/company_history_heartbeat.jsonl
             private-source/data/monthly_review_archive.jsonl
-          key: ashare-run-ledger-${{ github.run_id }}
+          key: ashare-run-ledger-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Remove SSH material
         if: always()
         run: |
