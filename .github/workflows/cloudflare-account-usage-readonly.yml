@@ -1,0 +1,102 @@
+name: Cloudflare account plan and Workers AI usage read-only audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/cloudflare-account-usage-readonly.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-account-usage-readonly
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      FROM_DATE: "2026-12-16"
+      TO_DATE: "2026-12-17"
+    steps:
+      - name: Validate secret presence
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -n "${CF_API_TOKEN:-}" ]] || { echo "CF_API_TOKEN missing"; exit 2; }
+          [[ "${CF_ACCOUNT_ID:-}" =~ ^[a-fA-F0-9]{32}$ ]] || { echo "CF_ACCOUNT_ID missing or invalid"; exit 2; }
+          echo "Required secret presence and Account ID format checks passed."
+
+      - name: Read account subscription and plan (GET only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="$(curl --silent --show-error \
+            --output /tmp/cf-subscriptions.json \
+            --write-out '%{http_code}' \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/subscriptions?per_page=50" \
+            --header "Authorization: Bearer $CF_API_TOKEN")"
+          echo "Account subscriptions endpoint HTTP $code"
+          if [[ "$code" == "200" ]] && jq -e '.success == true' /tmp/cf-subscriptions.json >/dev/null; then
+            jq -c '{success, subscriptions: [(.result // [])[] | {id, state, price, currency, frequency, rate_plan: {id: .rate_plan.id, public_name: .rate_plan.public_name, scope: .rate_plan.scope}, current_period_start, current_period_end}]}' /tmp/cf-subscriptions.json
+            jq -r '["## Account subscriptions / plan","HTTP 200",""] , ((.result // [])[] | ["- Plan: " + (.rate_plan.public_name // .rate_plan.id // "unknown") + "; state=" + (.state // "unknown") + "; price=" + ((.price // "unknown")|tostring) + " " + (.currency // ""), "- Period: " + (.current_period_start // "unknown") + " to " + (.current_period_end // "unknown")]) | .[]' /tmp/cf-subscriptions.json >> "$GITHUB_STEP_SUMMARY"
+          else
+            jq -c '{success, errors: ((.errors // []) | map({code, message}))}' /tmp/cf-subscriptions.json 2>/dev/null || true
+            echo "- Subscription/plan details unavailable through this token; check Billing Read permission." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Read billable usage including Workers AI (GET only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="$(curl --silent --show-error --get \
+            --output /tmp/cf-billable-usage.json \
+            --write-out '%{http_code}' \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/billable/usage" \
+            --header "Authorization: Bearer $CF_API_TOKEN" \
+            --data-urlencode "from=$FROM_DATE" \
+            --data-urlencode "to=$TO_DATE")"
+          echo "Billable usage endpoint HTTP $code"
+          if [[ "$code" == "200" ]] && jq -e '.success == true' /tmp/cf-billable-usage.json >/dev/null; then
+            jq -c '{success, records: [(.result // [])[] | select(((.x_ProductFamilyName // "") + " " + (.x_BillableMetricName // "") + " " + (.ChargeDescription // "")) | test("workers ai|neurons"; "i")) | {ChargePeriodStart, ChargePeriodEnd, ChargeDescription, ConsumedQuantity, ConsumedUnit, x_BillableMetricName, x_ProductFamilyName}]}' /tmp/cf-billable-usage.json
+            echo "- Billable usage query: HTTP 200; matching Workers AI/Neurons rows follow in the job log." >> "$GITHUB_STEP_SUMMARY"
+          else
+            jq -c '{success, errors: ((.errors // []) | map({code, message}))}' /tmp/cf-billable-usage.json 2>/dev/null || true
+            echo "- Billable usage unavailable through this token; check Billing Read permission or endpoint entitlement." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Read Workers AI analytics (GraphQL query; read-only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          query='query WorkersAIUsage { viewer { accounts(filter: {accountTag: "'$CF_ACCOUNT_ID'"}) { aiInferenceAdaptiveGroups(limit: 50, filter: {date_geq: "'$FROM_DATE'", date_leq: "'$TO_DATE'"}) { count sum { totalNeurons totalInputTokens totalOutputTokens } dimensions { modelId date requestSource } } } } }'
+          payload="$(jq -nc --arg query "$query" '{query:$query}')"
+          code="$(curl --silent --show-error \
+            --output /tmp/cf-ai-analytics.json \
+            --write-out '%{http_code}' \
+            "https://api.cloudflare.com/client/v4/graphql" \
+            --header "Authorization: Bearer $CF_API_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data "$payload")"
+          echo "Workers AI GraphQL analytics HTTP $code"
+          if [[ "$code" == "200" ]] && jq -e '(.errors // []) | length == 0' /tmp/cf-ai-analytics.json >/dev/null; then
+            jq -c '{data: [.data.viewer.accounts[]?.aiInferenceAdaptiveGroups[]? | {count, sum, dimensions}]}' /tmp/cf-ai-analytics.json
+            echo "- Workers AI GraphQL analytics: HTTP 200; usage rows are in the job log." >> "$GITHUB_STEP_SUMMARY"
+          else
+            jq -c '{errors: ((.errors // []) | map({message}))}' /tmp/cf-ai-analytics.json 2>/dev/null || true
+            echo "- Workers AI analytics unavailable; likely missing Account Analytics Read or dataset access. This is separate from model-schema permission." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Record read-only safety boundary
+        if: always()
+        run: |
+          {
+            echo ""
+            echo "All Cloudflare calls in this workflow are read-only: GET subscriptions, GET billable usage, and a GraphQL query operation. No model inference, resource creation, resource update, deletion, or billing change was performed."
+            echo "Date window: $FROM_DATE through $TO_DATE."
+          } >> "$GITHUB_STEP_SUMMARY"
