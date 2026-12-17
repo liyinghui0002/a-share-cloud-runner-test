@@ -32,6 +32,22 @@ jobs:
           [[ "${CF_ACCOUNT_ID:-}" =~ ^[a-fA-F0-9]{32}$ ]] || { echo "CF_ACCOUNT_ID missing or invalid"; exit 2; }
           echo "Required secret presence and Account ID format checks passed."
 
+      - name: Inspect current token permission scopes (GET only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="$(curl --silent --show-error \
+            --output /tmp/cf-token-verify.json \
+            --write-out '%{http_code}' \
+            "https://api.cloudflare.com/client/v4/user/tokens/verify" \
+            --header "Authorization: Bearer $CF_API_TOKEN")"
+          echo "Token verification endpoint HTTP $code"
+          if [[ "$code" == "200" ]] && jq -e '.success == true' /tmp/cf-token-verify.json >/dev/null; then
+            jq -c '{success, status: .result.status, permission_groups: [(.result.policies // [])[]?.permission_groups[]?.name] | unique}' /tmp/cf-token-verify.json
+          else
+            jq -c '{success, errors: ((.errors // []) | map({code, message}))}' /tmp/cf-token-verify.json 2>/dev/null || true
+          fi
+
       - name: Read account subscription and plan (GET only)
         shell: bash
         run: |
@@ -85,8 +101,8 @@ jobs:
             --data "$payload")"
           echo "Workers AI GraphQL analytics HTTP $code"
           if [[ "$code" == "200" ]] && jq -e '(.errors // []) | length == 0' /tmp/cf-ai-analytics.json >/dev/null; then
-            jq -c '{data: [.data.viewer.accounts[]?.aiInferenceAdaptiveGroups[]? | {count, sum, dimensions}]}' /tmp/cf-ai-analytics.json
-            echo "- Workers AI GraphQL analytics: HTTP 200; usage rows are in the job log." >> "$GITHUB_STEP_SUMMARY"
+            jq -c '{account_count: ((.data.viewer.accounts // []) | length), accounts: [(.data.viewer.accounts // [])[] | {group_count: (.aiInferenceAdaptiveGroups // [] | length), groups: [(.aiInferenceAdaptiveGroups // [])[] | {count, sum, dimensions}]}]}' /tmp/cf-ai-analytics.json
+            echo "- Workers AI GraphQL analytics: HTTP 200; account and group counts are in the job log. Empty groups indicate no matching analytics rows in the selected window, not a measured billing balance." >> "$GITHUB_STEP_SUMMARY"
           else
             jq -c '{errors: ((.errors // []) | map({message}))}' /tmp/cf-ai-analytics.json 2>/dev/null || true
             echo "- Workers AI analytics unavailable; likely missing Account Analytics Read or dataset access. This is separate from model-schema permission." >> "$GITHUB_STEP_SUMMARY"
