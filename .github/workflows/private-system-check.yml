@@ -1,3 +1,4 @@
+# Re-run after moving source_pool_ids normalization to Candidate-T readback only; Position-T journal schema remains unchanged.
 # Re-run after correcting CandidateT source-pool field placement and stale exchange-calendar fixture; keep full assertions unchanged.
 # 2026-12-18 regression: validate early observation-pool Candidate-T handoff, calibrated freshness and point-in-time evidence isolation against the current private branch.
 # Re-run all strategy-owned pool invalidation paths after correcting globally monotonic lifecycle fixture timestamps.
