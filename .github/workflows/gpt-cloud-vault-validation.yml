@@ -33,6 +33,7 @@ jobs:
           ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
           chmod 600 ~/.ssh/known_hosts
       - name: Checkout private Cloud Vault source (read-only)
+        id: private_checkout
         env:
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
@@ -48,8 +49,64 @@ jobs:
         working-directory: private-source/cloud-vault
         run: node --check src/index.js
       - name: Run complete Cloud Vault Worker and SQLite test suite
+        id: worker_tests
         working-directory: private-source/cloud-vault
         run: node --test tests/worker.test.mjs
+      - name: Test automatic governance outcome capture
+        id: governance_tests
+        if: always() && steps.private_checkout.outcome == 'success'
+        working-directory: private-source
+        run: node --test governance/tests/record-outcome.test.mjs
+      - name: Capture sanitized workflow outcome
+        if: always() && steps.private_checkout.outcome == 'success'
+        working-directory: private-source
+        env:
+          WORKER_TEST_OUTCOME: ${{ steps.worker_tests.outcome }}
+          GOVERNANCE_TEST_OUTCOME: ${{ steps.governance_tests.outcome }}
+          SOURCE_REPO_NAME: ${{ env.SOURCE_REPO }}
+          SOURCE_REF_NAME: ${{ env.SOURCE_REF }}
+          SOURCE_REVISION: ${{ env.PRIVATE_SOURCE_SHA }}
+          ACTION_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if [ "$WORKER_TEST_OUTCOME" = "success" ] && [ "$GOVERNANCE_TEST_OUTCOME" = "success" ]; then
+            RESULT=success
+            SUMMARY="Cloud Vault and governance suites passed"
+          else
+            RESULT=failure
+            SUMMARY="One or more validation suites failed"
+          fi
+          mkdir -p /tmp/governance-input
+          cat > /tmp/governance-input/event.json <<EOF
+          {
+            "event_id": "github-run-$ACTION_RUN_ID",
+            "occurred_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "outcome": "$RESULT",
+            "task": "Cloud Vault public-runner validation",
+            "summary": "$SUMMARY",
+            "source": "github-actions",
+            "repository": "$SOURCE_REPO_NAME",
+            "revision": "$SOURCE_REVISION",
+            "run_id": "$ACTION_RUN_ID",
+            "evidence": [
+              "worker_tests=$WORKER_TEST_OUTCOME",
+              "governance_tests=$GOVERNANCE_TEST_OUTCOME",
+              "source_ref=$SOURCE_REF_NAME"
+            ],
+            "recurrence_key": "cloud-vault-validation"
+          }
+          EOF
+          node governance/record-outcome.mjs --input /tmp/governance-input/event.json --out-dir governance/ledger
+      - name: Upload sanitized governance outcome artifact
+        if: always() && steps.private_checkout.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: governance-outcome-${{ github.run_id }}
+          path: |
+            private-source/governance/ledger/outcomes.jsonl
+            private-source/governance/ledger/AUTO_OUTCOME_INDEX.md
+          if-no-files-found: warn
+          retention-days: 90
       - name: Record tested source revision
         run: |
           {
