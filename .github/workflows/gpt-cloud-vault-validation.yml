@@ -1,10 +1,6 @@
 name: gpt-cloud-vault-validation
 on:
-  # One-shot assistant-triggered run via a dedicated marker file in the public runner repo.
-  push:
-    paths:
-      - ".github/dispatch/gpt-cloud-vault-validation.once"
-  # Manual fallback.
+  # Manual-only fallback; assistant-triggered run has completed.
   workflow_dispatch:
     inputs:
       source_ref:
