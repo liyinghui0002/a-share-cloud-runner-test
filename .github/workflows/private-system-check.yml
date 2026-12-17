@@ -1,4 +1,5 @@
 name: private-system-readonly-check
+# Validate the candidate-T runtime fix: preserve record evidence/IDs separately from boolean append results.
 # Diagnose and verify candidate-T sample-pool runtime integration after the first runtime regression exposed a missing entry event.
 # Runtime integration tests now cover snapshot-linked held-T and holdings-independent non-held candidate-T pool entry paths.
 # Final regression also asserts that generic/unverified evidence cannot close a failure sample; only verified evidence may resolve it.
