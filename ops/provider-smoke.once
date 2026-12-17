@@ -1,2 +1,2 @@
 validation_only=true
-recheck=cli-parser-and-cron-audit
+recheck=parser-indentation-fix
