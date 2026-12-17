@@ -4,6 +4,7 @@ name: private-system-readonly-check
 # Unverified Tencent snapshot flow fields are carried as lead context only; they never satisfy capital-acceptance gates.
 # Manual run_provider_smoke=true performs bounded read-only Sina/Eastmoney 5m/30m endpoint checks; OHLC agreement never grants source trust.
 # One-shot smoke marker is removed after use; daily Eastmoney flow adapter stays unconnected until live source/units review.
+# Eastmoney daily-flow adapter is fixture-tested only; no live flow retry occurs during the Push2 cooldown window.
 
 on:
   push:
