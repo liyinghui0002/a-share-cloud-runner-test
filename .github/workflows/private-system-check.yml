@@ -30,6 +30,7 @@ name: private-system-readonly-check
 # Candidate pool lifecycle events preserve enter/exit/re-entry lineage in the research journal.
 # Candidate pool lifecycle writes are isolated from selection-to-T handoff failures and checked by unit-check.
 # Research directives now carry append-only module claim, completion, failure and retry receipts; validate owner and event lineage.
+# Latest directive receipt revision adds idempotent retries, chronological event guards, and explicit completeness inventory coverage.
 
 on:
   push:
