@@ -73,6 +73,7 @@ jobs:
     timeout-minutes: 25
     env:
       SOURCE_REF: ${{ inputs.source_ref || 'work/strategy-feature-framework-20261216' }}
+      ASHARE_RUN_MODE: ${{ github.event_name == 'schedule' && 'production_shadow' || 'validation' }}
     steps:
       - name: Checkout public runner workflow source
         uses: actions/checkout@v4
@@ -175,6 +176,7 @@ jobs:
           echo "- Unit tests: passed" >> "$GITHUB_STEP_SUMMARY"
           python3 -m ashare.cli shadow-start
           python3 -m ashare.cli calendar-check
+          python3 -m ashare.cli execution-context
           python3 -m ashare.cli self-check
           python3 -m ashare.cli unit-check
           echo "- Deterministic unit-check: passed" >> "$GITHUB_STEP_SUMMARY"
