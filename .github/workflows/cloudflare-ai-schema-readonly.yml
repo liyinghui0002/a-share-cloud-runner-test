@@ -1,0 +1,58 @@
+name: Cloudflare Workers AI schema read-only check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/cloudflare-ai-schema-readonly.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-ai-schema-readonly
+  cancel-in-progress: false
+
+jobs:
+  schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      CF_MODEL: "@cf/meta/llama-3.1-8b-instruct"
+    steps:
+      - name: Validate required secret presence without revealing values
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -n "${CF_API_TOKEN:-}" ]] || { echo "CF_API_TOKEN missing"; exit 2; }
+          [[ "${CF_ACCOUNT_ID:-}" =~ ^[a-fA-F0-9]{32}$ ]] || { echo "CF_ACCOUNT_ID missing or invalid"; exit 2; }
+          echo "Required secret presence and account-id format checks passed."
+
+      - name: Read Workers AI model schema (GET only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="$(curl --silent --show-error --get \
+            --output /tmp/cf-model-schema.json \
+            --write-out '%{http_code}' \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/ai/models/schema" \
+            --header "Authorization: Bearer $CF_API_TOKEN" \
+            --data-urlencode "model=$CF_MODEL")"
+          if [[ "$code" != "200" ]] || ! jq -e '.success == true and (.result.input.type == "object") and (.result.output.type == "object")' /tmp/cf-model-schema.json >/dev/null; then
+            echo "Workers AI model schema read failed; HTTP status: $code. Response body suppressed."
+            exit 3
+          fi
+          input_type="$(jq -r '.result.input.type' /tmp/cf-model-schema.json)"
+          output_type="$(jq -r '.result.output.type' /tmp/cf-model-schema.json)"
+          echo "Workers AI schema read passed: model=$CF_MODEL; input_type=$input_type; output_type=$output_type."
+          {
+            echo "## Workers AI read-only schema check"
+            echo "- Model: $CF_MODEL"
+            echo "- Schema endpoint: HTTP $code"
+            echo "- Input schema type: $input_type"
+            echo "- Output schema type: $output_type"
+            echo "- Operation: GET only; no inference and no Cloudflare resource changes."
+          } >> "$GITHUB_STEP_SUMMARY"
