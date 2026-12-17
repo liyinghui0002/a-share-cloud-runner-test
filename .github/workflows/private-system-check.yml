@@ -7,6 +7,7 @@ name: private-system-readonly-check
 # Eastmoney daily-flow adapter is fixture-tested only; no live flow retry occurs during the Push2 cooldown window.
 # Company-history vault accepts announced-before-effective events and resolves ST episode states by as-of availability.
 # Seed dossier data is append-only and carries partial coverage; tests assert no false-complete ST count or delisting status.
+# Company-history JSONL IDs are generated from the canonical model stable-key schema and are verified by seed-data tests.
 
 on:
   push:
