@@ -1,3 +1,4 @@
+# Re-run after correcting CandidateT source-pool field placement and stale exchange-calendar fixture; keep full assertions unchanged.
 # 2026-12-18 regression: validate early observation-pool Candidate-T handoff, calibrated freshness and point-in-time evidence isolation against the current private branch.
 # Re-run all strategy-owned pool invalidation paths after correcting globally monotonic lifecycle fixture timestamps.
 # Validate runtime append/readback and exact previous-event lineage for every strategy-owned pool invalidation rule.
