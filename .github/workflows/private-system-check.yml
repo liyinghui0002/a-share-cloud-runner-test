@@ -11,6 +11,7 @@ name: private-system-readonly-check
 # Recovery preflight calendar marker follows the exact policy wording: official exchange trading calendar.
 # The 09:00 Asia/Shanghai warmup has a one-hour runtime catch-up window in case GitHub scheduled events are delayed.
 # Candidate T observations now have a separate append-only journal contract without holdings or trade-feedback dependency; validate it on each source update.
+# Candidate T classification now has a pure holdings-independent 5m/30m observation path; full tests verify no user trade-feedback prerequisite.
 
 on:
   push:
