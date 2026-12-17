@@ -1,4 +1,3 @@
-# 2026-12-18 exact-head regression: test primary tiered-scanner handoff of current-session tick pressure and absorption leads.
 # Final exact-HEAD regression: verify legacy Position-T journal cache compatibility after the Candidate-T lineage schema correction.
 # Re-run after moving source_pool_ids normalization to Candidate-T readback only; Position-T journal schema remains unchanged.
 # Re-run after correcting CandidateT source-pool field placement and stale exchange-calendar fixture; keep full assertions unchanged.
