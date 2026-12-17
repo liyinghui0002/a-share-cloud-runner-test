@@ -60,6 +60,7 @@ jobs:
         working-directory: private-source
         run: node --test governance/tests/*.test.mjs
       - name: Restore recent sanitized outcome history
+        id: restore_history
         if: always() && steps.private_checkout.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -85,12 +86,36 @@ jobs:
             [ -n "$artifact_id" ] || continue
             if curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id/zip" -o "/tmp/prior-outcomes/$artifact_id.zip"; then
               unzip -p "/tmp/prior-outcomes/$artifact_id.zip" outcomes.jsonl >> /tmp/prior-outcomes/all.jsonl || echo "Skipped unreadable artifact $artifact_id"
+              printf "\\n" >> /tmp/prior-outcomes/all.jsonl
             else
               echo "Skipped unavailable artifact $artifact_id"
             fi
           done < /tmp/artifact-ids.txt
           if [ -s /tmp/prior-outcomes/all.jsonl ]; then
-            jq -sc 'unique_by(.event_id) | sort_by(.occurred_at)[]' /tmp/prior-outcomes/all.jsonl > private-source/governance/ledger/outcomes.jsonl
+            python3 - <<'PY'
+          import json
+          from pathlib import Path
+          source = Path("/tmp/prior-outcomes/all.jsonl")
+          rows = {}
+          skipped = 0
+          for raw in source.read_text(encoding="utf-8").splitlines():
+              line = raw.strip()
+              while line.endswith("\\\\n"):
+                  line = line[:-2]
+              if not line:
+                  continue
+              try:
+                  event = json.loads(line)
+              except json.JSONDecodeError:
+                  skipped += 1
+                  continue
+              if event.get("event_id"):
+                  rows[event["event_id"]] = event
+          ordered = sorted(rows.values(), key=lambda x: x.get("occurred_at", ""))
+          target = Path("private-source/governance/ledger/outcomes.jsonl")
+          target.write_text("".join(json.dumps(x, ensure_ascii=False) + "\\n" for x in ordered), encoding="utf-8")
+          print("Merged historical events:", len(ordered), "skipped malformed lines:", skipped)
+          PY
           fi
           echo "Restored $(wc -l < private-source/governance/ledger/outcomes.jsonl) historical outcome events."
       - name: Capture sanitized workflow outcome
@@ -99,18 +124,22 @@ jobs:
         env:
           WORKER_TEST_OUTCOME: ${{ steps.worker_tests.outcome }}
           GOVERNANCE_TEST_OUTCOME: ${{ steps.governance_tests.outcome }}
+          HISTORY_RESTORE_OUTCOME: ${{ steps.restore_history.outcome }}
           SOURCE_REPO_NAME: ${{ env.SOURCE_REPO }}
           SOURCE_REF_NAME: ${{ env.SOURCE_REF }}
           SOURCE_REVISION: ${{ steps.private_checkout.outputs.source_revision }}
           ACTION_RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
-          if [ "$WORKER_TEST_OUTCOME" = "success" ] && [ "$GOVERNANCE_TEST_OUTCOME" = "success" ]; then
-            RESULT=success
-            SUMMARY="Cloud Vault and governance suites passed"
-          else
+          if [ "$WORKER_TEST_OUTCOME" != "success" ] || [ "$GOVERNANCE_TEST_OUTCOME" != "success" ]; then
             RESULT=failure
-            SUMMARY="One or more validation suites failed"
+            SUMMARY="One or more test suites failed"
+          elif [ "$HISTORY_RESTORE_OUTCOME" != "success" ]; then
+            RESULT=partial
+            SUMMARY="Test suites passed; historical outcome restore failed"
+          else
+            RESULT=success
+            SUMMARY="Cloud Vault, governance, and history restore passed"
           fi
           mkdir -p /tmp/governance-input
           cat > /tmp/governance-input/event.json <<EOF
@@ -127,6 +156,7 @@ jobs:
             "evidence": [
               "worker_tests=$WORKER_TEST_OUTCOME",
               "governance_tests=$GOVERNANCE_TEST_OUTCOME",
+              "history_restore=$HISTORY_RESTORE_OUTCOME",
               "source_ref=$SOURCE_REF_NAME"
             ],
             "recurrence_key": "cloud-vault-validation"
