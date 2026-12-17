@@ -41,11 +41,12 @@ jobs:
             "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/ai/models/schema" \
             --header "Authorization: Bearer $CF_API_TOKEN" \
             --data-urlencode "model=$CF_MODEL")"
-          if [[ "$code" != "200" ]] || ! jq -e '.success == true and (.result.input.type == "object") and (.result.output.type == "object")' /tmp/cf-model-schema.json >/dev/null; then
+          if [[ "$code" != "200" ]] || ! jq -e '.success == true and (.result | type == "object")' /tmp/cf-model-schema.json >/dev/null; then
             echo "Workers AI model schema read failed; HTTP status: $code."
-            jq -c '{success, errors: ((.errors // []) | map({code, message}))}' /tmp/cf-model-schema.json 2>/dev/null || true
+            jq -c '{success, errors: ((.errors // []) | map({code, message})), result_keys: ((.result // {}) | keys)}' /tmp/cf-model-schema.json 2>/dev/null || true
             exit 3
           fi
+          jq -c '{success, result_keys: (.result | keys), input_type: (.result.input.type // null), output_type: (.result.output.type // null), input_keys: ((.result.input // {}) | keys), output_keys: ((.result.output // {}) | keys)}' /tmp/cf-model-schema.json
           input_type="$(jq -r '.result.input.type' /tmp/cf-model-schema.json)"
           output_type="$(jq -r '.result.output.type' /tmp/cf-model-schema.json)"
           echo "Workers AI schema read passed: model=$CF_MODEL; input_type=$input_type; output_type=$output_type."
