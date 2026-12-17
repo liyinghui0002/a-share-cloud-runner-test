@@ -35,6 +35,7 @@ name: private-system-readonly-check
 # Explicit candidate-pool exits now require an active prior entry and append evidence-backed lineage; validate the latest helper.
 # Canonical pool catalog now validates twenty families and runtime appends explicit strategy memberships without inference; run source validation.
 # Non-held candidate T now appends to its own pool without holdings; validate the final pool catalog and runtime integration.
+# Held and non-held T observations now append to separate sample pools with snapshot-specific provenance; validate both paths.
 
 on:
   push:
