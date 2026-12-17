@@ -160,6 +160,7 @@ jobs:
             private-source/data/evidence_bus.jsonl
             private-source/data/research_directives.jsonl
             private-source/data/company_history_heartbeat.jsonl
+            private-source/data/monthly_review_archive.jsonl
           key: ashare-run-ledger-${{ github.run_id }}
           restore-keys: |
             ashare-run-ledger-
