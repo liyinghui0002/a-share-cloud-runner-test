@@ -8,6 +8,7 @@ name: private-system-readonly-check
 # Company-history vault accepts announced-before-effective events and resolves ST episode states by as-of availability.
 # Seed dossier data is append-only and carries partial coverage; tests assert no false-complete ST count or delisting status.
 # Company-history JSONL IDs are generated from the canonical model stable-key schema and are verified by seed-data tests.
+# Recovery preflight calendar marker follows the exact policy wording: official exchange trading calendar.
 
 on:
   push:
