@@ -1,3 +1,4 @@
+# Validate the explicit owner-validated candidate-pool invalidation contract and runtime append-only exit integration.
 name: private-system-readonly-check
 # Finalize non-held candidate-T pool regression with deduplicated evidence-reference count.
 # Validate the candidate-T runtime fix: preserve record evidence/IDs separately from boolean append results.
