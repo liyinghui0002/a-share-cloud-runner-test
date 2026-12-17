@@ -1,0 +1,162 @@
+name: ashare-shadow-runtime
+# Lightweight scheduled business runtime. Full source tests remain in private-system-check.yml.
+# This intentionally preserves the existing trigger cadence; it does NOT claim continuous 5-minute T execution.
+# GitHub schedule events are best-effort. Runtime outputs remain shadow/research-only; no orders are possible.
+# Shared ledgers are serialized with full CI because both workflows restore/save the same rolling cache.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/ashare-runtime.yml
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "Private source branch to run"
+        required: false
+        default: "work/strategy-feature-framework-20261216"
+        type: choice
+        options:
+          - work/strategy-feature-framework-20261216
+          - main
+      run_shadow_runtime:
+        description: "Execute due shadow business tasks now (may use configured notification channels)"
+        required: false
+        default: false
+        type: boolean
+  schedule:
+    - cron: '0 1 * * 1-5'
+    - cron: '24,26,30,31,38,45 1 * * 1-5'
+    - cron: '50 1 * * 1-5'
+    - cron: '0,5,15,23,30,45 2 * * 1-5'
+    - cron: '0,15 3 * * 1-5'
+    - cron: '30 5 * * 1-5'
+    - cron: '0,15,23,30,35,45 6 * * 1-5'
+    - cron: '10 7 * * 1-5'
+    - cron: '0 8 * * *'
+    - cron: '10 8 * * *'
+    - cron: '0 9 * * 5'
+    - cron: '30 9 * * 1-5'
+    - cron: '30 23 * * 0'
+    - cron: '35 7 * * 5'
+
+permissions:
+  contents: read
+
+jobs:
+  shadow-runtime:
+    concurrency:
+      group: a-share-stateful-${{ github.ref }}
+      cancel-in-progress: false
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'push' || github.actor == 'liyinghui0002')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SOURCE_REF: ${{ inputs.source_ref || 'work/strategy-feature-framework-20261216' }}
+      ASHARE_RUN_MODE: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_shadow_runtime == true)) && 'production_shadow' || 'validation' }}
+    steps:
+      - name: Checkout public runner workflow source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure read-only SSH access
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY secret"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout private source (read-only deploy key)
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          case "$SOURCE_REF" in
+            main|work/strategy-feature-framework-20261216) ;;
+            *) echo "Rejected unapproved private source ref"; exit 1 ;;
+          esac
+          git clone --depth 1 --branch "$SOURCE_REF" git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          test -f private-source/README.md
+          test -f private-source/requirements.txt
+          PRIVATE_SHA="$(git -C private-source rev-parse HEAD)"
+          echo "Private source ref: $SOURCE_REF"
+          echo "Private source commit: $PRIVATE_SHA"
+          {
+            echo "### Private source for shadow runtime"
+            echo "- Ref: $SOURCE_REF"
+            echo "- Commit: $PRIVATE_SHA"
+            echo "- Runner workflow commit: ${{ github.sha }}"
+            echo "- Run ID: ${{ github.run_id }}"
+            echo "- Event: ${{ github.event_name }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "PRIVATE_SOURCE_SHA=$PRIVATE_SHA" >> "$GITHUB_ENV"
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: private-source/requirements.txt
+      - name: Restore shared non-sensitive run and research ledgers
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            private-source/data/run_ledger.jsonl
+            private-source/data/notification_ledger.jsonl
+            private-source/data/research_journal.jsonl
+          key: ashare-run-ledger-${{ github.run_id }}
+          restore-keys: |
+            ashare-run-ledger-
+      - name: Install private source dependencies
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Resolve execution context and run due shadow tasks
+        working-directory: private-source
+        env:
+          MARKET_DATA_PROVIDER: akshare
+          ASHARE_HOLDINGS_JSON: ${{ secrets.ASHARE_HOLDINGS_JSON }}
+          ASHARE_T_FRESHNESS_POLICY: ${{ secrets.ASHARE_T_FRESHNESS_POLICY }}
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+          PUSHPLUS_ACCESS_KEY: ${{ secrets.PUSHPLUS_ACCESS_KEY }}
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          PUSHPLUSTOKEN: ${{ secrets.PUSHPLUSTOKEN }}
+          SMTPHOST: ${{ secrets.SMTPHOST }}
+          SMTPPORT: ${{ secrets.SMTPPORT }}
+          SMTPUSER: ${{ secrets.SMTPUSER }}
+          SMTPPASS: ${{ secrets.SMTPPASS }}
+          MAILTO: ${{ secrets.MAILTO }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          REPORT_TO: ${{ secrets.REPORT_TO }}
+          REPORT_FROM: ${{ secrets.REPORT_FROM }}
+        run: |
+          set -euo pipefail
+          echo "Runtime event: $GITHUB_EVENT_NAME"
+          echo "Run mode: $ASHARE_RUN_MODE"
+          python3 -m ashare.cli recovery-preflight
+          python3 -m ashare.cli execution-context
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] || { [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "${{ inputs.run_shadow_runtime }}" = "true" ]; }; then
+            python3 -m ashare.cli scheduled-run
+          else
+            echo "Validation-only trigger: no business task execution and no notification dispatch."
+          fi
+      - name: Save shared non-sensitive run and research ledgers
+        if: always() && hashFiles('private-source/data/run_ledger.jsonl') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            private-source/data/run_ledger.jsonl
+            private-source/data/notification_ledger.jsonl
+            private-source/data/research_journal.jsonl
+          key: ashare-run-ledger-${{ github.run_id }}
+      - name: Remove SSH material
+        if: always()
+        run: |
+          rm -f ~/.ssh/id_ed25519
