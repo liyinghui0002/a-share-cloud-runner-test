@@ -1,3 +1,4 @@
+# Validate strategy-owned early pool entries/exits and ensure lifecycle failures cannot veto native strategy results.
 # Revalidate the after-close Candidate-T finalizer dispatch and framework-development policy after requiring no open-market gate at 15:10.
 # Validate framework-development mode: all modules/tests run without source-trust registration while unverified evidence remains explicitly unverified.
 # Revalidate close-path MFE expectation against the valid 15:00 bar high (10.6 versus reference 10.0).
