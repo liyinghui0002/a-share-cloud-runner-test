@@ -250,3 +250,4 @@ jobs:
         if: always()
         run: |
           rm -f ~/.ssh/id_ed25519
+# Regression: per-symbol Eastmoney adapter failures now retain capture_failed at runtime while preserving provider_status=unavailable; assert failure isolation and 9 successful captures.
