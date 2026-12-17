@@ -1,0 +1,47 @@
+name: cloud-vault-private-source-validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "Private ai-cloud-workstation branch or commit to validate"
+        required: true
+        default: "feat/gpt-cloud-vault-heartbeat-20261217"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloud-vault-private-source-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout private GPT cloud workstation source
+        uses: actions/checkout@v4
+        with:
+          repository: liyinghui0002/ai-cloud-workstation
+          ref: ${{ inputs.source_ref }}
+          path: private-source
+          ssh-key: ${{ secrets.GPT_CLOUD_VAULT_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate Cloud Vault worker tests
+        working-directory: private-source/cloud-vault
+        run: npm test
+
+      - name: Report validated source revision
+        working-directory: private-source
+        run: |
+          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Cloud Vault tests completed. Private source revision is recorded above."
