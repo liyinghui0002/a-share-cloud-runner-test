@@ -1,0 +1,69 @@
+name: gpt-cloud-vault-validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/gpt-cloud-vault-validation.yml
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Private ai-cloud-workstation branch or commit to test
+        required: true
+        default: feat/gpt-cloud-vault-heartbeat-20261217
+permissions:
+  contents: read
+jobs:
+  validate-private-cloud-vault:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SOURCE_REPO: liyinghui0002/ai-cloud-workstation
+      SOURCE_REF: feat/gpt-cloud-vault-heartbeat-20261217
+    steps:
+      - name: Checkout public runner workflow
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure existing read-only private repository key
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing existing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout private Cloud Vault source (read-only)
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$SOURCE_REF" "git@github.com:$SOURCE_REPO.git" private-source
+          echo "PRIVATE_SOURCE_SHA=$(git -C private-source rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "Private Cloud Vault source checkout succeeded."
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax check
+        working-directory: private-source/cloud-vault
+        run: node --check src/index.js
+      - name: Run complete Cloud Vault Worker and SQLite test suite
+        working-directory: private-source/cloud-vault
+        run: node --test tests/worker.test.mjs
+      - name: Record tested source revision
+        run: |
+          {
+            echo "## GPT Cloud Vault validation"
+            echo "- Source repository: $SOURCE_REPO"
+            echo "- Source ref: $SOURCE_REF"
+            echo "- Source commit: $PRIVATE_SOURCE_SHA"
+            echo "- Runtime: Node.js 22"
+            echo "- Tests: node --test tests/worker.test.mjs"
+            echo "- Private source was cloned read-only; no source was published as an artifact."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
