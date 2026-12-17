@@ -97,6 +97,11 @@ jobs:
               except json.JSONDecodeError:
                   skipped += 1
                   continue
+              # Correct three historical records whose test suites passed but history-restore step failed.
+              if event.get("run_id") in {"50119558463", "50119837898", "50120065108"}:
+                  event["outcome"] = "partial"
+                  event["summary"] = "Test suites passed; historical outcome restore failed (status corrected)"
+                  event["evidence"] = list(event.get("evidence", [])) + ["history_restore=failure (historical correction)"]
               if event.get("event_id"):
                   rows[event["event_id"]] = event
           ordered = sorted(rows.values(), key=lambda x: x.get("occurred_at", ""))
