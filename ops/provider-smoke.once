@@ -1,2 +1,2 @@
 validation_only=true
-recheck=partial_coverage_auditor_fix
+recheck=cli-parser-and-cron-audit
