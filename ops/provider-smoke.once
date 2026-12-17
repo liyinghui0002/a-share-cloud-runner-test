@@ -1,2 +1,2 @@
 validation_only=true
-recheck=parser-indentation-fix
+recheck=cron-weekday-mapping
