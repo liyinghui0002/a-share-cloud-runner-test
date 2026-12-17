@@ -1,2 +1,2 @@
 validation_only=true
-recheck=cron-weekday-mapping
+recheck=t-cadence-window-audit
