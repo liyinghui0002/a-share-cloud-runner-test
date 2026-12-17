@@ -16,6 +16,7 @@ name: private-system-readonly-check
 # Candidate T runtime captures are appended to the restored research journal; missing or invalid freshness policy keeps observations unverified instead of suppressing the run.
 # Candidate T evidence is verified only when both 5m and 30m primary/secondary receipts are source-attested, OHLC-agreeing, and within the configured freshness window.
 # T-slot scheduler regression test permits multiple independently due jobs in one invocation; it asserts the T slot is dispatched without holdings.
+# Runtime regression test verifies candidate T handler persists/captures without ASHARE_HOLDINGS_JSON while position T is only separately skipped.
 
 on:
   push:
