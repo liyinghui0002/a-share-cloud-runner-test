@@ -1,3 +1,4 @@
+# Verify Position-T input failures preserve completed Candidate-T output, and vice versa.
 # Recheck shared-pool lifecycle ownership assertions after separating pool identity from strategy ownership.
 # Verify pool journal append/readback and T-path failure isolation between Candidate-T and held Position-T.
 # Verify strategy-owned pool lifecycle through runtime append/readback, explicit exit lineage and per-pool failure isolation.
