@@ -9,6 +9,7 @@ name: private-system-readonly-check
 # Seed dossier data is append-only and carries partial coverage; tests assert no false-complete ST count or delisting status.
 # Company-history JSONL IDs are generated from the canonical model stable-key schema and are verified by seed-data tests.
 # Recovery preflight calendar marker follows the exact policy wording: official exchange trading calendar.
+# The 09:00 Asia/Shanghai warmup has a one-hour runtime catch-up window in case GitHub scheduled events are delayed.
 
 on:
   push:
