@@ -1,3 +1,4 @@
+# 2026-12-18 regression: validate early observation-pool Candidate-T handoff, calibrated freshness and point-in-time evidence isolation against the current private branch.
 # Re-run all strategy-owned pool invalidation paths after correcting globally monotonic lifecycle fixture timestamps.
 # Validate runtime append/readback and exact previous-event lineage for every strategy-owned pool invalidation rule.
 # Retry L2 hosted validation after correcting the exact deployment restart preflight marker.
