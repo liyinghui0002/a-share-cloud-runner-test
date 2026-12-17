@@ -1,3 +1,4 @@
+# Revalidate same-session close outcomes after correcting the test fixture to obey OHLC high >= close integrity.
 # Candidate-T same-session close labels now require a contiguous same-day path ending at the explicit 15:00 bar; run full private-source validation.
 # Validate the explicit owner-validated candidate-pool invalidation contract and runtime append-only exit integration.
 name: private-system-readonly-check
