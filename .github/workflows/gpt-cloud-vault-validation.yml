@@ -1,9 +1,6 @@
 name: gpt-cloud-vault-validation
 on:
-  push:
-    paths:
-      - '.github/dispatch/gpt-cloud-vault-governance-validation.once'
-  # Manual-only fallback; assistant-triggered run has completed.
+  # Manual-only fallback; one-time validation trigger has been removed.
   workflow_dispatch:
     inputs:
       source_ref:
