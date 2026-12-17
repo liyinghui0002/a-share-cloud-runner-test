@@ -19,6 +19,7 @@ name: private-system-readonly-check
 # Runtime regression test verifies candidate T handler persists/captures without ASHARE_HOLDINGS_JSON while position T is only separately skipped.
 # Latest candidate T source code also rejects future-dated minute receipts as explicit non-verifiable records.
 # Candidate T forward-path outcome records are separate from holdings-based trade outcomes and are validated as append-only market-path labels.
+# Scheduler unit tests use a no-op sleeper so the 15-second production spacing policy does not slow deterministic CI fixtures.
 
 on:
   push:
