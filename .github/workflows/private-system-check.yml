@@ -60,10 +60,8 @@ jobs:
           set -euo pipefail
           grep -q 'secrets.ASHARE_PRIVATE_REPO_KEY' .github/workflows/private-system-check.yml
           grep -q 'git@github.com:liyinghui0002/a-share-independent-system.git' .github/workflows/private-system-check.yml
-          if grep -q 'secrets.ASHARE_READ_TOKEN' .github/workflows/private-system-check.yml; then
-            echo "Stale PAT checkout route is forbidden; use the existing Deploy Key route."
-            exit 2
-          fi
+          grep -q 'DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}' .github/workflows/private-system-check.yml
+          grep -q 'git clone --depth 1 --branch' .github/workflows/private-system-check.yml
           echo "Canonical read-only Deploy Key checkout route verified."
       - name: Configure read-only SSH access
         env:
