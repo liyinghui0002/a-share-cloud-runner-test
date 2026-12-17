@@ -1,6 +1,10 @@
 name: gpt-cloud-vault-validation
 on:
-  # Manual-only: wait until the dedicated read-only Deploy Key is installed.
+  # One-shot assistant-triggered run via a dedicated marker file in the public runner repo.
+  push:
+    paths:
+      - ".github/dispatch/gpt-cloud-vault-validation.once"
+  # Manual fallback.
   workflow_dispatch:
     inputs:
       source_ref:
