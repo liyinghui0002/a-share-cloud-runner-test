@@ -50,6 +50,10 @@ jobs:
     env:
       SOURCE_REF: ${{ inputs.source_ref || 'work/strategy-feature-framework-20261216' }}
     steps:
+      - name: Checkout public runner workflow source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Guard canonical private checkout route
         shell: bash
         run: |
