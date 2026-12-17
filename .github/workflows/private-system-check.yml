@@ -166,6 +166,8 @@ jobs:
           echo "- Deterministic unit-check: passed" >> "$GITHUB_STEP_SUMMARY"
           python3 -m ashare.cli research-review
           echo "- Report-to-directive review command: passed" >> "$GITHUB_STEP_SUMMARY"
+          python3 -m ashare.cli schedule-audit --workflow ../.github/workflows/private-system-check.yml
+          echo "- Configured-job cron coverage audit: passed (T 5m cadence reported separately)" >> "$GITHUB_STEP_SUMMARY"
           python3 -m ashare.cli demo
           if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "${{ github.run_attempt }}" = "1" ]; then
             python3 -m ashare.cli scheduled-run
