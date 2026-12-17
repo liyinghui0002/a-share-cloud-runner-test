@@ -42,7 +42,8 @@ jobs:
             --header "Authorization: Bearer $CF_API_TOKEN" \
             --data-urlencode "model=$CF_MODEL")"
           if [[ "$code" != "200" ]] || ! jq -e '.success == true and (.result.input.type == "object") and (.result.output.type == "object")' /tmp/cf-model-schema.json >/dev/null; then
-            echo "Workers AI model schema read failed; HTTP status: $code. Response body suppressed."
+            echo "Workers AI model schema read failed; HTTP status: $code."
+            jq -c '{success, errors: ((.errors // []) | map({code, message}))}' /tmp/cf-model-schema.json 2>/dev/null || true
             exit 3
           fi
           input_type="$(jq -r '.result.input.type' /tmp/cf-model-schema.json)"
