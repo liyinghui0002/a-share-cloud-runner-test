@@ -1,7 +1,3 @@
-# 2026-12-18 exact-head regression: T source-trust fixtures now explicitly attest reviewed upstream identity; no gate relaxation.
-# 2026-12-18 exact-head regression: require reviewed upstream independence, preserve unattested diffusion leads, and repair capture-batch provenance.
-# 2026-12-18 regression: derived same-session flow receipt, source-attestation semantics, and missing date helper corrections.
-# 2026-12-18 capital-source independence regression: validate source-pair attestation and early leader pool on the latest private branch.
 # Final exact-HEAD regression: verify legacy Position-T journal cache compatibility after the Candidate-T lineage schema correction.
 # Re-run after moving source_pool_ids normalization to Candidate-T readback only; Position-T journal schema remains unchanged.
 # Re-run after correcting CandidateT source-pool field placement and stale exchange-calendar fixture; keep full assertions unchanged.
