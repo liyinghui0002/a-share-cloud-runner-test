@@ -1,3 +1,4 @@
+# Final regression: preserve fail-fast duplicate-holdings validation while proving Candidate-T executes first.
 # Revalidate monthly-review integration and restored duplicate-holdings fail-fast contract.
 # Revalidate structured Position-T rejection of duplicate exchange aliases while preserving Candidate-T output.
 # Verify Position-T input failures preserve completed Candidate-T output, and vice versa.
