@@ -186,13 +186,14 @@ jobs:
             echo "Validation-only run: no bootstrap, live provider smoke, or notification dispatch."
             echo "- Runtime mode: validation-only" >> "$GITHUB_STEP_SUMMARY"
           fi
-      - name: Save non-sensitive run idempotency ledger
+      - name: Save non-sensitive run idempotency and research ledgers
         if: always() && hashFiles('private-source/data/run_ledger.jsonl') != ''
         uses: actions/cache/save@v4
         with:
           path: |
             private-source/data/run_ledger.jsonl
             private-source/data/notification_ledger.jsonl
+            private-source/data/research_journal.jsonl
           key: ashare-run-ledger-${{ github.run_id }}
       - name: Remove SSH material
         if: always()
