@@ -190,7 +190,8 @@ jobs:
           elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "${{ inputs.run_provider_smoke }}" = "true" ]; then
             python3 -m ashare.cli provider-smoke
           elif [ "$GITHUB_EVENT_NAME" = "push" ] && [ -f ../ops/provider-smoke.once ] && grep -qx 'run_provider_smoke=true' ../ops/provider-smoke.once; then
-            echo "One-shot read-only provider smoke trigger detected."
+            echo "One-shot read-only live-session capture and provider smoke trigger detected."
+            python3 -m ashare.cli bootstrap
             python3 -m ashare.cli provider-smoke
           else
             echo "Validation-only run: no bootstrap, live provider smoke, or notification dispatch."
