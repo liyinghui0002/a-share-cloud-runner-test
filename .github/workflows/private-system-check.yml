@@ -1,4 +1,5 @@
 name: private-system-readonly-check
+# Runtime integration tests now cover snapshot-linked held-T and holdings-independent non-held candidate-T pool entry paths.
 # Final regression also asserts that generic/unverified evidence cannot close a failure sample; only verified evidence may resolve it.
 # Regression coverage now exercises failure-pool enter and verified requalification exit through the scheduled strategy runtime.
 # Evidence-backed strategy failure pools now append non-qualified samples and close them on later verified qualification; validate isolated lifecycle writes.
