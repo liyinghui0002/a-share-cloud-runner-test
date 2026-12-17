@@ -31,6 +31,7 @@ name: private-system-readonly-check
 # Candidate pool lifecycle writes are isolated from selection-to-T handoff failures and checked by unit-check.
 # Research directives now carry append-only module claim, completion, failure and retry receipts; validate owner and event lineage.
 # Latest directive receipt revision adds idempotent retries, chronological event guards, and explicit completeness inventory coverage.
+# Module-owned pending directive queries are isolated by target module and never imply a central strategy dispatcher.
 
 on:
   push:
