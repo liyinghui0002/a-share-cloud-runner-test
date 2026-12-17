@@ -33,7 +33,7 @@ name: private-system-readonly-check
 # Latest directive receipt revision adds idempotent retries, chronological event guards, and explicit completeness inventory coverage.
 # Module-owned pending directive queries are isolated by target module and never imply a central strategy dispatcher.
 # Explicit candidate-pool exits now require an active prior entry and append evidence-backed lineage; validate the latest helper.
-# Canonical pool catalog now validates 18 families and runtime appends explicit strategy memberships without inference; run source validation.
+# Canonical pool catalog now validates twenty families and runtime appends explicit strategy memberships without inference; run source validation.
 
 on:
   push:
