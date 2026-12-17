@@ -57,7 +57,7 @@ jobs:
         id: governance_tests
         if: always() && steps.private_checkout.outcome == 'success'
         working-directory: private-source
-        run: node --test governance/tests/record-outcome.test.mjs
+        run: node --test governance/tests/*.test.mjs
       - name: Capture sanitized workflow outcome
         if: always() && steps.private_checkout.outcome == 'success'
         working-directory: private-source
@@ -98,6 +98,7 @@ jobs:
           }
           EOF
           node governance/record-outcome.mjs --input /tmp/governance-input/event.json --out-dir governance/ledger
+          node governance/analyze-outcomes.mjs --ledger governance/ledger/outcomes.jsonl --out governance/ledger/LEARNING_REVIEW.md
       - name: Upload sanitized governance outcome artifact
         if: always() && steps.private_checkout.outcome == 'success'
         uses: actions/upload-artifact@v4
@@ -106,6 +107,7 @@ jobs:
           path: |
             private-source/governance/ledger/outcomes.jsonl
             private-source/governance/ledger/AUTO_OUTCOME_INDEX.md
+            private-source/governance/ledger/LEARNING_REVIEW.md
           if-no-files-found: warn
           retention-days: 90
       - name: Record tested source revision
