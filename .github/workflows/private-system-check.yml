@@ -1,3 +1,4 @@
+# Candidate-T same-session close labels now require a contiguous same-day path ending at the explicit 15:00 bar; run full private-source validation.
 # Validate the explicit owner-validated candidate-pool invalidation contract and runtime append-only exit integration.
 name: private-system-readonly-check
 # Finalize non-held candidate-T pool regression with deduplicated evidence-reference count.
