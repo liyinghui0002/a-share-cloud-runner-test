@@ -1,10 +1,6 @@
-# 2026-12-18 exact-head regression: fresh-quote tier compatibility restored after Eastmoney integration; validate latest scanner and trust fixtures.
-# 2026-12-18 exact-head regression: validate primary Eastmoney flow path, relation diffusion lineage, and updated eight-source trust registry.
-# 2026-12-18 exact-head regression: wire Eastmoney daily flow into scanner consensus; keep THS/Eastmoney pair unverified until upstream review.
 # Final exact-HEAD regression: verify legacy Position-T journal cache compatibility after the Candidate-T lineage schema correction.
 # Re-run after moving source_pool_ids normalization to Candidate-T readback only; Position-T journal schema remains unchanged.
 # Re-run after correcting CandidateT source-pool field placement and stale exchange-calendar fixture; keep full assertions unchanged.
-# 2026-12-18 regression: validate early observation-pool Candidate-T handoff, calibrated freshness and point-in-time evidence isolation against the current private branch.
 # Re-run all strategy-owned pool invalidation paths after correcting globally monotonic lifecycle fixture timestamps.
 # Validate runtime append/readback and exact previous-event lineage for every strategy-owned pool invalidation rule.
 # Retry L2 hosted validation after correcting the exact deployment restart preflight marker.
