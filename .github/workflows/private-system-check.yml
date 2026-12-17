@@ -121,13 +121,16 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m ashare.cli recovery-preflight
-      - name: Restore non-sensitive run idempotency ledger
+      - name: Restore shared run, research, event and company-history ledgers
         uses: actions/cache/restore@v4
         with:
           path: |
             private-source/data/run_ledger.jsonl
             private-source/data/notification_ledger.jsonl
             private-source/data/research_journal.jsonl
+            private-source/data/evidence_bus.jsonl
+            private-source/data/research_directives.jsonl
+            private-source/data/company_history_heartbeat.jsonl
           key: ashare-run-ledger-${{ github.run_id }}
           restore-keys: |
             ashare-run-ledger-
@@ -178,7 +181,7 @@ jobs:
             echo "Validation-only run: no scheduled business runtime, bootstrap capture, or notification dispatch."
             echo "- Runtime mode: validation-only" >> "$GITHUB_STEP_SUMMARY"
           fi
-      - name: Save non-sensitive run idempotency and research ledgers
+      - name: Save shared run, research, event and company-history ledgers
         if: always() && hashFiles('private-source/data/run_ledger.jsonl') != ''
         uses: actions/cache/save@v4
         with:
@@ -186,6 +189,9 @@ jobs:
             private-source/data/run_ledger.jsonl
             private-source/data/notification_ledger.jsonl
             private-source/data/research_journal.jsonl
+            private-source/data/evidence_bus.jsonl
+            private-source/data/research_directives.jsonl
+            private-source/data/company_history_heartbeat.jsonl
           key: ashare-run-ledger-${{ github.run_id }}
       - name: Remove SSH material
         if: always()
