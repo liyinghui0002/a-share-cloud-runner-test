@@ -1,3 +1,4 @@
+# Validate runtime append/readback and exact previous-event lineage for every strategy-owned pool invalidation rule.
 # Retry L2 hosted validation after correcting the exact deployment restart preflight marker.
 # Revalidate protected per-agent key-file loading and persistent-host deployment templates for L2.
 # Validate L2 authenticated AI solution-box intake, scoped HMAC identities, replay protection and remote readback.
