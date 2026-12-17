@@ -33,6 +33,7 @@ on:
         type: choice
         options: ["false", "true"]
   schedule:
+    - cron: '0 1 * * 1-5'
     - cron: '24,26,30,31,38,45 1 * * 1-5'
     - cron: '50 1 * * 1-5'
     - cron: '0,5,15,23,30,45 2 * * 1-5'
