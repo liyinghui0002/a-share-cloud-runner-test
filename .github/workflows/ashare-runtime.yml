@@ -40,7 +40,8 @@ on:
     - cron: '30 9 * * 1-5'
     - cron: '30 23 * * 0'
     - cron: '35 7 * * 5'
-    - cron: '0 0 1 * *' # 08:00 Asia/Shanghai, first calendar day monthly review
+    # 08:00 Asia/Shanghai, first calendar day monthly review
+    - cron: '0 0 1 * *'
 
 permissions:
   contents: read
