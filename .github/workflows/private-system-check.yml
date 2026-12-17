@@ -13,6 +13,7 @@ name: private-system-readonly-check
 # The 09:31 opening regime task catches up through 10:00 if a scheduled event arrives late; GitHub cron itself is best-effort, not an alarm guarantee.
 # Candidate T observations now have a separate append-only journal contract without holdings or trade-feedback dependency; validate it on each source update.
 # Candidate T classification now has a pure holdings-independent 5m/30m observation path; full tests verify no user trade-feedback prerequisite.
+# Candidate T runtime captures are appended to the restored research journal; missing or invalid freshness policy keeps observations unverified instead of suppressing the run.
 
 on:
   push:
