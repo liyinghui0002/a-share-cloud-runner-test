@@ -10,6 +10,7 @@ name: private-system-readonly-check
 # Company-history JSONL IDs are generated from the canonical model stable-key schema and are verified by seed-data tests.
 # Recovery preflight calendar marker follows the exact policy wording: official exchange trading calendar.
 # The 09:00 Asia/Shanghai warmup has a one-hour runtime catch-up window in case GitHub scheduled events are delayed.
+# The 09:31 opening regime task catches up through 10:00 if a scheduled event arrives late; GitHub cron itself is best-effort, not an alarm guarantee.
 # Candidate T observations now have a separate append-only journal contract without holdings or trade-feedback dependency; validate it on each source update.
 # Candidate T classification now has a pure holdings-independent 5m/30m observation path; full tests verify no user trade-feedback prerequisite.
 
@@ -130,6 +131,7 @@ jobs:
           path: |
             private-source/data/run_ledger.jsonl
             private-source/data/notification_ledger.jsonl
+            private-source/data/research_journal.jsonl
           key: ashare-run-ledger-${{ github.run_id }}
           restore-keys: |
             ashare-run-ledger-
