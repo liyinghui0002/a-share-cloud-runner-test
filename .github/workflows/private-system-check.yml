@@ -1,3 +1,4 @@
+# Validate independent monthly reviews, point-in-time outcome filters, archive readback and first-of-month schedule catch-up.
 # Revalidate backward compatibility for explicit string pool IDs while retaining structured strategy-owned lifecycle entries.
 # Validate strategy-owned early pool entries/exits and ensure lifecycle failures cannot veto native strategy results.
 # Revalidate the after-close Candidate-T finalizer dispatch and framework-development policy after requiring no open-market gate at 15:10.
