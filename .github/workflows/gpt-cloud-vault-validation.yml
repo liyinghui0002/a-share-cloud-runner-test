@@ -74,7 +74,7 @@ jobs:
             [ -n "$artifact_id" ] || continue
             if curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id/zip" -o "/tmp/prior-outcomes/$artifact_id.zip"; then
               unzip -p "/tmp/prior-outcomes/$artifact_id.zip" outcomes.jsonl >> /tmp/prior-outcomes/all.jsonl || echo "Skipped unreadable artifact $artifact_id"
-              printf "\\n" >> /tmp/prior-outcomes/all.jsonl
+              printf '\n' >> /tmp/prior-outcomes/all.jsonl
             else
               echo "Skipped unavailable artifact $artifact_id"
             fi
@@ -101,7 +101,7 @@ jobs:
                   rows[event["event_id"]] = event
           ordered = sorted(rows.values(), key=lambda x: x.get("occurred_at", ""))
           target = Path("private-source/governance/ledger/outcomes.jsonl")
-          target.write_text("".join(json.dumps(x, ensure_ascii=False) + "\\n" for x in ordered), encoding="utf-8")
+          target.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in ordered), encoding="utf-8")
           print("Merged historical events:", len(ordered), "skipped malformed lines:", skipped)
           PY
           fi
