@@ -1,1 +1,2 @@
 validation_only=true
+recheck=partial_coverage_auditor_fix
