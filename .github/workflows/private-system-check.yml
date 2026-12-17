@@ -34,6 +34,7 @@ name: private-system-readonly-check
 # Module-owned pending directive queries are isolated by target module and never imply a central strategy dispatcher.
 # Explicit candidate-pool exits now require an active prior entry and append evidence-backed lineage; validate the latest helper.
 # Canonical pool catalog now validates twenty families and runtime appends explicit strategy memberships without inference; run source validation.
+# Non-held candidate T now appends to its own pool without holdings; validate the final pool catalog and runtime integration.
 
 on:
   push:
