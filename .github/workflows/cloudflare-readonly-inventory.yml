@@ -1,0 +1,82 @@
+name: cloudflare-readonly-inventory
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/cloudflare-readonly-inventory.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+    steps:
+      - name: Validate required secret presence without revealing values
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=()
+          [[ -n "${CF_API_TOKEN:-}" ]] || missing+=("CF_API_TOKEN")
+          [[ -n "${CF_ACCOUNT_ID:-}" ]] || missing+=("CF_ACCOUNT_ID")
+          if (( ${#missing[@]} > 0 )); then
+            printf 'Missing repository Actions secret(s): %s\n' "$(IFS=', '; echo "${missing[*]}")"
+            exit 2
+          fi
+          if [[ ! "$CF_ACCOUNT_ID" =~ ^[a-fA-F0-9]{32}$ ]]; then
+            echo "CF_ACCOUNT_ID format check failed (expected 32 hexadecimal characters)."
+            exit 2
+          fi
+          echo "Required secret presence and account-id format checks passed."
+
+      - name: Verify Cloudflare API token (read-only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="$(curl --silent --show-error --output /tmp/cf-verify.json --write-out '%{http_code}' \
+            --request GET 'https://api.cloudflare.com/client/v4/user/tokens/verify' \
+            --header "Authorization: Bearer $CF_API_TOKEN" \
+            --header 'Content-Type: application/json')"
+          if [[ "$code" != "200" ]] || ! jq -e '.success == true and .result.status == "active"' /tmp/cf-verify.json >/dev/null; then
+            echo "Cloudflare token verification failed; HTTP status: $code. Response body suppressed."
+            exit 3
+          fi
+          echo "Cloudflare token verification: active."
+
+      - name: Count Workers scripts and D1 databases (read-only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          workers_code="$(curl --silent --show-error --output /tmp/cf-workers.json --write-out '%{http_code}' \
+            --request GET "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/workers/scripts?per_page=100" \
+            --header "Authorization: Bearer $CF_API_TOKEN" \
+            --header 'Content-Type: application/json')"
+          if [[ "$workers_code" != "200" ]] || ! jq -e '.success == true and (.result | type == "array")' /tmp/cf-workers.json >/dev/null; then
+            echo "Workers inventory read failed; HTTP status: $workers_code. Response body suppressed."
+            exit 4
+          fi
+          d1_code="$(curl --silent --show-error --output /tmp/cf-d1.json --write-out '%{http_code}' \
+            --request GET "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/d1/database?per_page=100" \
+            --header "Authorization: Bearer $CF_API_TOKEN" \
+            --header 'Content-Type: application/json')"
+          if [[ "$d1_code" != "200" ]] || ! jq -e '.success == true and (.result | type == "array")' /tmp/cf-d1.json >/dev/null; then
+            echo "D1 inventory read failed; HTTP status: $d1_code. Response body suppressed."
+            exit 5
+          fi
+          workers_count="$(jq '.result | length' /tmp/cf-workers.json)"
+          d1_count="$(jq '.result | length' /tmp/cf-d1.json)"
+          {
+            echo "## Cloudflare read-only inventory"
+            echo "- Token verification: active"
+            echo "- Workers scripts returned: $workers_count"
+            echo "- D1 databases returned: $d1_count"
+            echo "- Resource names and identifiers intentionally omitted from this public log."
+            echo "- Operations performed: GET only; no resources created, modified, or deleted."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Cloudflare read-only inventory completed. Workers=$workers_count; D1=$d1_count."
