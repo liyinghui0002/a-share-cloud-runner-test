@@ -1,9 +1,6 @@
 name: gpt-cloud-vault-validation
 on:
-  push:
-    branches: [main]
-    paths:
-      - .github/workflows/gpt-cloud-vault-validation.yml
+  # Manual-only: wait until the dedicated read-only Deploy Key is installed.
   workflow_dispatch:
     inputs:
       source_ref:
@@ -18,7 +15,7 @@ jobs:
     timeout-minutes: 15
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
-      SOURCE_REF: feat/gpt-cloud-vault-heartbeat-20261217
+      SOURCE_REF: ${{ inputs.source_ref || 'feat/gpt-cloud-vault-heartbeat-20261217' }}
     steps:
       - name: Checkout public runner workflow
         uses: actions/checkout@v4
@@ -26,10 +23,10 @@ jobs:
           persist-credentials: false
       - name: Configure existing read-only private repository key
         env:
-          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+          DEPLOY_KEY: ${{ secrets.GPT_CLOUD_VAULT_DEPLOY_KEY }}
         run: |
           set -euo pipefail
-          test -n "$DEPLOY_KEY" || { echo "Missing existing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
+          test -n "$DEPLOY_KEY" || { echo "Missing GPT_CLOUD_VAULT_DEPLOY_KEY"; exit 1; }
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
