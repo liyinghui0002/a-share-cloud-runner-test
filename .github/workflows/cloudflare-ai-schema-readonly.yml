@@ -48,13 +48,13 @@ jobs:
           fi
           jq -c '{success, result_keys: (.result | keys), input_type: (.result.input.type // null), output_type: (.result.output.type // null), input_keys: ((.result.input // {}) | keys), output_keys: ((.result.output // {}) | keys)}' /tmp/cf-model-schema.json
           input_type="$(jq -r '.result.input.type' /tmp/cf-model-schema.json)"
-          output_type="$(jq -r '.result.output.type' /tmp/cf-model-schema.json)"
-          echo "Workers AI schema read passed: model=$CF_MODEL; input_type=$input_type; output_type=$output_type."
+          output_shape="$(jq -r '(.result.output | keys) | join(",")' /tmp/cf-model-schema.json)"
+          echo "Workers AI schema read passed: model=$CF_MODEL; input_type=$input_type; output_fields=$output_shape."
           {
             echo "## Workers AI read-only schema check"
             echo "- Model: $CF_MODEL"
             echo "- Schema endpoint: HTTP $code"
             echo "- Input schema type: $input_type"
-            echo "- Output schema type: $output_type"
+            echo "- Output schema fields: $output_shape"
             echo "- Operation: GET only; no inference and no Cloudflare resource changes."
           } >> "$GITHUB_STEP_SUMMARY"
