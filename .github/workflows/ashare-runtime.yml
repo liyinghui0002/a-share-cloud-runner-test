@@ -46,7 +46,7 @@ permissions:
 jobs:
   shadow-runtime:
     concurrency:
-      group: a-share-stateful-${{ github.ref }}
+      group: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_shadow_runtime == true)) && format('a-share-stateful-{0}', github.ref) || format('a-share-runtime-validation-{0}', github.ref) }}
       cancel-in-progress: false
     if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'push' || github.actor == 'liyinghui0002')
     runs-on: ubuntu-latest
@@ -101,6 +101,7 @@ jobs:
           cache: 'pip'
           cache-dependency-path: private-source/requirements.txt
       - name: Restore shared non-sensitive run and research ledgers
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_shadow_runtime == true)
         uses: actions/cache/restore@v4
         with:
           path: |
@@ -148,7 +149,7 @@ jobs:
             echo "Validation-only trigger: no business task execution and no notification dispatch."
           fi
       - name: Save shared non-sensitive run and research ledgers
-        if: always() && hashFiles('private-source/data/run_ledger.jsonl') != ''
+        if: always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_shadow_runtime == true)) && hashFiles('private-source/data/run_ledger.jsonl') != ''
         uses: actions/cache/save@v4
         with:
           path: |
