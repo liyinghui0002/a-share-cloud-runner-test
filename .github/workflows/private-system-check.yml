@@ -32,6 +32,7 @@ name: private-system-readonly-check
 # Research directives now carry append-only module claim, completion, failure and retry receipts; validate owner and event lineage.
 # Latest directive receipt revision adds idempotent retries, chronological event guards, and explicit completeness inventory coverage.
 # Module-owned pending directive queries are isolated by target module and never imply a central strategy dispatcher.
+# Explicit candidate-pool exits now require an active prior entry and append evidence-backed lineage; validate the latest helper.
 
 on:
   push:
