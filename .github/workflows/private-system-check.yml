@@ -50,6 +50,17 @@ jobs:
     env:
       SOURCE_REF: ${{ inputs.source_ref || 'work/strategy-feature-framework-20261216' }}
     steps:
+      - name: Guard canonical private checkout route
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q 'secrets.ASHARE_PRIVATE_REPO_KEY' .github/workflows/private-system-check.yml
+          grep -q 'git@github.com:liyinghui0002/a-share-independent-system.git' .github/workflows/private-system-check.yml
+          if grep -q 'secrets.ASHARE_READ_TOKEN' .github/workflows/private-system-check.yml; then
+            echo "Stale PAT checkout route is forbidden; use the existing Deploy Key route."
+            exit 2
+          fi
+          echo "Canonical read-only Deploy Key checkout route verified."
       - name: Configure read-only SSH access
         env:
           DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
@@ -91,6 +102,11 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
           cache-dependency-path: private-source/requirements.txt
+      - name: Verify private project recovery contract
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          python3 -m ashare.cli recovery-preflight
       - name: Restore non-sensitive run idempotency ledger
         uses: actions/cache/restore@v4
         with:
