@@ -212,7 +212,7 @@ jobs:
             echo "- Runtime mode: validation-only" >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Save shared run, research, event and company-history ledgers
-        if: always() && (hashFiles('private-source/data/run_ledger.jsonl') != '' || hashFiles('private-source/data/research_journal.jsonl') != '' || hashFiles('private-source/data/evidence_bus.jsonl') != '' || hashFiles('private-source/data/research_directives.jsonl') != '' || hashFiles('private-source/data/company_history_heartbeat.jsonl') != '')
+        if: always() && (hashFiles('private-source/data/run_ledger.jsonl') != '' || hashFiles('private-source/data/research_journal.jsonl') != '' || hashFiles('private-source/data/evidence_bus.jsonl') != '' || hashFiles('private-source/data/research_directives.jsonl') != '' || hashFiles('private-source/data/company_history_heartbeat.jsonl') != '' || hashFiles('private-source/data/monthly_review_archive.jsonl') != '')
         uses: actions/cache/save@v4
         with:
           path: |
@@ -222,6 +222,7 @@ jobs:
             private-source/data/evidence_bus.jsonl
             private-source/data/research_directives.jsonl
             private-source/data/company_history_heartbeat.jsonl
+            private-source/data/monthly_review_archive.jsonl
           key: ashare-run-ledger-${{ github.run_id }}
       - name: Remove SSH material
         if: always()
