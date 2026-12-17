@@ -27,6 +27,7 @@ name: private-system-readonly-check
 # Candidate T forward-path outcome records are separate from holdings-based trade outcomes and are validated as append-only market-path labels.
 # Scheduler unit tests use a no-op sleeper so the 15-second production spacing policy does not slow deterministic CI fixtures.
 # Candidate T outcome tests are placed inside unittest discovery classes, not after the direct-execution guard.
+# Candidate pool lifecycle events preserve enter/exit/re-entry lineage in the research journal.
 
 on:
   push:
