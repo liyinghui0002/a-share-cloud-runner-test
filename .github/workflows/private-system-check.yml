@@ -1,3 +1,4 @@
+# Verify pool journal append/readback and T-path failure isolation between Candidate-T and held Position-T.
 # Verify strategy-owned pool lifecycle through runtime append/readback, explicit exit lineage and per-pool failure isolation.
 # Validate independent monthly reviews, point-in-time outcome filters, archive readback and first-of-month schedule catch-up.
 # Revalidate backward compatibility for explicit string pool IDs while retaining structured strategy-owned lifecycle entries.
