@@ -9,6 +9,7 @@ on:
         default: feat/gpt-cloud-vault-heartbeat-20261217
 permissions:
   contents: read
+  actions: read
 jobs:
   validate-private-cloud-vault:
     runs-on: ubuntu-latest
@@ -58,6 +59,28 @@ jobs:
         if: always() && steps.private_checkout.outcome == 'success'
         working-directory: private-source
         run: node --test governance/tests/*.test.mjs
+      - name: Restore recent sanitized outcome history
+        if: always() && steps.private_checkout.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p private-source/governance/ledger /tmp/prior-outcomes
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" > /tmp/artifacts.json
+          jq -r '[.artifacts[] | select(.name | startswith("governance-outcome-"))] | sort_by(.created_at) | reverse | .[:25][] | .id' /tmp/artifacts.json > /tmp/artifact-ids.txt
+          : > /tmp/prior-outcomes/all.jsonl
+          while read -r artifact_id; do
+            [ -n "$artifact_id" ] || continue
+            if curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id/zip" -o "/tmp/prior-outcomes/$artifact_id.zip"; then
+              unzip -p "/tmp/prior-outcomes/$artifact_id.zip" outcomes.jsonl >> /tmp/prior-outcomes/all.jsonl || echo "Skipped unreadable artifact $artifact_id"
+            else
+              echo "Skipped unavailable artifact $artifact_id"
+            fi
+          done < /tmp/artifact-ids.txt
+          if [ -s /tmp/prior-outcomes/all.jsonl ]; then
+            jq -sc 'unique_by(.event_id) | sort_by(.occurred_at)[]' /tmp/prior-outcomes/all.jsonl > private-source/governance/ledger/outcomes.jsonl
+          fi
+          echo "Restored $(wc -l < private-source/governance/ledger/outcomes.jsonl) historical outcome events."
       - name: Capture sanitized workflow outcome
         if: always() && steps.private_checkout.outcome == 'success'
         working-directory: private-source
