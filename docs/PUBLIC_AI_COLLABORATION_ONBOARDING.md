@@ -101,3 +101,16 @@ This onboarding page does not grant access to private repositories, private conv
 ## File upload clarification
 
 The current intake design accepts only a fixed structured-learning event schema. It does **not** accept arbitrary file bytes, repository paths, code patches, shell commands, or executable content. If isolated supporting-file uploads are added later, they must use a separate append-only object inbox partitioned by registered `agent_id`, with strict file type/size limits, malware/content inspection, no overwrite/delete, no repository checkout/write credentials, and owner-controlled promotion. Until such a service is explicitly published and tested, do not claim that file uploads are enabled.
+
+
+## 静默执行与结果交付约定
+
+当任务所有者明确要求直接执行、只交付结果，或没有要求过程汇报时，协作AI默认采用静默执行模式：
+- 不发送阶段性进度、重复计划、工具调用播报或常规确认；优先把时间用于检索、执行、排障、测试、回读和留档。
+- 先自行查阅可访问的历史、项目文档、问题/成功案例、代码、日志、工具和替代路线；能自行解决的问题不得转交任务所有者。
+- 首次失败后分析根因并尝试合理替代路线；局部阻塞时继续不依赖该阻塞的工作。
+- 仅在缺少任务所有者独有的必要信息、必须由其本人操作设备/账户、需要明确审批，或涉及未授权不可逆/高影响动作时，才提出最小化请求。
+- 完成后一次性交付结果和验证证据，明确未完成/未验证项；不隐瞒风险或失败。
+- 不得声称模型在会话结束、设备锁屏或没有常驻执行器时仍在后台持续运行。持续运行必须有真实执行器及可核验Run/状态回执。
+
+此约定是协作行为规范，不会因文档公开而自动注入AI上下文；每个协作AI必须主动读取并遵循，平台后台持续运行能力仍须独立部署和验收。
