@@ -13,3 +13,6 @@ Third recovery increment fixes irregular plural forms (`patches`, `addresses`) i
 
 
 Fourth increment adds an opt-in Python HMAC task client: it submits an already-collected snapshot to the scoped Cloud Vault dispatcher, independently reads the task back, recomputes the snapshot content hash, and only then acknowledges the local outbox. Tests use a mocked transport; no live Cloud Vault request is sent. Re-run the full suite on the exact current source branch.
+
+
+Fifth increment strengthens sensitive-field normalization to cover camelCase names (userHoldings, brokerAccount, apiKey, patchContent) and corrects regex backreferences. Re-run full suite on the exact updated source.
