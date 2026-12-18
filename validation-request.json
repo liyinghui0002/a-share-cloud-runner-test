@@ -1,7 +1,0 @@
-{
-  "source_ref": "work/strategy-feature-framework-20261216",
-  "expected_private_sha": "98bbf22cb76a1fbdf3fc76d532480f169908f189",
-  "mode": "validation_only",
-  "reason": "Exact-SHA validation of current A-share work branch after independent anomaly and Candidate-T lifecycle changes",
-  "requested_at": "2026-12-18T14:38:30Z"
-}
