@@ -188,3 +188,5 @@ jobs:
       - name: Remove SSH material
         if: always()
         run: rm -f ~/.ssh/id_ed25519
+
+# Temporary exact-branch validation trigger; remove immediately after dispatch.
