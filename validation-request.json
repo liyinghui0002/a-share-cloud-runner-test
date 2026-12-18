@@ -1,0 +1,7 @@
+{
+  "source_ref": "work/strategy-feature-framework-20261216",
+  "expected_private_sha": "95be68f9e84b35d264527e7c590baed2fdb806e6",
+  "mode": "validation_only",
+  "reason": "Verify latest independent clue routing and multi-owner demon-radar lifecycle changes",
+  "requested_at": "2026-12-18T14:35:00Z"
+}
