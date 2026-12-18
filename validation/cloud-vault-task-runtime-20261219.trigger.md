@@ -7,3 +7,6 @@ Second-stage revalidation adds a bounded built-in Workers AI executor to the sch
 
 
 Final bootstrap-manifest pin validation: source branch now includes the task runtime document SHA and the updated versioned startup manifest. Verify the handshake returns the pinned ref and task runtime document SHA.
+
+
+Third-stage validation includes the scoped task client methods (claim/lease/complete/fail with final readback), worker readback authorization after lease release, and the final immutable bootstrap manifest pin.
