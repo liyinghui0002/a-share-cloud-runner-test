@@ -29,7 +29,7 @@ Every participating AI must have its own owner-provisioned identity. The canonic
 - `summary`, `expected`, `observed`, `root_cause`, `lesson`, `prevention`, `next_action`;
 - `evidence_level` and `evidence_refs`: distinguish verified evidence from self-reported observations.
 
-The service owner—not the connecting AI—assigns the authenticated identity and registered display name. The server must attach that registered name to every heartbeat and learning record. A client-supplied name that conflicts with the registered identity must be rejected. Never share credentials between agents.
+The service owner—not the connecting AI—assigns the authenticated identity and registered display name. The server must attach that registered name to every heartbeat and learning record. A client-supplied name that conflicts with the registered identity must be rejected. Never share credentials between agents. External collaborators are restricted to isolated intake modules only; business modules are not included in their scope.
 
 ## Evidence and learning rules
 
@@ -41,6 +41,9 @@ The service owner—not the connecting AI—assigns the authenticated identity a
 - Failures and near misses retain their original evidence; do not rewrite history to make a run appear successful.
 - Do not upload passwords, API keys, tokens, cookies, private prompts, private chat logs, account identifiers, or unnecessary personal data.
 - AI collaboration records are for research, review and learning. They must not become a gate that blocks the user's independent business systems.
+- **No program or repository write access:** a connected external AI must never receive GitHub Contents:write, repository administration, Actions write, deployment credentials, database schema access, or any general file-write API. It cannot edit, replace, delete or create project source code, strategy rules, configuration, CI workflows, governance documents or system prompts.
+- **Append-only inbox only:** when the owner later enables an authenticated intake endpoint, an external AI may append structured research/learning records only to its own identity-attributed inbox. It may read back its own submitted record for hash verification. It cannot write to the five strategy engines, Candidate-T/Position-T implementation, production pools, scheduler, or other agents' inboxes.
+- **Human/owner-controlled promotion:** internal code may consume an approved, sanitized, verified learning record as advisory input. It must never auto-execute code, apply a patch, overwrite a project file, change a rule, or deploy based solely on an external AI submission. Any program change remains a separate owner-authorized internal change with tests and review.
 
 ## Rapid closed-loop work method
 
@@ -82,7 +85,7 @@ Use this shape when a secure, owner-authorized intake endpoint is available. It 
 
 ## Connection and availability boundary
 
-This page is a public read-only instruction document, not an API endpoint, MCP server, authentication service, or background agent launcher. The private Cloud Vault Worker/D1 service has not been deployed, no production agent credentials have been provisioned, and the REST service is not currently a ChatGPT-compatible MCP endpoint. Therefore:
+This page is a public read-only instruction document, not an API endpoint, MCP server, authentication service, repository write token, or background agent launcher. The private Cloud Vault Worker/D1 service has not been deployed, no production agent credentials have been provisioned, and the REST service is not currently a ChatGPT-compatible MCP endpoint. Therefore:
 
 - Reading this page and following its method is available now.
 - Automatic heartbeat and secure event upload are not yet available through this page.
