@@ -1,0 +1,108 @@
+name: cloudflare-workers-ai-inference-smoke
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/cloudflare-workers-ai-inference-smoke.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-workers-ai-inference-smoke
+  cancel-in-progress: false
+
+jobs:
+  inference-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      CF_MODEL: "@cf/zai-org/glm-4.7-flash"
+      SOURCE_REF: "work/strategy-feature-framework-20261216"
+    steps:
+      - name: Checkout public runner workflow source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate existing Cloudflare and private-source credentials
+        shell: bash
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          [[ -n "${CF_API_TOKEN:-}" ]] || { echo "CF_API_TOKEN missing"; exit 2; }
+          [[ "${CF_ACCOUNT_ID:-}" =~ ^[a-fA-F0-9]{32}$ ]] || { echo "CF_ACCOUNT_ID missing or invalid"; exit 2; }
+          [[ -n "${DEPLOY_KEY:-}" ]] || { echo "Existing read-only private source key missing"; exit 2; }
+          echo "Cloudflare and private source credential presence checks passed; values suppressed."
+
+      - name: Configure read-only private source checkout
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Checkout current integrated framework branch
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$SOURCE_REF" git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          echo "PRIVATE_SOURCE_SHA=$(git -C private-source rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "Private framework branch checkout succeeded."
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install private source dependencies
+        working-directory: private-source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Perform one minimal real Workers AI inference
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          export CF_BASE_URL="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/ai/v1"
+          python -m ashare.cli llm-healthcheck --provider cloudflare_workers_ai > /tmp/cf-inference.json
+          python - <<'PY'
+          import json
+          with open("/tmp/cf-inference.json", encoding="utf-8") as stream:
+              result = json.load(stream)
+          if not result.get("ok") or not result.get("reply_chars"):
+              print(json.dumps({
+                  "ok": False,
+                  "status": result.get("status"),
+                  "http_status": result.get("http_status"),
+                  "provider": result.get("provider"),
+                  "model": result.get("model"),
+                  "healthcheck": result.get("healthcheck"),
+              }))
+              raise SystemExit(1)
+          print(json.dumps({
+              "ok": True,
+              "status": result.get("status"),
+              "http_status": result.get("http_status"),
+              "latency_ms": result.get("latency_ms"),
+              "provider": result.get("provider"),
+              "model": result.get("model"),
+              "reply_chars": result.get("reply_chars"),
+              "healthcheck": result.get("healthcheck"),
+              "private_source_sha": __import__("os").environ.get("PRIVATE_SOURCE_SHA"),
+          }))
+          PY
+
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
