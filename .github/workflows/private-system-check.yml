@@ -1,3 +1,4 @@
+# 2026-12-19 GPT parallel validation: full lead cards, correct provisional candidate counts, and provider-specific LLM token budgets.
 # 2026-12-19 GPT parallel validation: end-to-end candidate/lead/conflict report routing and lead-only notification path.
 # 2026-12-19 GPT parallel validation: re-run full suite after Cloudflare completion-budget fix and shared-risk enrichment isolation.
 # Revalidate post-migration verified leader/catch-up fixtures, source-family gates, relation-bus idempotency and the full integrated suite.
