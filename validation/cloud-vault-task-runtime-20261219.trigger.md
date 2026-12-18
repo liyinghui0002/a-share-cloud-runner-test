@@ -28,3 +28,6 @@ Final hardening revalidation: bounded Workers AI daily attempts, default-schedul
 
 
 Final documentation pin validation: TASK_RUNTIME now records hosted acceptance Run 50409782545 / Job 155533007178 (40/40 + 11/11), and explicitly states Cloudflare deployment is not executed. Bootstrap manifest pins this final status document SHA.
+
+
+Additional client-contract tests now cover module-scope denial, claim readback verification, and completion result hash/readback. The runner executes all Worker test files.
