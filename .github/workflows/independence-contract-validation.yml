@@ -1,0 +1,48 @@
+name: independence-contract-validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - validation/independence-contract-validation-20261219.trigger.md
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Private ai-cloud-workstation branch or commit
+        required: true
+        default: feat/independence-market-realism-contract-20261218
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: independence-contract-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout isolated contract source read-only
+        uses: actions/checkout@v4
+        with:
+          repository: liyinghui0002/ai-cloud-workstation
+          ref: ${{ github.event_name == 'push' && 'feat/independence-market-realism-contract-20261218' || inputs.source_ref }}
+          path: private-source
+          ssh-key: ${{ secrets.GPT_CLOUD_VAULT_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run independent market-realism contract tests
+        working-directory: private-source
+        run: node --test governance/tests/independence-contract.test.mjs
+      - name: Record exact source revision
+        working-directory: private-source
+        run: |
+          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Pure contract tests completed; no business integration or production action was run." >> "$GITHUB_STEP_SUMMARY"
