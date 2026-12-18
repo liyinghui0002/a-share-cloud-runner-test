@@ -1,12 +1,17 @@
 name: gpt-cloud-vault-validation
 on:
-  # Manual-only fallback; one-time validation trigger has been removed.
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - ".github/workflows/gpt-cloud-vault-validation.yml"
+  # Manual-only fallback; no A-share workflow or production runner is dispatched.
   workflow_dispatch:
     inputs:
       source_ref:
         description: Private ai-cloud-workstation branch or commit to test
         required: true
-        default: feat/gpt-cloud-vault-heartbeat-20261217
+        default: integration/cloud-vault-agent-governance-20261218
 permissions:
   contents: read
   actions: read
@@ -16,7 +21,7 @@ jobs:
     timeout-minutes: 15
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
-      SOURCE_REF: ${{ inputs.source_ref || 'feat/gpt-cloud-vault-heartbeat-20261217' }}
+      SOURCE_REF: ${{ inputs.source_ref || 'integration/cloud-vault-agent-governance-20261218' }}
     steps:
       - name: Checkout public runner workflow
         uses: actions/checkout@v4
