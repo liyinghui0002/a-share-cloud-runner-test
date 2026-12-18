@@ -1,0 +1,180 @@
+name: ashare-session-runtime
+# Q01 session-worker hosting for the selection + T-analysis joint system.
+# Manual dispatch validates the full chain (private checkout, deps, calendar,
+# session-window guard, dry-run tick plan) without executing any due task,
+# ledger write or notification.
+# The schedule triggers below are pushed DISABLED: enabling them is an owner
+# decision and first requires (1) reconciling the intraday sparse crons in
+# ashare-runtime.yml so session workers and discrete jobs do not double-run,
+# (2) reviewing the shared stateful concurrency lane, and (3) confirming the
+# notification-isolation design. Late captures are never backdated: the session
+# worker ticks on the real clock only and never replays stale slots.
+
+on:
+  workflow_dispatch:
+    inputs:
+      session:
+        description: "A-share session window"
+        required: true
+        type: choice
+        options:
+          - morning
+          - afternoon
+        default: morning
+      source_ref:
+        description: "Private source branch to run"
+        required: false
+        type: choice
+        options:
+          - work/strategy-feature-framework-20261216
+          - main
+        default: work/strategy-feature-framework-20261216
+      run_shadow_session:
+        description: "Execute the live session worker (production shadow; may dispatch configured notifications)"
+        required: false
+        type: boolean
+        default: false
+  schedule:
+    # 08:58 Asia/Shanghai Mon-Fri -> morning session worker (09:00-11:30)
+    - cron: '58 0 * * 1-5'
+    # 12:58 Asia/Shanghai Mon-Fri -> afternoon session worker (13:00-15:15)
+    - cron: '58 4 * * 1-5'
+
+permissions:
+  contents: read
+
+jobs:
+  session-runtime:
+    concurrency:
+      group: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_shadow_session == true)) && format('a-share-session-{0}', github.ref) || format('a-share-session-validation-{0}', github.ref) }}
+      cancel-in-progress: false
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      SOURCE_REF: ${{ inputs.source_ref || 'work/strategy-feature-framework-20261216' }}
+      ASHARE_RUN_MODE: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_shadow_session == true)) && 'production_shadow' || 'validation' }}
+    steps:
+      - name: Checkout public runner workflow source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure read-only SSH access
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY secret"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout private source (read-only deploy key)
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          case "$SOURCE_REF" in
+            main|work/strategy-feature-framework-20261216) ;;
+            *) echo "Rejected unapproved private source ref"; exit 1 ;;
+          esac
+          git clone --depth 1 --branch "$SOURCE_REF" git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          test -f private-source/README.md
+          test -f private-source/requirements.txt
+          PRIVATE_SHA="$(git -C private-source rev-parse HEAD)"
+          echo "Private source ref: $SOURCE_REF"
+          echo "Private source commit: $PRIVATE_SHA"
+          {
+            echo "### Private source for session runtime"
+            echo "- Ref: $SOURCE_REF"
+            echo "- Commit: $PRIVATE_SHA"
+            echo "- Runner workflow commit: ${{ github.sha }}"
+            echo "- Run ID: ${{ github.run_id }}"
+            echo "- Event: ${{ github.event_name }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "PRIVATE_SOURCE_SHA=$PRIVATE_SHA" >> "$GITHUB_ENV"
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: private-source/requirements.txt
+      - name: Restore shared run, research, event and company-history ledgers
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_shadow_session == true)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            private-source/data/run_ledger.jsonl
+            private-source/data/notification_ledger.jsonl
+            private-source/data/research_journal.jsonl
+            private-source/data/evidence_bus.jsonl
+            private-source/data/research_directives.jsonl
+            private-source/data/company_history_heartbeat.jsonl
+            private-source/data/monthly_review_archive.jsonl
+          key: ashare-run-ledger-${{ github.run_id }}
+          restore-keys: |
+            ashare-run-ledger-
+      - name: Install private source dependencies
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Resolve session and run session worker
+        working-directory: private-source
+        env:
+          MARKET_DATA_PROVIDER: akshare
+          ASHARE_HOLDINGS_JSON: ${{ secrets.ASHARE_HOLDINGS_JSON }}
+          ASHARE_T_FRESHNESS_POLICY: ${{ secrets.ASHARE_T_FRESHNESS_POLICY }}
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+          PUSHPLUS_ACCESS_KEY: ${{ secrets.PUSHPLUS_ACCESS_KEY }}
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          PUSHPLUSTOKEN: ${{ secrets.PUSHPLUSTOKEN }}
+          SMTPHOST: ${{ secrets.SMTPHOST }}
+          SMTPPORT: ${{ secrets.SMTPPORT }}
+          SMTPUSER: ${{ secrets.SMTPUSER }}
+          SMTPPASS: ${{ secrets.SMTPPASS }}
+          MAILTO: ${{ secrets.MAILTO }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          REPORT_TO: ${{ secrets.REPORT_TO }}
+          REPORT_FROM: ${{ secrets.REPORT_FROM }}
+        run: |
+          set -euo pipefail
+          echo "Runtime event: $GITHUB_EVENT_NAME"
+          echo "Run mode: $ASHARE_RUN_MODE"
+          python3 -m ashare.cli recovery-preflight
+          python3 -m ashare.cli execution-context
+          SESSION="${{ inputs.session }}"
+          if [ -z "$SESSION" ]; then
+            # Scheduled trigger: derive the session from the UTC hour
+            # (00:58 UTC -> morning, 04:58 UTC -> afternoon Asia/Shanghai).
+            H="$(date -u +%H)"
+            if [ "$H" -lt 4 ]; then SESSION="morning"; else SESSION="afternoon"; fi
+          fi
+          echo "Session: $SESSION"
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] || { [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "${{ inputs.run_shadow_session }}" = "true" ]; }; then
+            python3 -m ashare.cli session-run --session "$SESSION"
+          else
+            echo "Validation-only trigger: dry-run fast-forward, no due task, ledger write or notification dispatch."
+            python3 -m ashare.cli session-run --session "$SESSION" --dry-run
+          fi
+      - name: Save shared run, research, event and company-history ledgers
+        if: always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_shadow_session == true)) && hashFiles('private-source/data/run_ledger.jsonl') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            private-source/data/run_ledger.jsonl
+            private-source/data/notification_ledger.jsonl
+            private-source/data/research_journal.jsonl
+            private-source/data/evidence_bus.jsonl
+            private-source/data/research_directives.jsonl
+            private-source/data/company_history_heartbeat.jsonl
+            private-source/data/monthly_review_archive.jsonl
+          key: ashare-run-ledger-${{ github.run_id }}
+      - name: Remove SSH material
+        if: always()
+        run: |
+          rm -f ~/.ssh/id_ed25519
