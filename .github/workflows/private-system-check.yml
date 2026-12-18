@@ -151,20 +151,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$GITHUB_EVENT_NAME" = "push" ]; then
-            REQUEST_VALUES="$(python3 - <<'PY'
-          import json, re
-          with open("validation-request.json", encoding="utf-8") as f:
-              request = json.load(f)
-          source_ref = request.get("source_ref", "")
-          expected_sha = request.get("expected_private_sha", "")
-          if source_ref not in {"main", "work/strategy-feature-framework-20261216"}:
-              raise SystemExit("Rejected unapproved source_ref in validation request")
-          if not re.fullmatch(r"[0-9a-f]{40}", expected_sha):
-              raise SystemExit("Invalid expected_private_sha in validation request")
-          print(f"{source_ref}\\t{expected_sha}")
-          PY
-          )"
-          IFS=
+            SOURCE_REF="$(python3 -c 'import json; print(json.load(open("validation-request.json", encoding="utf-8"))["source_ref"])')"
+            EXPECTED_SOURCE_SHA="$(python3 -c 'import json; print(json.load(open("validation-request.json", encoding="utf-8"))["expected_private_sha"])')"
           fi
           case "$SOURCE_REF" in
             main|work/strategy-feature-framework-20261216) ;;
