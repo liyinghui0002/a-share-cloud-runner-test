@@ -80,3 +80,4 @@ jobs:
             echo "- Operations performed: GET only; no resources created, modified, or deleted."
           } >> "$GITHUB_STEP_SUMMARY"
           echo "Cloudflare read-only inventory completed. Workers=$workers_count; D1=$d1_count."
+# 2026-12-19 GPT recovery: re-run GET-only token and resource inventory after restoring the existing credential route.
