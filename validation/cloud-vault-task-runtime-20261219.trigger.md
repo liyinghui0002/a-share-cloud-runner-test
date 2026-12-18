@@ -31,3 +31,6 @@ Final documentation pin validation: TASK_RUNTIME now records hosted acceptance R
 
 
 Additional client-contract tests now cover module-scope denial, claim readback verification, and completion result hash/readback. The runner executes all Worker test files.
+
+
+Third-stage revalidation adds the scoped owner-dispatcher createTask client, idempotent duplicate handling, and a public idempotency-key readback field. The full Worker/client/SQLite suite must pass on the exact new source SHA.
