@@ -1,4 +1,3 @@
-# Exact-head validation for joint-system mainline matrix and queue readback at 7e9da4ab74690426c63a82edfe27d7d35fd7922c.
 # Regression follow-up: validate private HEAD 8254dc5 after isolating receipt.error -> error_code AttributeError that masked all bounded Eastmoney captures.
 # 2026-12-18 exact-head regression: validate bounded rotating Eastmoney capture in the actual scheduled candidate runtime.
 # Final exact-HEAD regression: verify legacy Position-T journal cache compatibility after the Candidate-T lineage schema correction.
