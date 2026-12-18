@@ -58,3 +58,4 @@ jobs:
             echo "- Output schema fields: $output_shape"
             echo "- Operation: GET only; no inference and no Cloudflare resource changes."
           } >> "$GITHUB_STEP_SUMMARY"
+# 2026-12-19 GPT recovery: re-check Workers AI model schema using existing credentials; GET only.
