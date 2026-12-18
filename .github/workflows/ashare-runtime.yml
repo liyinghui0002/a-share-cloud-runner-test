@@ -129,6 +129,10 @@ jobs:
           MARKET_DATA_PROVIDER: akshare
           ASHARE_HOLDINGS_JSON: ${{ secrets.ASHARE_HOLDINGS_JSON }}
           ASHARE_T_FRESHNESS_POLICY: ${{ secrets.ASHARE_T_FRESHNESS_POLICY }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_MODEL: "@cf/zai-org/glm-4.7-flash"
+          ASHARE_LLM_ADVISORY_ENABLED: ${{ secrets.ASHARE_LLM_ADVISORY_ENABLED || 'false' }}
           SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
           PUSHPLUS_ACCESS_KEY: ${{ secrets.PUSHPLUS_ACCESS_KEY }}
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
@@ -148,6 +152,9 @@ jobs:
           set -euo pipefail
           echo "Runtime event: $GITHUB_EVENT_NAME"
           echo "Run mode: $ASHARE_RUN_MODE"
+          if [[ -n "${CF_ACCOUNT_ID:-}" ]]; then
+            export CF_BASE_URL="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/ai/v1"
+          fi
           python3 -m ashare.cli recovery-preflight
           python3 -m ashare.cli execution-context
           if [ "$GITHUB_EVENT_NAME" = "schedule" ] || { [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "${{ inputs.run_shadow_runtime }}" = "true" ]; }; then
