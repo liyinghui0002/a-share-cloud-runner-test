@@ -25,3 +25,6 @@ Final event-history revalidation: new authenticated GET task-events endpoint exp
 
 
 Final hardening revalidation: bounded Workers AI daily attempts, default-schedule idempotency, privacy-field detector precision, and complete task event-history route/client tests.
+
+
+Final documentation pin validation: TASK_RUNTIME now records hosted acceptance Run 50409782545 / Job 155533007178 (40/40 + 11/11), and explicitly states Cloudflare deployment is not executed. Bootstrap manifest pins this final status document SHA.
