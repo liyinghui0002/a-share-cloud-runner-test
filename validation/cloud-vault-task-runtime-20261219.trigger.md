@@ -22,3 +22,6 @@ Privacy-hardening revalidation: Worker rejects private holdings/positions/broker
 
 
 Final event-history revalidation: new authenticated GET task-events endpoint exposes append-only created/claimed/succeeded transitions only to the task creator, target, prior lease owner or dispatcher. Reference client verifies task scope and reads the lifecycle ledger. Manifest pins the updated task-runtime/bootstrap/client blobs.
+
+
+Final hardening revalidation: bounded Workers AI daily attempts, default-schedule idempotency, privacy-field detector precision, and complete task event-history route/client tests.
