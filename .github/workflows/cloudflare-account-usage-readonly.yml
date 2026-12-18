@@ -1,3 +1,4 @@
+# 2026-12-19 usage recheck after structured advisory smoke; read-only analytics window still covers Dec 18-19.
 # 2026-12-19 usage recheck after verified GLM-4.7-Flash inference smokes; read-only query window updated to cover Dec 18-19.
 # 2026-12-19 GPT recovery: read current plan and Workers AI usage before considering scheduled advisory activation; GET/GraphQL query only.
 name: Cloudflare account plan and Workers AI usage read-only audit
