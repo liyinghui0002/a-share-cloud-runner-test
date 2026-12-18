@@ -183,7 +183,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 --version
-          python3 -m unittest discover -s tests -v 2>&1 | tee unittest.log
+          python3 -W error::ResourceWarning -m unittest discover -s tests -v 2>&1 | tee unittest.log
           echo "- Unit tests: passed" >> "$GITHUB_STEP_SUMMARY"
           python3 -m ashare.cli shadow-start
           python3 -m ashare.cli calendar-check
