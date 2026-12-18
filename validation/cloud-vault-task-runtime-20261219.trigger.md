@@ -10,3 +10,6 @@ Final bootstrap-manifest pin validation: source branch now includes the task run
 
 
 Third-stage validation includes the scoped task client methods (claim/lease/complete/fail with final readback), worker readback authorization after lease release, and the final immutable bootstrap manifest pin.
+
+
+Fourth-stage validation: task state transitions and their append-only audit events now commit atomically; tests verify rollback on audit-write failure and stable idempotency fixture time.
