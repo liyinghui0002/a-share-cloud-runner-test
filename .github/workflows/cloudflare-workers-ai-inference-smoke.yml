@@ -87,6 +87,8 @@ jobs:
                   "http_status": result.get("http_status"),
                   "provider": result.get("provider"),
                   "model": result.get("model"),
+                  "reply_chars": result.get("reply_chars"),
+                  "response_diagnostics": result.get("response_diagnostics"),
                   "healthcheck": result.get("healthcheck"),
               }))
               raise SystemExit(1)
