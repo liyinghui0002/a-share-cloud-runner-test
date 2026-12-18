@@ -19,3 +19,6 @@ Final exact-source validation: atomic queue/audit commits, active task client, A
 
 
 Privacy-hardening revalidation: Worker rejects private holdings/positions/broker/order/personal-contact payload fields before task persistence; the final bootstrap manifest pins the updated task runtime document SHA.
+
+
+Final event-history revalidation: new authenticated GET task-events endpoint exposes append-only created/claimed/succeeded transitions only to the task creator, target, prior lease owner or dispatcher. Reference client verifies task scope and reads the lifecycle ledger. Manifest pins the updated task-runtime/bootstrap/client blobs.
