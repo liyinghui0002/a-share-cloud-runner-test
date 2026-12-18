@@ -177,6 +177,41 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Probe free public market-data endpoints (read-only, non-gating)
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import json
+          import urllib.request
+
+          endpoints = [
+              ("ashareapi_quote", "https://api.ashareapi.com/v1/quote?code=sh600519"),
+              ("ashareapi_changedist", "https://api.ashareapi.com/v1/changedist"),
+              ("hhxg_market_live", "https://query.yzzt.top:2087/rt/public/market_live.json"),
+              ("hhxg_market_trend", "https://query.yzzt.top:2087/rt/public/market_trend.json"),
+              ("hhxg_market_sectors", "https://query.yzzt.top:2087/rt/public/market_sectors.json"),
+          ]
+          failed = False
+          for name, url in endpoints:
+              try:
+                  req = urllib.request.Request(url, headers={"User-Agent": "AshareValidationProbe/1.0", "Accept": "application/json"})
+                  with urllib.request.urlopen(req, timeout=8) as response:
+                      payload = json.loads(response.read(1_000_000))
+                      status = response.status
+                  if not isinstance(payload, dict) or not payload:
+                      raise ValueError("empty_or_non_object_payload")
+                  if name == "ashareapi_quote" and (payload.get("ok") is not True or not payload.get("data")):
+                      raise ValueError("quote_schema_or_data_missing")
+                  if name == "ashareapi_changedist" and not (payload.get("structured") or payload.get("tables")):
+                      raise ValueError("changedist_structured_fields_missing")
+                  freshness = payload.get("valid_until") or payload.get("updated_at") or payload.get("date") or payload.get("data_date")
+                  print(f"{name}: OK http={status} keys={','.join(list(payload.keys())[:12])} freshness={freshness}")
+              except Exception as exc:
+                  failed = True
+                  print(f"{name}: UNAVAILABLE {type(exc).__name__}: {str(exc)[:180]}")
+          if failed:
+              raise SystemExit(1)
+          PY
       - name: Run source tests and diagnostics
         working-directory: private-source
         env:
