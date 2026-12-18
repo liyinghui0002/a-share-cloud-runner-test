@@ -4,3 +4,6 @@ Revalidation includes the end-to-end authenticated REST task routes added after 
 
 
 Second-stage revalidation adds a bounded built-in Workers AI executor to the scheduled Worker path; task inputs remain structured, output advisory-only, and no resource deployment is performed.
+
+
+Final bootstrap-manifest pin validation: source branch now includes the task runtime document SHA and the updated versioned startup manifest. Verify the handshake returns the pinned ref and task runtime document SHA.
