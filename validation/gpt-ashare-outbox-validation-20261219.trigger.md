@@ -4,3 +4,6 @@ Validate private branch `gpt/optional-cloud-vault-outbox-20261219` with the exis
 
 
 Second increment adds a hash-verified snapshot readback method for the optional delivery adapter; revalidate the exact updated private branch HEAD.
+
+
+Recovery increment after the first hosted run found two edge cases: plural privacy keys and terminal delivery receipt comparison. Both are corrected and covered by regression tests; re-run exact current branch HEAD.
