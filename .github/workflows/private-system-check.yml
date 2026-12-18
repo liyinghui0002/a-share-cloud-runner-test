@@ -1,4 +1,4 @@
-# Validate market-role source-family attestation and safe downgrade of legacy leader links, alongside the 1007-test independent radar/company-history baseline.
+# Validate market-role primary/corroborating source families, legacy relation-bus idempotency, and independent radar/company-history regression suite.
 # Regression follow-up: validate private HEAD 8254dc5 after isolating receipt.error -> error_code AttributeError that masked all bounded Eastmoney captures.
 # 2026-12-18 exact-head regression: validate bounded rotating Eastmoney capture in the actual scheduled candidate runtime.
 # Final exact-HEAD regression: verify legacy Position-T journal cache compatibility after the Candidate-T lineage schema correction.
