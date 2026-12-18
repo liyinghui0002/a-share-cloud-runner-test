@@ -1,3 +1,4 @@
+# Exact-head validation for latent capital producer wiring and legacy identity rotation; validation only.
 # Regression follow-up: validate private HEAD 8254dc5 after isolating receipt.error -> error_code AttributeError that masked all bounded Eastmoney captures.
 # 2026-12-18 exact-head regression: validate bounded rotating Eastmoney capture in the actual scheduled candidate runtime.
 # Final exact-HEAD regression: verify legacy Position-T journal cache compatibility after the Candidate-T lineage schema correction.
