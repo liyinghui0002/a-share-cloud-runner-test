@@ -1,3 +1,4 @@
+# Revalidate relation graph wiring after preserving injected pipeline constructor compatibility at 9f91b1f9c36c77efa805bab6c82b91f568819f25.
 # Regression follow-up: validate private HEAD 8254dc5 after isolating receipt.error -> error_code AttributeError that masked all bounded Eastmoney captures.
 # 2026-12-18 exact-head regression: validate bounded rotating Eastmoney capture in the actual scheduled candidate runtime.
 # Final exact-HEAD regression: verify legacy Position-T journal cache compatibility after the Candidate-T lineage schema correction.
