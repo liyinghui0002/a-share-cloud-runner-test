@@ -1,3 +1,4 @@
+# 2026-12-19 retry: apply documented GLM-4.7 reasoning controls and JSON response_format to advisory call.
 # 2026-12-19 reverify: current feature branch includes provider-specific Cloudflare completion budget and report isolation changes.
 # 2026-12-19 retry: use max_completion_tokens=2048 for GLM-4.7-Flash reasoning and verify nonempty final content.
 name: cloudflare-workers-ai-inference-smoke
@@ -140,6 +141,7 @@ jobs:
               "model": result.get("model"),
               "latency_ms": result.get("latency_ms"),
               "reply_chars": result.get("reply_chars"),
+              "response_diagnostics": result.get("response_diagnostics"),
               "summary_chars": len(advisory.get("summary") or ""),
               "evidence_gap_count": len(advisory.get("evidence_gaps") or []),
               "verification_task_count": len(advisory.get("verification_tasks") or []),
