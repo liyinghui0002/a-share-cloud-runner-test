@@ -3,6 +3,8 @@ name: ashare-session-runtime
 # Manual dispatch validates the full chain (private checkout, deps, calendar,
 # session-window guard, dry-run tick plan) without executing any due task,
 # ledger write or notification.
+# This workflow must share the same stateful concurrency group as ashare-runtime.yml:
+# both restore/save the same rolling ledgers, so concurrent cache read-modify-write can lose events.
 # The schedule triggers below are pushed DISABLED: enabling them is an owner
 # decision and first requires (1) reconciling the intraday sparse crons in
 # ashare-runtime.yml so session workers and discrete jobs do not double-run,
@@ -46,7 +48,7 @@ permissions:
 jobs:
   session-runtime:
     concurrency:
-      group: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_shadow_session == true)) && format('a-share-session-{0}', github.ref) || format('a-share-session-validation-{0}', github.ref) }}
+      group: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_shadow_session == true)) && format('a-share-stateful-{0}', github.ref) || format('a-share-session-validation-{0}', github.ref) }}
       cancel-in-progress: false
     if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
