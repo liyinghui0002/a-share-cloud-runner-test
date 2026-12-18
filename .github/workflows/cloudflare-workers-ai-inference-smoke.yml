@@ -106,6 +106,50 @@ jobs:
               "private_source_sha": __import__("os").environ.get("PRIVATE_SOURCE_SHA"),
           }))
           PY
+          export ASHARE_LLM_ADVISORY_ENABLED=true
+          python - <<'PY'
+          import json, os
+          from ashare.llm_research_advisor import build_llm_research_advisory
+          result = build_llm_research_advisory(
+              [{
+                  "symbol": "600000.SH",
+                  "name": "浦发银行",
+                  "evidence_tier": "single_source_provisional",
+                  "ths_net_inflow": 123.0,
+                  "strategy_decisions": [{
+                      "strategy": "latent_setup",
+                      "status": "lead_only",
+                      "phase": "early_structure_observation",
+                      "score": 42,
+                      "verified_evidence": ["capital_acceptance@1d:fixture"],
+                      "unverified_leads": ["single_source_only"],
+                      "missing_requirements": ["independent_source_attestation"],
+                      "risks": ["provisional_source"],
+                  }],
+                  "company_history": {"status": "unknown", "historical_names": [], "st_episodes": []},
+                  "company_risk": {"status": "unknown", "review_required": True},
+              }],
+              as_of="2026-12-19T10:00:00+08:00",
+              market_regime={"profile": "transition_or_unclassified"},
+              env=dict(os.environ),
+          )
+          advisory = result.get("advisory") or {}
+          print(json.dumps({
+              "status": result.get("status"),
+              "provider": result.get("provider"),
+              "model": result.get("model"),
+              "latency_ms": result.get("latency_ms"),
+              "reply_chars": result.get("reply_chars"),
+              "summary_chars": len(advisory.get("summary") or ""),
+              "evidence_gap_count": len(advisory.get("evidence_gaps") or []),
+              "verification_task_count": len(advisory.get("verification_tasks") or []),
+              "advisory_only": result.get("advisory_only"),
+              "strategy_score_mutation": result.get("strategy_score_mutation"),
+              "trade_actionable": result.get("trade_actionable"),
+          }, ensure_ascii=False))
+          if result.get("status") != "completed" or not advisory.get("summary"):
+              raise SystemExit(1)
+          PY
 
       - name: Remove SSH material
         if: always()
