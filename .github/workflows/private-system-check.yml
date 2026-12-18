@@ -41,7 +41,7 @@ name: private-system-readonly-check
 # Forward outcome labels use the capture-availability timestamp and exclude any source bars later than that timestamp.
 # Candidate-T forward-path outcomes are now appended from later captured bars; labels remain separate from user trades and source verification.
 # Persistent market-event versions now transition through EvidenceBus; event bus, research directives and company-history heartbeat are carried in the shared rolling cache.
-# Full source validation runs on push/manual and once weekly; scheduled business tasks run only in ashare-runtime.yml.
+# Validation is isolated: never restore/save production ledgers; scheduled business tasks run only in ashare-runtime.yml.
 # Canonical private checkout uses the existing read-only SSH deploy key secret ASHARE_PRIVATE_REPO_KEY; no PAT or ASHARE_READ_TOKEN is required.
 # Each run records PRIVATE_SOURCE_SHA; private-branch updates are picked up by this scheduled or manual validation path.
 # Unverified Tencent snapshot flow fields are carried as lead context only; they never satisfy capital-acceptance gates.
@@ -104,7 +104,7 @@ permissions:
 jobs:
   verify-private-system:
     concurrency:
-      group: a-share-stateful-${{ github.ref }}
+      group: a-share-validation-${{ github.ref }}
       cancel-in-progress: false
     if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'push' || github.actor == 'liyinghui0002')
     runs-on: ubuntu-latest
@@ -172,20 +172,6 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m ashare.cli recovery-preflight
-      - name: Restore shared run, research, event and company-history ledgers
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            private-source/data/run_ledger.jsonl
-            private-source/data/notification_ledger.jsonl
-            private-source/data/research_journal.jsonl
-            private-source/data/evidence_bus.jsonl
-            private-source/data/research_directives.jsonl
-            private-source/data/company_history_heartbeat.jsonl
-            private-source/data/monthly_review_archive.jsonl
-          key: ashare-run-ledger-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            ashare-run-ledger-
       - name: Install private source dependencies
         working-directory: private-source
         run: |
@@ -222,8 +208,10 @@ jobs:
           python3 -m ashare.cli self-check
           python3 -m ashare.cli unit-check
           echo "- Deterministic unit-check: passed" >> "$GITHUB_STEP_SUMMARY"
-          python3 -m ashare.cli research-review
-          echo "- Report-to-directive review command: passed" >> "$GITHUB_STEP_SUMMARY"
+          VALIDATION_DATA_DIR="${RUNNER_TEMP:-/tmp}/ashare-validation"
+          mkdir -p "$VALIDATION_DATA_DIR"
+          python3 -m ashare.cli research-review --journal "$VALIDATION_DATA_DIR/research_journal.jsonl" --queue "$VALIDATION_DATA_DIR/research_directives.jsonl"
+          echo "- Isolated report-to-directive review command: passed (temporary journal/queue)" >> "$GITHUB_STEP_SUMMARY"
           python3 -m ashare.cli schedule-audit --workflow ../.github/workflows/ashare-runtime.yml
           echo "- Configured-job cron coverage audit: passed (T 5m cadence reported separately)" >> "$GITHUB_STEP_SUMMARY"
           python3 -m ashare.cli demo
@@ -233,19 +221,6 @@ jobs:
             echo "Validation-only run: no scheduled business runtime, bootstrap capture, or notification dispatch."
             echo "- Runtime mode: validation-only" >> "$GITHUB_STEP_SUMMARY"
           fi
-      - name: Save shared run, research, event and company-history ledgers
-        if: always() && (hashFiles('private-source/data/run_ledger.jsonl') != '' || hashFiles('private-source/data/research_journal.jsonl') != '' || hashFiles('private-source/data/evidence_bus.jsonl') != '' || hashFiles('private-source/data/research_directives.jsonl') != '' || hashFiles('private-source/data/company_history_heartbeat.jsonl') != '' || hashFiles('private-source/data/monthly_review_archive.jsonl') != '')
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            private-source/data/run_ledger.jsonl
-            private-source/data/notification_ledger.jsonl
-            private-source/data/research_journal.jsonl
-            private-source/data/evidence_bus.jsonl
-            private-source/data/research_directives.jsonl
-            private-source/data/company_history_heartbeat.jsonl
-            private-source/data/monthly_review_archive.jsonl
-          key: ashare-run-ledger-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Remove SSH material
         if: always()
         run: |
