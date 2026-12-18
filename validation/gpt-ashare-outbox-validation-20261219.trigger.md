@@ -7,3 +7,6 @@ Second increment adds a hash-verified snapshot readback method for the optional 
 
 
 Recovery increment after the first hosted run found two edge cases: plural privacy keys and terminal delivery receipt comparison. Both are corrected and covered by regression tests; re-run exact current branch HEAD.
+
+
+Third recovery increment fixes irregular plural forms (`patches`, `addresses`) in recursive sensitive-field detection and expands the regression matrix. Re-run full suite on exact current branch HEAD.
