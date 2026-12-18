@@ -1,3 +1,4 @@
+# 2026-12-19 usage recheck after verified GLM-4.7-Flash inference smokes; read-only query window updated to cover Dec 18-19.
 # 2026-12-19 GPT recovery: read current plan and Workers AI usage before considering scheduled advisory activation; GET/GraphQL query only.
 name: Cloudflare account plan and Workers AI usage read-only audit
 
@@ -22,8 +23,8 @@ jobs:
     env:
       CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
       CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
-      FROM_DATE: "2026-12-16"
-      TO_DATE: "2026-12-17"
+      FROM_DATE: "2026-12-18"
+      TO_DATE: "2026-12-19"
     steps:
       - name: Validate secret presence
         shell: bash
