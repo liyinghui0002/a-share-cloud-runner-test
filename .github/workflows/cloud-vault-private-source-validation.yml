@@ -1,10 +1,6 @@
 name: cloud-vault-private-source-validation
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - .github/workflows/cloud-vault-private-source-validation.yml
   workflow_dispatch:
     inputs:
       source_ref:
@@ -49,5 +45,3 @@ jobs:
         run: |
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
           echo "Cloud Vault tests completed. Private source revision is recorded above."
-
-# Temporary one-shot validation marker; remove after workflow starts.
