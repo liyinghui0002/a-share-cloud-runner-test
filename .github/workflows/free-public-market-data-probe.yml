@@ -6,7 +6,7 @@ on:
     paths:
       - ".github/workflows/free-public-market-data-probe.yml"
   schedule:
-    - cron: "15 8 * * 1-5"
+    - cron: "45 8 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -27,8 +27,12 @@ jobs:
           import json
           import urllib.request
           from datetime import datetime
+          from zoneinfo import ZoneInfo
 
+          now_sh = datetime.now(ZoneInfo("Asia/Shanghai"))
+          trade_date = now_sh.strftime("%Y-%m-%d")
           endpoints = [
+              ("stockapi_sector_flow", f"https://www.stockapi.com.cn/v1/base/blockFundFlow?prodType=HY&date={trade_date}"),
               ("ashareapi_quote", "https://api.ashareapi.com/v1/quote?code=sh600519"),
               ("ashareapi_changedist", "https://api.ashareapi.com/v1/changedist"),
               ("hhxg_market_live", "https://query.yzzt.top:2087/rt/public/market_live.json"),
@@ -59,7 +63,19 @@ jobs:
                   if not isinstance(payload, dict) or not payload:
                       raise ValueError("empty_or_non_object_payload")
 
-                  if name == "ashareapi_quote":
+                  if name == "stockapi_sector_flow":
+                      rows = payload.get("data") or []
+                      sample = rows[0] if rows else {}
+                      code = payload.get("code")
+                      detail = f"api_code={code} msg={payload.get('msg')} data_count={len(rows)} row_keys={keys_of(sample)}"
+                      if str(code) == "20000" and rows:
+                          line = f"{name}: OK http={status} {detail}"
+                      else:
+                          line = f"{name}: ACCESS_UNVERIFIED http={status} {detail}"
+                      print(line)
+                      summary.append(line)
+                      continue
+                  elif name == "ashareapi_quote":
                       rows = payload.get("data") or []
                       if payload.get("ok") is not True or not rows:
                           raise ValueError("quote_schema_or_data_missing")
