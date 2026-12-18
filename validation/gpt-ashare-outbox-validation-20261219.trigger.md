@@ -16,3 +16,6 @@ Fourth increment adds an opt-in Python HMAC task client: it submits an already-c
 
 
 Fifth increment strengthens sensitive-field normalization to cover camelCase names (userHoldings, brokerAccount, apiKey, patchContent) and corrects regex backreferences. Re-run full suite on the exact updated source.
+
+
+Sixth increment verifies the target_agent_id on independent remote task readback before acknowledging the local outbox; a mismatched target must remain retry_pending. Re-run full deterministic suite on the exact updated private source branch HEAD.
