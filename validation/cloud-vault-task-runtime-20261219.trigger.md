@@ -1,3 +1,6 @@
 # Cloud Vault task runtime validation trigger
 
 Revalidation includes the end-to-end authenticated REST task routes added after the first successful run. Private source ref: `feat/cloud-vault-task-runtime-20261219`. Tests run the complete Worker/SQLite suite and governance suite. No Cloudflare resources are deployed or mutated.
+
+
+Second-stage revalidation adds a bounded built-in Workers AI executor to the scheduled Worker path; task inputs remain structured, output advisory-only, and no resource deployment is performed.
