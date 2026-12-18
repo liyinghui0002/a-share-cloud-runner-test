@@ -1,3 +1,4 @@
+# 2026-12-19 GPT recovery: read current plan and Workers AI usage before considering scheduled advisory activation; GET/GraphQL query only.
 name: Cloudflare account plan and Workers AI usage read-only audit
 
 on:
