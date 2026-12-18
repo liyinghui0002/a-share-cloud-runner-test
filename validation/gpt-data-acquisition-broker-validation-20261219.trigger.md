@@ -4,3 +4,6 @@ Validate private branch `gpt/data-acquisition-broker-prototype-20261219` with th
 
 
 Additional tests now cover bounded LRU eviction and the maximum snapshot byte limit; re-run exact current private branch HEAD.
+
+
+Further broker hardening binds snapshot IDs to source request identity (preventing identical payloads from different providers from collapsing) and rejects non-finite TTL/fractional cache limits. Re-run exact branch HEAD.
