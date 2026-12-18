@@ -1,4 +1,3 @@
-# 2026-12-18 Q04 pool lifecycle regression: validate explicit downgrade event lineage, active membership, idempotency and per-pool failure isolation.
 # Regression follow-up: validate private HEAD 8254dc5 after isolating receipt.error -> error_code AttributeError that masked all bounded Eastmoney captures.
 # 2026-12-18 exact-head regression: validate bounded rotating Eastmoney capture in the actual scheduled candidate runtime.
 # Final exact-HEAD regression: verify legacy Position-T journal cache compatibility after the Candidate-T lineage schema correction.
