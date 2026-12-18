@@ -16,3 +16,6 @@ Fourth-stage validation: task state transitions and their append-only audit even
 
 
 Final exact-source validation: atomic queue/audit commits, active task client, AI executor, health field, and final bootstrap manifest/deployment-scope pins. The source checkout SHA must match the latest Cloud Vault branch commit.
+
+
+Privacy-hardening revalidation: Worker rejects private holdings/positions/broker/order/personal-contact payload fields before task persistence; the final bootstrap manifest pins the updated task runtime document SHA.
