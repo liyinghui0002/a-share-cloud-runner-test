@@ -1,5 +1,9 @@
 name: gpt-cloud-vault-validation
 on:
+  push:
+    branches: [integration/cloud-vault-public-validation-pr49-20261218]
+    paths:
+      - ".github/workflows/gpt-cloud-vault-validation.yml"
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
