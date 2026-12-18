@@ -212,3 +212,4 @@ jobs:
           rm -f ~/.ssh/id_ed25519
 # Regression: per-symbol Eastmoney adapter failures now retain capture_failed at runtime while preserving provider_status=unavailable; assert failure isolation and 9 successful captures.
 # 2026-12-19 regression: reject future/undated CNINFO industry classifications in historical relation graph replay; validate exact private branch HEAD.
+# 2026-12-19 GPT parallel recovery validation: shared company-risk enrichment failure must not erase independent strategy outputs.
