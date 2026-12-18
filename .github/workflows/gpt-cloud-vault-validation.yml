@@ -1,6 +1,8 @@
 name: gpt-cloud-vault-validation
 on:
-  # Manual-only fallback; one-time validation trigger has been removed.
+  push:
+    branches:
+      - validation/cloud-vault-task-runtime-20261219
   workflow_dispatch:
     inputs:
       source_ref:
@@ -16,7 +18,7 @@ jobs:
     timeout-minutes: 15
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
-      SOURCE_REF: ${{ inputs.source_ref || 'feat/gpt-cloud-vault-heartbeat-20261217' }}
+      SOURCE_REF: ${{ github.event_name == 'push' && 'feat/cloud-vault-task-runtime-20261219' || inputs.source_ref || 'feat/cloud-vault-task-runtime-20261219' }}
     steps:
       - name: Checkout public runner workflow
         uses: actions/checkout@v4
@@ -49,11 +51,13 @@ jobs:
           node-version: "22"
       - name: Syntax check
         working-directory: private-source/cloud-vault
-        run: node --check src/index.js
+        run: |
+          node --check src/index.js
+          node --check src/task-queue.js
       - name: Run complete Cloud Vault Worker and SQLite test suite
         id: worker_tests
         working-directory: private-source/cloud-vault
-        run: node --test tests/worker.test.mjs
+        run: node --test tests/*.test.mjs
       - name: Test automatic governance outcome capture
         id: governance_tests
         if: always() && steps.private_checkout.outcome == 'success'
