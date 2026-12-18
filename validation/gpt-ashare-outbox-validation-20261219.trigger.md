@@ -10,3 +10,6 @@ Recovery increment after the first hosted run found two edge cases: plural priva
 
 
 Third recovery increment fixes irregular plural forms (`patches`, `addresses`) in recursive sensitive-field detection and expands the regression matrix. Re-run full suite on exact current branch HEAD.
+
+
+Fourth increment adds an opt-in Python HMAC task client: it submits an already-collected snapshot to the scoped Cloud Vault dispatcher, independently reads the task back, recomputes the snapshot content hash, and only then acknowledges the local outbox. Tests use a mocked transport; no live Cloud Vault request is sent. Re-run the full suite on the exact current source branch.
