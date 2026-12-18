@@ -13,3 +13,6 @@ Third-stage validation includes the scoped task client methods (claim/lease/comp
 
 
 Fourth-stage validation: task state transitions and their append-only audit events now commit atomically; tests verify rollback on audit-write failure and stable idempotency fixture time.
+
+
+Final exact-source validation: atomic queue/audit commits, active task client, AI executor, health field, and final bootstrap manifest/deployment-scope pins. The source checkout SHA must match the latest Cloud Vault branch commit.
