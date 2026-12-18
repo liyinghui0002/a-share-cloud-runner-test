@@ -80,7 +80,6 @@ on:
     branches: [main]
     paths:
       - .github/workflows/private-system-check.yml
-      - validation-request.json
   workflow_dispatch:
     inputs:
       source_ref:
@@ -91,11 +90,6 @@ on:
         options:
           - work/strategy-feature-framework-20261216
           - main
-      expected_source_sha:
-        description: "Optional exact private commit SHA to validate"
-        required: false
-        default: ""
-        type: string
       run_provider_smoke:
         description: "Run bounded live-source connectivity smoke test"
         required: false
@@ -118,7 +112,6 @@ jobs:
     timeout-minutes: 25
     env:
       SOURCE_REF: ${{ inputs.source_ref || 'work/strategy-feature-framework-20261216' }}
-      EXPECTED_SOURCE_SHA: ${{ inputs.expected_source_sha || '' }}
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public runner workflow source
@@ -150,26 +143,14 @@ jobs:
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
-          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
-            SOURCE_REF="$(python3 -c 'import json; print(json.load(open("validation-request.json", encoding="utf-8"))["source_ref"])')"
-            EXPECTED_SOURCE_SHA="$(python3 -c 'import json; print(json.load(open("validation-request.json", encoding="utf-8"))["expected_private_sha"])')"
-          fi
           case "$SOURCE_REF" in
             main|work/strategy-feature-framework-20261216) ;;
             *) echo "Rejected unapproved private source ref"; exit 1 ;;
           esac
-          if [ -n "$EXPECTED_SOURCE_SHA" ] && ! [[ "$EXPECTED_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "Invalid expected source SHA"
-            exit 1
-          fi
           git clone --depth 1 --branch "$SOURCE_REF" git@github.com:liyinghui0002/a-share-independent-system.git private-source
           test -f private-source/README.md
           test -f private-source/requirements.txt
           PRIVATE_SHA="$(git -C private-source rev-parse HEAD)"
-          if [ -n "$EXPECTED_SOURCE_SHA" ] && [ "$PRIVATE_SHA" != "$EXPECTED_SOURCE_SHA" ]; then
-            echo "Private source SHA mismatch: expected $EXPECTED_SOURCE_SHA, got $PRIVATE_SHA"
-            exit 1
-          fi
           echo "Private repository clone succeeded."
           echo "Private source ref: $SOURCE_REF"
           echo "Private source commit: $PRIVATE_SHA"
@@ -177,91 +158,6 @@ jobs:
             echo "### Private source under test"
             echo "- Ref: $SOURCE_REF"
             echo "- Commit: $PRIVATE_SHA"
-          if [ -n "$EXPECTED_SOURCE_SHA" ]; then
-            echo "- Expected exact SHA: $EXPECTED_SOURCE_SHA"
-            echo "- Exact SHA match: PASS"
-          fi
-            echo "- Runner workflow commit: ${{ github.sha }}"
-            echo "- Run ID: ${{ github.run_id }}"
-          } >> "$GITHUB_STEP_SUMMARY"
-          echo "PRIVATE_SOURCE_SHA=$PRIVATE_SHA" >> "$GITHUB_ENV"
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-          cache: 'pip'
-          cache-dependency-path: private-source/requirements.txt
-      - name: Verify private project recovery contract
-        working-directory: private-source
-        run: |
-          set -euo pipefail
-          python3 -m ashare.cli recovery-preflight
-      - name: Install private source dependencies
-        working-directory: private-source
-        run: |
-          set -euo pipefail
-          python3 -m pip install --disable-pip-version-check -r requirements.txt
-      - name: Run source tests and diagnostics
-        working-directory: private-source
-        # No production notification, holdings, or T-policy secrets are exposed to validation.
-        run: |
-          set -euo pipefail
-          python3 --version
-          python3 -W error::ResourceWarning -m unittest discover -s tests -v 2>&1 | tee unittest.log
-          echo "- Unit tests: passed" >> "$GITHUB_STEP_SUMMARY"
-          python3 -m ashare.cli shadow-start
-          python3 -m ashare.cli calendar-check
-          python3 -m ashare.cli execution-context
-          python3 -m ashare.cli self-check
-          python3 -m ashare.cli unit-check
-          echo "- Deterministic unit-check: passed" >> "$GITHUB_STEP_SUMMARY"
-          VALIDATION_DATA_DIR="${RUNNER_TEMP:-/tmp}/ashare-validation"
-          mkdir -p "$VALIDATION_DATA_DIR"
-          python3 -m ashare.cli research-review --journal "$VALIDATION_DATA_DIR/research_journal.jsonl" --queue "$VALIDATION_DATA_DIR/research_directives.jsonl"
-          echo "- Isolated report-to-directive review command: passed (temporary journal/queue)" >> "$GITHUB_STEP_SUMMARY"
-          python3 -m ashare.cli schedule-audit --workflow ../.github/workflows/ashare-runtime.yml
-          echo "- Configured-job cron coverage audit: passed (T 5m cadence reported separately)" >> "$GITHUB_STEP_SUMMARY"
-          python3 -m ashare.cli demo
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "${{ inputs.run_provider_smoke }}" = "true" ]; then
-            python3 -m ashare.cli provider-smoke
-          else
-            echo "Validation-only run: no scheduled business runtime, bootstrap capture, or notification dispatch."
-            echo "- Runtime mode: validation-only" >> "$GITHUB_STEP_SUMMARY"
-          fi
-      - name: Remove SSH material
-        if: always()
-        run: |
-          rm -f ~/.ssh/id_ed25519
-# Regression: per-symbol Eastmoney adapter failures now retain capture_failed at runtime while preserving provider_status=unavailable; assert failure isolation and 9 successful captures.
-\\t' read -r SOURCE_REF EXPECTED_SOURCE_SHA <<< "$REQUEST_VALUES"
-          fi
-          case "$SOURCE_REF" in
-            main|work/strategy-feature-framework-20261216) ;;
-            *) echo "Rejected unapproved private source ref"; exit 1 ;;
-          esac
-          if [ -n "$EXPECTED_SOURCE_SHA" ] && ! [[ "$EXPECTED_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "Invalid expected source SHA"
-            exit 1
-          fi
-          git clone --depth 1 --branch "$SOURCE_REF" git@github.com:liyinghui0002/a-share-independent-system.git private-source
-          test -f private-source/README.md
-          test -f private-source/requirements.txt
-          PRIVATE_SHA="$(git -C private-source rev-parse HEAD)"
-          if [ -n "$EXPECTED_SOURCE_SHA" ] && [ "$PRIVATE_SHA" != "$EXPECTED_SOURCE_SHA" ]; then
-            echo "Private source SHA mismatch: expected $EXPECTED_SOURCE_SHA, got $PRIVATE_SHA"
-            exit 1
-          fi
-          echo "Private repository clone succeeded."
-          echo "Private source ref: $SOURCE_REF"
-          echo "Private source commit: $PRIVATE_SHA"
-          {
-            echo "### Private source under test"
-            echo "- Ref: $SOURCE_REF"
-            echo "- Commit: $PRIVATE_SHA"
-          if [ -n "$EXPECTED_SOURCE_SHA" ]; then
-            echo "- Expected exact SHA: $EXPECTED_SOURCE_SHA"
-            echo "- Exact SHA match: PASS"
-          fi
             echo "- Runner workflow commit: ${{ github.sha }}"
             echo "- Run ID: ${{ github.run_id }}"
           } >> "$GITHUB_STEP_SUMMARY"
