@@ -1,8 +1,6 @@
 name: cloud-vault-private-source-validation
 
 on:
-  schedule:
-    - cron: '* * * * *'
   workflow_dispatch:
     inputs:
       source_ref:
