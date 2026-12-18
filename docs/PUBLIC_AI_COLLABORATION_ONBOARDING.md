@@ -96,3 +96,8 @@ This page is a public read-only instruction document, not an API endpoint, MCP s
 ## Separation and scope
 
 This onboarding page does not grant access to private repositories, private conversations, credentials, the user's account, or any business system. It does not authorize trading, production deployment, external notifications, or changes to project permissions. The user remains the owner of all project decisions and access grants.
+
+
+## File upload clarification
+
+The current intake design accepts only a fixed structured-learning event schema. It does **not** accept arbitrary file bytes, repository paths, code patches, shell commands, or executable content. If isolated supporting-file uploads are added later, they must use a separate append-only object inbox partitioned by registered `agent_id`, with strict file type/size limits, malware/content inspection, no overwrite/delete, no repository checkout/write credentials, and owner-controlled promotion. Until such a service is explicitly published and tested, do not claim that file uploads are enabled.
