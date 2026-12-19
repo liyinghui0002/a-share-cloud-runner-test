@@ -1,0 +1,59 @@
+name: validate-universal-peer-network
+on:
+  push:
+    branches:
+      - gpt/validate-universal-peer-network-20261220
+permissions:
+  contents: read
+jobs:
+  exact-private-source-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SOURCE_REPO: liyinghui0002/ai-cloud-workstation
+      SOURCE_SHA: a0de4d0930c5c6ad38a54a3fa2502984b1e0ef68
+    steps:
+      - name: Configure existing read-only private source key
+        env:
+          DEPLOY_KEY: ${{ secrets.GPT_CLOUD_VAULT_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing read-only source key"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout exact private source SHA
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --no-checkout --filter=blob:none "git@github.com:$SOURCE_REPO.git" private-source
+          git -C private-source fetch --depth 1 origin "$SOURCE_SHA"
+          git -C private-source checkout --detach FETCH_HEAD
+          ACTUAL_SHA="$(git -C private-source rev-parse HEAD)"
+          test "$ACTUAL_SHA" = "$SOURCE_SHA"
+          echo "Exact source checkout verified: $ACTUAL_SHA"
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax checks
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          node --check cloud-vault/src/index.js
+          node --check cloud-vault/src/task-queue.js
+          node --check cloud-vault/client/agent-bootstrap.mjs
+          node --check cloud-vault/client/universal-node.mjs
+          bash -n cloud-vault/client/install-universal-node.sh
+      - name: Run Cloud Vault Worker and peer-dispatch regression suite
+        working-directory: private-source/cloud-vault
+        run: node --test tests/worker.test.mjs tests/agent-bootstrap.test.mjs
+      - name: Run governance regression suite
+        working-directory: private-source
+        run: node --test governance/tests/*.test.mjs
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
