@@ -6,6 +6,10 @@ on:
       - "gpt/validate-governance-*"
     paths:
       - "validation/request.txt"
+  pull_request:
+    branches: [main]
+    paths:
+      - "validation/request.txt"
 
 permissions:
   contents: read
