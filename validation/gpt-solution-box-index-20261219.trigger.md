@@ -5,3 +5,5 @@
 # Retry on current protected work-branch base.
 
 # Revalidate legacy box_id compatibility and pending-index reconciliation.
+
+# Retry after moving the legacy box_id assertion into its compatibility regression.
