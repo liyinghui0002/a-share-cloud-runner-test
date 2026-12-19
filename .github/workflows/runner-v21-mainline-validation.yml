@@ -29,11 +29,14 @@ jobs:
           bash -n tests/publisher.test.sh
           bash -n tests/runner-heartbeat.test.sh
           bash -n tests/runner-single-instance.test.sh
+          python -m py_compile scripts/cloud-vault-poller.py
       - name: Single-instance lock regression
         run: bash tests/runner-single-instance.test.sh
       - name: Publisher contract
         run: bash tests/publisher.test.sh
       - name: Durable heartbeat outbox
         run: bash tests/runner-heartbeat.test.sh
+      - name: Cloud Vault poller unit tests
+        run: python -m unittest discover -s tests -p 'test_cloud_vault_poller.py' -v
       - name: Worker unit tests
         run: node --test tests/heartbeat-worker.test.mjs
