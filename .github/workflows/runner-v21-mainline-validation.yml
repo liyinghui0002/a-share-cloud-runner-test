@@ -17,8 +17,8 @@ jobs:
       - name: Verify pinned private source
         run: |
           grep -Fx "source_repository=liyinghui0002/cloudops-control" SOURCE_PIN.txt
-          grep -Fx "source_branch=gpt/runner-v2-1-integration-main-20261219" SOURCE_PIN.txt
-          grep -Fx "source_commit=269433862f9c26cc4becba1e393d060bb38b1262" SOURCE_PIN.txt
+          grep -Fx "source_branch=gpt/runner-single-instance-lock-rebased-20261220" SOURCE_PIN.txt
+          grep -Fx "source_commit=1a57fea0ac56fbd10b9169f04d10a15f699b7977" SOURCE_PIN.txt
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
