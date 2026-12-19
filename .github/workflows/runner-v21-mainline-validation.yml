@@ -28,6 +28,9 @@ jobs:
           bash -n scripts/publish-heartbeat.sh
           bash -n tests/publisher.test.sh
           bash -n tests/runner-heartbeat.test.sh
+          bash -n tests/runner-single-instance.test.sh
+      - name: Single-instance lock regression
+        run: bash tests/runner-single-instance.test.sh
       - name: Publisher contract
         run: bash tests/publisher.test.sh
       - name: Durable heartbeat outbox
