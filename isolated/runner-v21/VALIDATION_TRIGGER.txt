@@ -1,1 +1,1 @@
-Validate REST task claim/complete/fail readback and retry/dead-letter owner checks at source commit 83197105dd245aabec44d15ee60acb85ed32487c; exact source blob pins required. Mirror-only.
+Re-run exact CloudOps REST task receipt validation after refreshing all workflow blob hashes; source commit 83197105dd245aabec44d15ee60acb85ed32487c. Mirror-only.
