@@ -1,1 +1,1 @@
-Validate CloudOps parent identity and per-directory queue-count-unavailable schema at source commit 0756babcdebf679be6ccea71c770a5f9707f485c; mirror-only.
+Re-run exact CloudOps validation after correcting docs mirror path; source commit 0756babcdebf679be6ccea71c770a5f9707f485c. Mirror-only.
