@@ -16,7 +16,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
       SOURCE_REF: gpt/missed-curve-and-universe-coverage-audit-20261219
-      EXPECTED_SOURCE_SHA: f624342f952b2126b66a664979e73fbdb239ebdf
+      EXPECTED_SOURCE_SHA: 7b4339aa595acfdd79a42fe4d48aaf6642179d3f
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public validation workflow
