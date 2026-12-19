@@ -27,3 +27,5 @@ Exact private source SHA: `bc742535829ce1d03903b5b83453111fec1ae235`.
 # Retry: add coverage bounds to injected official-calendar metadata for actual run_due dispatch.
 
 # Retry: selection job uses zero-minute catch-up to avoid re-running in the 10:00 T slot.
+
+# Retry: T slot moved to 10:05, outside the scheduler's default five-minute catch-up window after 09:55 selection.
