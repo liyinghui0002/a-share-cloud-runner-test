@@ -17,8 +17,18 @@ jobs:
       - name: Verify pinned private source
         run: |
           grep -Fx "source_repository=liyinghui0002/cloudops-control" SOURCE_PIN.txt
-          grep -Fx "source_branch=gpt/runner-single-instance-lock-rebased-20261220" SOURCE_PIN.txt
-          grep -Fx "source_commit=1b9047f2e909588220bec41eaee0a13a1b6f07dc" SOURCE_PIN.txt
+          grep -Fx "source_branch=gpt/cloudops-heartbeat-process-identity-20261220" SOURCE_PIN.txt
+          grep -Fx "source_commit=24da145f519666d9ee7f76ec2056b770b443286b" SOURCE_PIN.txt
+          grep -Fx "runner_sh_blob=64697dff93eac19771cba2b8318f83a3e6c003aa" SOURCE_PIN.txt
+          grep -Fx "cloud_vault_poller_blob=0a2f6eb1c7d6e62443f609cb0e57624dc8114eae" SOURCE_PIN.txt
+          grep -Fx "publish_heartbeat_blob=45dd93de06fc52333a409b1b97c8f658ef3d5c21" SOURCE_PIN.txt
+          grep -Fx "cloud_vault_poller_test_blob=0e8cd54b26d3427b98e660976dc02bb485bf7614" SOURCE_PIN.txt
+          grep -Fx "runner_heartbeat_test_blob=7132ad93ba015b8c9bb30182cad9d122ac061508" SOURCE_PIN.txt
+          test "$(git hash-object runner.sh)" = "64697dff93eac19771cba2b8318f83a3e6c003aa"
+          test "$(git hash-object scripts/cloud-vault-poller.py)" = "0a2f6eb1c7d6e62443f609cb0e57624dc8114eae"
+          test "$(git hash-object scripts/publish-heartbeat.sh)" = "45dd93de06fc52333a409b1b97c8f658ef3d5c21"
+          test "$(git hash-object tests/test_cloud_vault_poller.py)" = "0e8cd54b26d3427b98e660976dc02bb485bf7614"
+          test "$(git hash-object tests/runner-heartbeat.test.sh)" = "7132ad93ba015b8c9bb30182cad9d122ac061508"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
