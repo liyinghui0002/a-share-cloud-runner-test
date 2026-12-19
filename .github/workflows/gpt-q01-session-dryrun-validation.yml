@@ -1,0 +1,96 @@
+name: gpt-q01-session-dryrun-validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - validation/gpt-q01-session-dryrun-20261219.trigger.md
+permissions:
+  contents: read
+concurrency:
+  group: gpt-q01-session-dryrun-validation
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SOURCE_REPO: liyinghui0002/a-share-independent-system
+      SOURCE_REF: gpt/session-cli-deterministic-now-20261219
+      ASHARE_RUN_MODE: validation
+    steps:
+      - name: Checkout public validation workflow
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure existing read-only source key
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing existing read-only source key"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout exact private source branch read-only
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$SOURCE_REF" "git@github.com:$SOURCE_REPO.git" private-source
+          SHA="$(git -C private-source rev-parse HEAD)"
+          echo "PRIVATE_SOURCE_SHA=$SHA" >> "$GITHUB_ENV"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: private-source/requirements.txt
+      - name: Install project dependencies
+        working-directory: private-source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Run session CLI and dry-run regression tests
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_cli_session_run.py' -v
+          python -m unittest discover -s tests -p 'test_session_run_dry_run.py' -v
+      - name: Exercise full morning and afternoon virtual sessions
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          python -m ashare.cli session-run --session morning --now 2026-12-18T09:00:00+08:00 --dry-run > morning.json
+          python -m ashare.cli session-run --session afternoon --now 2026-12-18T13:00:00+08:00 --dry-run > afternoon.json
+          python - <<'PY'
+          import json
+          expected = {"morning": 30, "afternoon": 27}
+          for name, count in expected.items():
+              with open(f"{name}.json", encoding="utf-8") as stream:
+                  result = json.load(stream)
+              assert result["status"] == "dry_run_completed", (name, result)
+              assert result["dry_run"] is True
+              assert result["poll_count"] == count, (name, result["poll_count"])
+              assert result["due_task_count"] == 0
+              assert result["trade_actionable"] is False
+              assert result["t_slot_coverage"]["status"] == "not_observed_by_design"
+              assert result["poll_errors"] == []
+              print(f"{name}: {result['poll_count']} virtual polls; zero task dispatch; zero trade action")
+          PY
+      - name: Run complete deterministic test suite
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          python -W error::ResourceWarning -m unittest discover -s tests -v 2>&1 | tee unittest.log
+          echo "- Private source SHA: $PRIVATE_SOURCE_SHA" >> "$GITHUB_STEP_SUMMARY"
+          grep -E "^Ran [0-9]+ tests|^OK$|^FAILED" unittest.log | tail -5 >> "$GITHUB_STEP_SUMMARY"
+      - name: Run deterministic framework diagnostics
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          python -m ashare.cli recovery-preflight
+          python -m ashare.cli unit-check
+          python -m ashare.cli self-check
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
