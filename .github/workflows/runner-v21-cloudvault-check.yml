@@ -31,12 +31,14 @@ jobs:
           bash -n scripts/publish-heartbeat.sh
           bash -n tests/publisher.test.sh
           bash -n tests/runner-heartbeat.test.sh
-          python3 -m py_compile scripts/publish-cloud-vault-heartbeat.py tests/test_cloud_vault_heartbeat.py
+          python3 -m py_compile scripts/publish-cloud-vault-heartbeat.py scripts/cloud-vault-poller.py tests/test_cloud_vault_heartbeat.py tests/test_cloud_vault_poller.py
       - name: Publisher contract
         run: bash tests/publisher.test.sh
       - name: Local heartbeat and outbox tests
         run: bash tests/runner-heartbeat.test.sh
       - name: Cloud Vault HMAC and readback tests
         run: python3 tests/test_cloud_vault_heartbeat.py
+      - name: Cloud Vault read-only task poller tests
+        run: python3 tests/test_cloud_vault_poller.py
       - name: Collector unit tests
         run: node --test tests/heartbeat-worker.test.mjs
