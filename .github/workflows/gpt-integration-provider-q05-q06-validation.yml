@@ -14,7 +14,7 @@ on:
       expected_source_sha:
         description: Exact private source SHA to validate
         required: true
-        default: 00343f39a4f64ed76935b2896bab8ed77058607d
+        default: 65d1e0d696a1cf809cd98ef52730583ec1795680
         type: string
 permissions:
   contents: read
@@ -28,7 +28,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
       SOURCE_REF: ${{ github.event_name == 'push' && 'gpt/full-mainline-runtime-integration-20261219' || inputs.source_ref }}
-      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && '00343f39a4f64ed76935b2896bab8ed77058607d' || inputs.expected_source_sha }}
+      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && '65d1e0d696a1cf809cd98ef52730583ec1795680' || inputs.expected_source_sha }}
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public validation workflow
@@ -91,7 +91,7 @@ jobs:
             test_validation_replay.py \
             test_missed_curve_and_universe_coverage.py \
             test_runtime_calendar.py \
-            test_cli_session_run.py \
+            test_session_worker_loop.py \
             test_session_run_dry_run.py
           do
             python -m unittest discover -s tests -p "$pattern" -v
