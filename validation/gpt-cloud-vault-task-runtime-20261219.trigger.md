@@ -15,3 +15,5 @@ Retry #6: reconcile PR #52 campaign-board bootstrap requirements into the newer 
 
 # Exact private source HEAD includes manifest v2026-12-19.23 and Beijing session preflight in AI_WORK_METHOD.md.
 # AI_WORK_METHOD blob SHA: 6c9c56284984a324b46dfe8f601532f1774f3ceb.
+
+Retry #7: require the master-brain delegation protocol and refresh the complete bootstrap snapshot from the current combined campaign-board/error/success archive. Manifest v2026-12-19.24 pins AI_WORK_METHOD, MULTI_PLATFORM_CAMPAIGN_BOARD, ERROR_BOX, SUCCESS_CASES, MASTER_BRAIN_DELEGATION_PROTOCOL, AI_AGENT_BOOTSTRAP and TASK_RUNTIME to exact Git blob SHAs at ref 6392614841206613c6f15cb7af64d7a0f7c50338. The handshake regression asserts the new protocol and exact manifest version/ref/blob receipts. Validation-only; no Cloudflare deployment or task dispatch.
