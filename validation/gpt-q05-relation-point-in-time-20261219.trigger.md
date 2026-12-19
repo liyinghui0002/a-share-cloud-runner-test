@@ -1,0 +1,2 @@
+# Validation-only trigger for exact source SHA 0879c13dcd624fbd7efc262a7265350cdf5c272d.
+# Focused relation producer, point-in-time, source trust and publisher tests plus full suite.
