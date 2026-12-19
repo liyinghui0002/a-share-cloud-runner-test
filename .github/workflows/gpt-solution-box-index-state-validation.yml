@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 30
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
-      SOURCE_REF: gpt/solution-box-index-state-transition-20261219
+      SOURCE_REF: gpt/solution-box-index-state-transition-20261219-v2
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public validation workflow
