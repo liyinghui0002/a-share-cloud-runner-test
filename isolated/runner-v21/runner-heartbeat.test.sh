@@ -19,6 +19,11 @@ export HEARTBEAT_TOKEN="test-only-token"
 export CURL_ARGS_FILE="$TMP/curl.args"
 set -- "$TMP/repo"
 RUNNER_TEST_MODE=1 source "$ROOT/runner.sh"
+test "$HEARTBEAT" = "$TMP/repo/.cloudops-local/heartbeat.jsonl"
+test "$HEARTBEAT_OUTBOX" = "$TMP/repo/.cloudops-local/heartbeat-outbox"
+test "$HEARTBEAT_EVERY" -eq 60
+test "$CLOUDOPS_RUNNER_INSTANCE_ID" = "$INSTANCE_ID"
+test "$CLOUDOPS_RUNNER_PROCESS_STARTED_AT" = "$PROCESS_STARTED_AT"
 
 # Healthy delivery: event is written locally, sent, then removed from outbox.
 LAST_HB_EPOCH=0
@@ -67,3 +72,13 @@ CURRENT_TASK_ID="none"
 append_heartbeat 1
 test "$(wc -l < "$HEARTBEAT")" -ge 3
 grep -F '"current_task_id": "long-task-fixture"' "$HEARTBEAT" >/dev/null
+
+
+# Without a remote endpoint, preserve the legacy Git-visible heartbeat at a
+# lower write frequency; this avoids increasing Git traffic on slow links.
+(
+  unset HEARTBEAT_URL HEARTBEAT_TOKEN CLOUD_VAULT_BASE_URL CLOUD_VAULT_AGENT_ID CLOUD_VAULT_AGENT_SECRET
+  RUNNER_TEST_MODE=1 source "$ROOT/runner.sh"
+  test "$HEARTBEAT" = "$TMP/repo/logs/heartbeat.jsonl"
+  test "$HEARTBEAT_EVERY" -eq 300
+)
