@@ -34,11 +34,14 @@ jobs:
           set -euo pipefail
           SOURCE_REF="$(sed -n '1p' validation/request.txt | tr -d '\r\n')"
           REQUEST_ID="$(sed -n '2p' validation/request.txt | tr -d '\r\n')"
-          test -n "$SOURCE_REF" && test -n "$REQUEST_ID"
+          EXPECTED_SHA="$(sed -n '3p' validation/request.txt | tr -d '\r\n')"
+          test -n "$SOURCE_REF" && test -n "$REQUEST_ID" && test -n "$EXPECTED_SHA"
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
           [[ "$SOURCE_REF" =~ ^(main|gpt/(fix-heartbeat-evidence|fix-exact-sha-task-terminal|harden-line-claim-ledger-v2|harden-line-claim-ledger|governance-combined-integration|governance-combined-lease|governance-combined-lease-final|governance-combined-lease-final2|governance-integration-mainline)-20261219)$ ]]
           [[ "$REQUEST_ID" =~ ^(PR-(58|59|60|61|62|63|64|65)-EXACT-HEAD|MAIN-BASELINE|MAINLINE-GOVERNANCE-INTEGRATION)$ ]]
           echo "source_ref=$SOURCE_REF" >> "$GITHUB_OUTPUT"
           echo "request_id=$REQUEST_ID" >> "$GITHUB_OUTPUT"
+          echo "expected_sha=$EXPECTED_SHA" >> "$GITHUB_OUTPUT"
 
       - name: Configure existing read-only private repository key
         env:
@@ -56,6 +59,7 @@ jobs:
         id: source
         env:
           SOURCE_REF: ${{ steps.request.outputs.source_ref }}
+          EXPECTED_SHA: ${{ steps.request.outputs.expected_sha }}
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
@@ -64,6 +68,8 @@ jobs:
           echo "source_sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
           echo "Exact source branch checked out: $SOURCE_REF"
           echo "Exact source SHA: $SOURCE_SHA"
+          test "$SOURCE_SHA" = "$EXPECTED_SHA" || { echo "source SHA mismatch" >&2; exit 1; }
+          echo "Exact source SHA matched expected pin."
 
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
@@ -94,6 +100,7 @@ jobs:
           REQUEST_ID: ${{ steps.request.outputs.request_id }}
           SOURCE_REF: ${{ steps.request.outputs.source_ref }}
           SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
+          EXPECTED_SHA: ${{ steps.request.outputs.expected_sha }}
           TEST_OUTCOME: ${{ steps.tests.outcome }}
           CLOUD_VAULT_OUTCOME: ${{ steps.cloud_vault_tests.outcome }}
         run: |
@@ -102,6 +109,7 @@ jobs:
             echo "- Request: $REQUEST_ID"
             echo "- Source ref: $SOURCE_REF"
             echo "- Exact source SHA: $SOURCE_SHA"
+            echo "- Expected source SHA: $EXPECTED_SHA"
             echo "- Syntax: see preceding step"
             echo "- Governance tests: $TEST_OUTCOME"
             echo "- Cloud Vault Worker/bootstrap tests: $CLOUD_VAULT_OUTCOME"
