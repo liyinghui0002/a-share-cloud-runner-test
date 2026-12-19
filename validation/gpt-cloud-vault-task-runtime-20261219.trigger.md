@@ -25,3 +25,5 @@ Retry #10: manifest v2026-12-19.26 now pins the final A-share 1,084-test combine
 Retry #11: refresh Cloud Vault bootstrap manifest to v2026-12-19.27. It now pins the current combined campaign board, ERROR_BOX, FAILURE_INDEX and AI_AGENT_BOOTSTRAP blob SHAs at exact documentation ref f40cb143d0e76665b4179021ba23771bdc93385c. Public Runner must check out private source SHA 88c96fcc96497f1b29d719378a9f630886abb279. Validation-only; no Cloudflare deployment, production credentials or real task dispatch.
 
 Retry #12: update handshake test expectations to manifest v2026-12-19.27, exact documentation ref f40cb143d0e76665b4179021ba23771bdc93385c, and latest AI_AGENT_BOOTSTRAP/ERROR_BOX/FAILURE_INDEX/board blob SHAs. Validate exact source SHA 7f135da14f573ea222e0078e3d66c03a8dcf4298.
+
+Retry #13: manifest v2026-12-19.28 now pins the latest board/error-box documents including Q08 scheduled replay 1,085-pass receipt; exact docs ref 3d20eeea7e8bc07bf07e7669706b8a9d1791ff2d; expected private source SHA 0031a15bb79e5587cea9c6bcc44f88e73355856d.
