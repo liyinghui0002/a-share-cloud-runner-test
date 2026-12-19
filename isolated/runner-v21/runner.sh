@@ -40,20 +40,24 @@ mkdir -p "$TASKS" "$DONE" "$FAILED" "$RECEIPTS" "$HEARTBEAT_OUTBOX"
 
 # Prevent duplicate local processes from polling or executing the same checkout.
 # This is a same-host/same-checkout lock, not a distributed lease across hosts.
-if ! command -v flock >/dev/null 2>&1; then
-  log "flock is unavailable; refusing to start without a single-instance guard"
-  exit 2
+# Function-loading tests deliberately skip the process lock: they source this
+# file more than once in one shell and must not retain/contend on a production lock.
+if [ "${RUNNER_TEST_MODE:-0}" != "1" ]; then
+  if ! command -v flock >/dev/null 2>&1; then
+    log "flock is unavailable; refusing to start without a single-instance guard"
+    exit 2
+  fi
+  LOCK_DIR="${CLOUDOPS_LOCK_DIR:-${TMPDIR:-/tmp}}"
+  mkdir -p "$LOCK_DIR"
+  LOCK_KEY="$(printf '%s' "$REPO" | sha256sum | cut -c1-16)"
+  LOCK_PATH="$LOCK_DIR/cloudops-runner-${UID:-0}-$LOCK_KEY.lock"
+  exec 9>"$LOCK_PATH"
+  if ! flock -n 9; then
+    log "another runner instance already holds the local checkout lock; exiting"
+    exit 0
+  fi
+  log "single-instance lock acquired for this local checkout"
 fi
-LOCK_DIR="${CLOUDOPS_LOCK_DIR:-${TMPDIR:-/tmp}}"
-mkdir -p "$LOCK_DIR"
-LOCK_KEY="$(printf '%s' "$REPO" | sha256sum | cut -c1-16)"
-LOCK_PATH="$LOCK_DIR/cloudops-runner-${UID:-0}-$LOCK_KEY.lock"
-exec 9>"$LOCK_PATH"
-if ! flock -n 9; then
-  log "another runner instance already holds the local checkout lock; exiting"
-  exit 0
-fi
-log "single-instance lock acquired for this local checkout"
 
 INSTANCE_ID="$(printf '%s-%s-%s' "$(hostname)" "$$" "$(date +%s)" | sha256sum | cut -c1-12)"
 PROCESS_STARTED_AT="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
