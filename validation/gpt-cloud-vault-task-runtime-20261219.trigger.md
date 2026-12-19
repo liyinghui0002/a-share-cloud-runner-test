@@ -32,3 +32,5 @@ Retry #14: add IDLE_INTERVAL_AUTONOMY_LOOP.md (blob 85ce94124f27af9a1c634ba2d4c0
 
 
 Retry #15 (2026-12-19): re-run exact pinned private Cloud Vault task-runtime HEAD `09b82634fada994c9b5f7fb7f29a297df34879d4` using the existing read-only deploy key. Validate Node syntax, Worker/task queue/client suite and central governance suite only. No Cloudflare deployment, D1 creation, production HMAC use or live task dispatch.
+
+# Direct-dispatch isolation regression: validate exact private source SHA e5326a0debf042262623ea7f3fd930f507a84fa7. Simulate master-brain direct assignment to cloudops2 without primary-cloud relay, then prove primary-cloud failure does not alter cloudops2's completed task. Validation-only; no Cloudflare deploy or live task dispatch.
