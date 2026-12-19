@@ -1,0 +1,36 @@
+name: isolated-cloudops-runner-v21-mainline-validation
+on:
+  push:
+    branches:
+      - gpt/runner-v21-mainline-validation-20261219
+    paths:
+      - "isolated/runner-v21/**"
+      - ".github/workflows/runner-v21-mainline-validation.yml"
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: isolated/runner-v21
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify pinned private source
+        run: |
+          grep -Fx "source_repository=liyinghui0002/cloudops-control" SOURCE_PIN.txt
+          grep -Fx "source_branch=gpt/runner-v2-1-integration-main-20261219" SOURCE_PIN.txt
+          grep -Fx "source_commit=269433862f9c26cc4becba1e393d060bb38b1262" SOURCE_PIN.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Bash syntax
+        run: |
+          bash -n runner.sh
+          bash -n scripts/publish-heartbeat.sh
+          bash -n tests/publisher.test.sh
+          bash -n tests/runner-heartbeat.test.sh
+      - name: Publisher contract
+        run: bash tests/publisher.test.sh
+      - name: Durable heartbeat outbox
+        run: bash tests/runner-heartbeat.test.sh
+      - name: Worker unit tests
+        run: node --test tests/heartbeat-worker.test.mjs
