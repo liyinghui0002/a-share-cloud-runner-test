@@ -118,13 +118,13 @@ PY
                 return {"task": {"status": "succeeded"}}
             raise AssertionError("unexpected request")
 
-        with patch.object(MODULE, "request_json", side_effect=fake_request), \
-             patch.object(MODULE, "post_heartbeat"):
+        with patch.object(MODULE, "request_json", side_effect=fake_request):
             status = MODULE.poll_once(self.repo, self.env)
         self.assertEqual(status, "succeeded")
         self.assertEqual(calls[0][1], "/v1/tasks/claim")
         self.assertTrue(any(x[1].endswith("/complete") for x in calls))
         self.assertTrue(any(x[1].endswith("/events") for x in calls))
+        self.assertFalse(any("/v1/heartbeat" in x[1] for x in calls))
         self.assertTrue((self.repo / ".cloudops-local" / "inbox" / "CLOUDOPS-READONLY-001.json").exists())
 
     def test_empty_queue_is_a_noop(self):
