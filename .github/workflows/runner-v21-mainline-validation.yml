@@ -29,7 +29,7 @@ jobs:
           grep -Fx "heartbeat_docs_blob=2a427c03f4df3b534ce0948e293965ff06023206" SOURCE_PIN.txt
           test "$(git hash-object cloudflare/heartbeat-worker.mjs)" = "fd47b99ee47fc370b8862ce18cf3851904ba00e9"
           test "$(git hash-object tests/heartbeat-worker.test.mjs)" = "b2e0557318518e8bfda10720af6cea74428e9d0d"
-          test "$(git hash-object RUNNER_V2_1_INDEPENDENT_HEARTBEAT.md)" = "2a427c03f4df3b534ce0948e293965ff06023206"
+          test "$(git hash-object docs/RUNNER_V2_1_INDEPENDENT_HEARTBEAT.md)" = "2a427c03f4df3b534ce0948e293965ff06023206"
           set -euo pipefail
           for file in runner.sh scripts/cloud-vault-poller.py scripts/publish-heartbeat.sh tests/test_cloud_vault_poller.py tests/runner-heartbeat.test.sh; do
             printf '%s=' "$file"
