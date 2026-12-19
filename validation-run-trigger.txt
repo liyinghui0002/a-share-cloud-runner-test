@@ -1,0 +1,1 @@
+One-shot trigger marker for the validation-only workflow. No production code, credentials, schedules, notifications, or trading behavior.
