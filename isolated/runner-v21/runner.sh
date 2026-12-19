@@ -61,6 +61,10 @@ fi
 
 INSTANCE_ID="$(printf '%s-%s-%s' "$(hostname)" "$$" "$(date +%s)" | sha256sum | cut -c1-12)"
 PROCESS_STARTED_AT="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+# Child Cloud Vault pollers must publish the parent Runner process identity,
+# not invent a fresh process start timestamp for every short-lived poll.
+export CLOUDOPS_RUNNER_INSTANCE_ID="$INSTANCE_ID"
+export CLOUDOPS_RUNNER_PROCESS_STARTED_AT="$PROCESS_STARTED_AT"
 LAST_ERROR_CODE="none"
 CURRENT_TASK_ID="none"
 LAST_POLL_AT="never"
