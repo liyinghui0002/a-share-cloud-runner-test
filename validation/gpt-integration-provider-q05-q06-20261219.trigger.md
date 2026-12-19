@@ -37,3 +37,7 @@ Exact private source SHA: `bc742535829ce1d03903b5b83453111fec1ae235`.
 # Exact-head replay: expose held Position-T pool journal errors for diagnosis; source SHA 9c2e41b64981d6e111078a7e89d76ad1a66c2245.
 
 # Retry: add explicit readback assertion that Position-T held-pool membership writes did not fail silently.
+
+# exact integration revalidation revision 2
+# source_ref: gpt/full-mainline-runtime-integration-20261219
+# expected_source_sha: 00343f39a4f64ed76935b2896bab8ed77058607d
