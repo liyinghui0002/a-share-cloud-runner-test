@@ -10,3 +10,5 @@
 # Exact private source HEAD after retry-error redaction regex escaping fix: d7df348a497371b59a4a9028a1647a0aac711700.
 
 # Final exact-HEAD run includes timezone-aware retry ordering test.
+
+# Exact private source HEAD includes timezone-aware instant ordering regression: 3f116543eef46bdc84db19e8e4c4bff197946f5d.
