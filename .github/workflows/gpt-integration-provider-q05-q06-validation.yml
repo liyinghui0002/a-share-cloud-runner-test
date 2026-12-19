@@ -14,7 +14,7 @@ on:
       expected_source_sha:
         description: Exact private source SHA to validate
         required: true
-        default: 342bd4555354a1c7c9d83d16362e85126e11852b
+        default: 1c63b50c40ba51b115251c92928622d4e9c19fa8
         type: string
 permissions:
   contents: read
@@ -28,7 +28,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
       SOURCE_REF: ${{ github.event_name == 'push' && 'gpt/q08-full-business-day-shadow-replay-20261219' || inputs.source_ref }}
-      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && '342bd4555354a1c7c9d83d16362e85126e11852b' || inputs.expected_source_sha }}
+      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && '1c63b50c40ba51b115251c92928622d4e9c19fa8' || inputs.expected_source_sha }}
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public validation workflow
