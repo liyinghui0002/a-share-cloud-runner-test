@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      SOURCE_REPO: liyinghui0002/ai-cloud-workstation
+      SOURCE_REPO: liyinghui0002/cloudops-control
       SOURCE_REF: gpt/runner-v21-cloudvault-rebased-20261219
       EXPECTED_SOURCE_SHA: d7093791f25cd2a94624af3a0b9405fbcfa7d66f
     steps:
