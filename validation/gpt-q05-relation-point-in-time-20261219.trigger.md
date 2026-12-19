@@ -10,3 +10,5 @@
 # Retry after SourceAttestation schema includes local available_at.
 
 # Retry: available_at is now defined on SourceAttestation, not SourceTrustEntry; duplicate field removed.
+
+# Retry: valid neighboring runtime relation fixture now carries required V2 provenance; legacy invalid row remains quarantined.
