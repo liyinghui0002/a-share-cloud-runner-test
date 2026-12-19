@@ -36,3 +36,5 @@ Retry #15 (2026-12-19): re-run exact pinned private Cloud Vault task-runtime HEA
 # Direct-dispatch isolation regression: validate exact private source SHA e5326a0debf042262623ea7f3fd930f507a84fa7. Simulate master-brain direct assignment to cloudops2 without primary-cloud relay, then prove primary-cloud failure does not alter cloudops2's completed task. Validation-only; no Cloudflare deploy or live task dispatch.
 
 # Final exact-head retry: validate source SHA 06e4f46451ad7aebe0aa8de1e524146118640c93, including the direct-dispatch regression and its documentation. Validation-only, no Cloudflare deployment or live agent dispatch.
+
+# Strengthened target-agent routing regression: exact source SHA d8d9fc5c6971160b6a0bae42e9644b5ba5cbc2a3; same-scope primary agent must not steal a task explicitly assigned to cloudops2.
