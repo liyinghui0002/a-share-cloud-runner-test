@@ -180,3 +180,19 @@ test("rejects null queue counts unless explicitly marked unavailable", async()=>
   }),env);
   assert.equal(response.status,400);
 });
+
+test("rejects unavailable queue flag when all queue counts are numeric", async()=>{
+  const env=envFor(memoryState());
+  const invalid={
+    ...event,
+    queue_counts_available:false,
+    queue_counts_scope:"local_git_queue",
+    last_error_code:"queue_count_unavailable"
+  };
+  const response=await worker.fetch(new Request("https://collector/heartbeat",{
+    method:"POST",
+    headers:{authorization:"Bearer test-secret"},
+    body:JSON.stringify(invalid)
+  }),env);
+  assert.equal(response.status,400);
+});
