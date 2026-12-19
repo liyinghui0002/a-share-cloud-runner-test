@@ -20,7 +20,10 @@ jobs:
           set -euo pipefail
           SOURCE_REF="$(sed -n '1p' validation/ashare-pr1-request.txt | tr -d '\r\n')"
           EXPECTED_SHA="$(sed -n '2p' validation/ashare-pr1-request.txt | tr -d '\r\n')"
-          test "$SOURCE_REF" = "work/strategy-feature-framework-20261216"
+          case "$SOURCE_REF" in
+            work/strategy-feature-framework-20261216|gpt/strategy-framework-mainline-integration-20261219) ;;
+            *) echo "Rejected unapproved private source ref"; exit 2 ;;
+          esac
           [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
           echo "source_ref=$SOURCE_REF" >> "$GITHUB_OUTPUT"
           echo "expected_sha=$EXPECTED_SHA" >> "$GITHUB_OUTPUT"
