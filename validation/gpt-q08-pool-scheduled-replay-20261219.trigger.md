@@ -11,3 +11,5 @@ Retry #3: aligned Position-T fixture with the confirmed_at/sellable_quantity/cos
 Retry #4: corrected fixture contract: empty Eastmoney flow lookup is a mapping (not a list), matching build_tiered_research_watchlist's code-keyed flow map.
 
 Retry #5: strategy pipeline returns aggregate counters; native per-strategy decisions are asserted from the persisted capital-consensus watchlist artifact, matching the runtime's actual output contract.
+
+Retry #6: fix candidate-pool continuation idempotency so evidence already recorded earlier in the active lifecycle remains a no-op after downgrade; revalidate exact Q08 branch HEAD.
