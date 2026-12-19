@@ -15,8 +15,8 @@ jobs:
     timeout-minutes: 45
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
-      SOURCE_REF: gpt/retryable-scheduled-task-idempotency-20261219
-      EXPECTED_SOURCE_SHA: 791f579e0cc16dc14b496e9c55851f4af84fbde3
+      SOURCE_REF: gpt/retry-ledger-lock-hardening-20261219
+      EXPECTED_SOURCE_SHA: 3b8c9b117bb251e51ffa60ad027d43af75f9f828
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public validation workflow
