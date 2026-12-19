@@ -1,1 +1,1 @@
-Validate Cloud Vault observer PR #75 exact source HEAD 571f06572a1679921ad1e9dfdc89e368f3b4a583; mirror-only, no production deployment or credentials.
+Retry exact Cloud Vault PR #75 validation after correcting relative source pin paths; source HEAD 571f06572a1679921ad1e9dfdc89e368f3b4a583.
