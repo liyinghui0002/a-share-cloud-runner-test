@@ -1,0 +1,1 @@
+All source files are mirrored under their original relative paths: cloudflare/, docs/, scripts/, tests/ and runner.sh.
