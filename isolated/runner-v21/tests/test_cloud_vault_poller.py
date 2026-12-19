@@ -127,6 +127,44 @@ PY
         self.assertFalse(any("/v1/heartbeat" in x[1] for x in calls))
         self.assertTrue((self.repo / ".cloudops-local" / "inbox" / "CLOUDOPS-READONLY-001.json").exists())
 
+
+    def test_readback_failure_after_terminal_ack_does_not_send_second_fail(self):
+        task = self.task()
+        calls = []
+        execute = self.repo / "execute-task.sh"
+        execute.write_text("""#!/usr/bin/env bash
+set -euo pipefail
+TASK_FILE="$1"
+REPO="$2"
+python3 - "$TASK_FILE" "$REPO" <<'PY'
+import json, pathlib, sys
+task = json.loads(pathlib.Path(sys.argv[1]).read_text())
+receipts = pathlib.Path(sys.argv[2]) / "logs" / "receipts"
+receipts.mkdir(parents=True, exist_ok=True)
+(receipts / (task["task_id"] + ".json")).write_text(json.dumps({
+    "status": "succeeded",
+    "output_sha256": "b" * 64,
+    "log_ref": "logs/CLOUDOPS-READONLY-001.log"
+}))
+PY
+""", encoding="utf-8")
+
+        def fake_request(base, agent, secret, method, path, payload=None):
+            calls.append((method, path, payload))
+            if path == "/v1/tasks/claim":
+                return {"status": "claimed", "task": task, "lease_token": "L" * 40}
+            if path.endswith("/complete"):
+                return {"status": "succeeded"}
+            if method == "GET":
+                raise OSError("readback unavailable")
+            raise AssertionError("unexpected request")
+
+        with patch.object(MODULE, "request_json", side_effect=fake_request):
+            with self.assertRaisesRegex(OSError, "readback unavailable"):
+                MODULE.poll_once(self.repo, self.env)
+        self.assertTrue(any(x[1].endswith("/complete") for x in calls))
+        self.assertFalse(any(x[1].endswith("/fail") for x in calls))
+
     def test_empty_queue_is_a_noop(self):
         with patch.object(MODULE, "request_json", return_value={"status": "empty"}) as request:
             self.assertEqual(MODULE.poll_once(self.repo, self.env), "empty")
