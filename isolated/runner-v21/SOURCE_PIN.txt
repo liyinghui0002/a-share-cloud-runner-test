@@ -1,0 +1,5 @@
+source_repository=liyinghui0002/cloudops-control
+source_branch=gpt/runner-v2-1-integration-main-20261219
+source_commit=269433862f9c26cc4becba1e393d060bb38b1262
+validation_mode=mirror-copy-only
+production_side_effects=none
