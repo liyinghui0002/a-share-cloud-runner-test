@@ -133,11 +133,14 @@ jobs:
           ASHARE_RUN_MODE: validation
         run: |
           set -euo pipefail
-          timeout 45s python -m ashare.cli provider-smoke | tee /tmp/provider-smoke.json
+          timeout 45s python -m ashare.cli provider-smoke > /tmp/provider-smoke.raw 2>&1
+          cat /tmp/provider-smoke.raw
           python - <<'PY'
           import json
-          with open("/tmp/provider-smoke.json", encoding="utf-8") as handle:
-              result = json.load(handle)
+          raw = open("/tmp/provider-smoke.raw", encoding="utf-8").read()
+          start = raw.find("{")
+          assert start >= 0, raw[-1000:]
+          result = json.loads(raw[start:])
           preflight = result["session_preflight"]
           assert preflight["live_fetch_attempted"] is False, preflight
           assert result["akshare"]["ok"] is None, result["akshare"]
