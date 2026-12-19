@@ -1,0 +1,70 @@
+name: gpt-q06-cursor-cache-roundtrip-validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - validation/gpt-q06-cursor-cache-mode.txt
+permissions:
+  contents: read
+concurrency:
+  group: gpt-q06-cursor-cache-roundtrip-validation
+  cancel-in-progress: false
+jobs:
+  roundtrip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout public validation workflow
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read roundtrip mode
+        id: mode
+        run: |
+          set -euo pipefail
+          MODE="$(tr -d '[:space:]' < validation/gpt-q06-cursor-cache-mode.txt)"
+          test "$MODE" = "seed" -o "$MODE" = "verify"
+          echo "value=$MODE" >> "$GITHUB_OUTPUT"
+      - name: Restore isolated cursor contract cache
+        id: restore
+        uses: actions/cache/restore@v4
+        with:
+          path: private-source/data/company_history_refresh_cursor.json
+          key: gpt-cursor-contract-20261219-v1-${{ github.run_id }}
+          restore-keys: |
+            gpt-cursor-contract-20261219-v1-
+      - name: Seed cursor file
+        if: steps.mode.outputs.value == 'seed'
+        run: |
+          set -euo pipefail
+          mkdir -p private-source/data
+          cat > private-source/data/company_history_refresh_cursor.json <<'JSON'
+          {"schema_version":2,"last_symbol":"000001","retry_symbols":["600000","000002"],"roundtrip_marker":"gpt-cursor-roundtrip-verified"}
+          JSON
+          cat private-source/data/company_history_refresh_cursor.json
+      - name: Verify cursor file restored from previous run
+        if: steps.mode.outputs.value == 'verify'
+        run: |
+          set -euo pipefail
+          test -s private-source/data/company_history_refresh_cursor.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          value = json.loads(Path("private-source/data/company_history_refresh_cursor.json").read_text())
+          assert value["schema_version"] == 2
+          assert value["last_symbol"] == "000001"
+          assert value["retry_symbols"] == ["600000", "000002"]
+          assert value["roundtrip_marker"] == "gpt-cursor-roundtrip-verified"
+          print("Cross-run cursor cache restored and verified.")
+          PY
+      - name: Save seeded cursor cache
+        if: steps.mode.outputs.value == 'seed'
+        uses: actions/cache/save@v4
+        with:
+          path: private-source/data/company_history_refresh_cursor.json
+          key: gpt-cursor-contract-20261219-v1-${{ github.run_id }}
+      - name: Publish result
+        run: |
+          echo "- Mode: ${{ steps.mode.outputs.value }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Cache hit: ${{ steps.restore.outputs.cache-hit }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Production ledger, private source, notification and schedule were not touched." >> "$GITHUB_STEP_SUMMARY"
