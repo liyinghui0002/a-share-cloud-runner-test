@@ -1,0 +1,10 @@
+source_repository=liyinghui0002/ai-cloud-workstation
+source_ref=refs/pull/75/head
+source_commit=571f06572a1679921ad1e9dfdc89e368f3b4a583
+validation_mode=mirror_exact_head
+cloud-vault/src/index.js=24ae4ae6b7654d32869a5408f6e8a40a7e1027ca
+cloud-vault/src/task-queue.js=c08389389d1e3208ec7e82df40c9a0a0e1e71e76
+cloud-vault/tests/worker.test.mjs=1764a1feab015f5a7b2fec58ffa23a60d4ebc0f8
+cloud-vault/migrations/0001_init.sql=a30cb693cb51b7189d5d3dd11f2c4996d06e36c1
+cloud-vault/migrations/0002_task_queue.sql=fccf7d170b9f0293451ac10bfc1ae601c61c322e
+cloud-vault/HEARTBEAT_ACCEPTANCE.md=e86c888430a933f4a4c617062b6063b8697ea4c8
