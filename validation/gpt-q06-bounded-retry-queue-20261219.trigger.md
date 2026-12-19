@@ -2,3 +2,5 @@
 # Tests cursor v1 compatibility, due retry priority, exponential backoff, corruption safety and heartbeat persistence.
 
 # Exact private source HEAD after correcting corrupt-cursor preservation expectation: d2f12be3387395f534b5f8823df1fd2ef48cd7f2.
+
+# Retry on latest corrupt-cursor preservation test SHA.
