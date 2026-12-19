@@ -16,16 +16,44 @@
 set -uo pipefail
 
 REPO="${1:?usage: runner.sh <repo_path> [interval_seconds]}"
+# Resolve symlinks before deriving queue paths or acquiring the same-checkout lock.
+REPO="$(cd "$REPO" && pwd -P)"
 INTERVAL="${2:-20}"
 TASKS="$REPO/tasks"
 DONE="$REPO/done"
 FAILED="$REPO/failed"
 LOGS="$REPO/logs"
 RECEIPTS="$LOGS/receipts"
-HEARTBEAT="$LOGS/heartbeat.jsonl"
-HEARTBEAT_OUTBOX="$LOGS/heartbeat-outbox"
+LOCAL_STATE="$REPO/.cloudops-local"
+if [ -n "${HEARTBEAT_URL:-}" ] || [ -n "${CLOUD_VAULT_BASE_URL:-}" ]; then
+  HEARTBEAT="$LOCAL_STATE/heartbeat.jsonl"
+  HEARTBEAT_EVERY="${HEARTBEAT_INTERVAL_SECONDS:-60}"
+else
+  HEARTBEAT="$LOGS/heartbeat.jsonl"
+  HEARTBEAT_EVERY="${HEARTBEAT_INTERVAL_SECONDS:-300}"
+fi
+HEARTBEAT_OUTBOX="$LOCAL_STATE/heartbeat-outbox"
+
+log() { echo "[$(date '+%F %T')] $*"; }
 
 mkdir -p "$TASKS" "$DONE" "$FAILED" "$RECEIPTS" "$HEARTBEAT_OUTBOX"
+
+# Prevent duplicate local processes from polling or executing the same checkout.
+# This is a same-host/same-checkout lock, not a distributed lease across hosts.
+if ! command -v flock >/dev/null 2>&1; then
+  log "flock is unavailable; refusing to start without a single-instance guard"
+  exit 2
+fi
+LOCK_DIR="${CLOUDOPS_LOCK_DIR:-${TMPDIR:-/tmp}}"
+mkdir -p "$LOCK_DIR"
+LOCK_KEY="$(printf '%s' "$REPO" | sha256sum | cut -c1-16)"
+LOCK_PATH="$LOCK_DIR/cloudops-runner-${UID:-0}-$LOCK_KEY.lock"
+exec 9>"$LOCK_PATH"
+if ! flock -n 9; then
+  log "another runner instance already holds the local checkout lock; exiting"
+  exit 0
+fi
+log "single-instance lock acquired for this local checkout"
 
 INSTANCE_ID="$(printf '%s-%s-%s' "$(hostname)" "$$" "$(date +%s)" | sha256sum | cut -c1-12)"
 PROCESS_STARTED_AT="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
@@ -33,15 +61,13 @@ LAST_ERROR_CODE="none"
 CURRENT_TASK_ID="none"
 LAST_POLL_AT="never"
 
-log() { echo "[$(date '+%F %T')] $*"; }
 
 LAST_HB_EPOCH=0
-HEARTBEAT_EVERY="${HEARTBEAT_INTERVAL_SECONDS:-60}"
 HEARTBEAT_RETRY_EVERY="${HEARTBEAT_RETRY_INTERVAL_SECONDS:-60}"
 LAST_HB_DELIVERY_EPOCH=0
 
 flush_heartbeat_outbox() {
-  [ -n "${HEARTBEAT_URL:-}" ] || return 0
+  [ -n "${HEARTBEAT_URL:-}" ] || [ -n "${CLOUD_VAULT_BASE_URL:-}" ] || return 0
   local now file
   now=$(date +%s)
   if [ "$((now - LAST_HB_DELIVERY_EPOCH))" -lt "$HEARTBEAT_RETRY_EVERY" ]; then return 0; fi
@@ -97,7 +123,7 @@ with open(path, "a") as fh:
 PY
   # Queue each event durably before attempting delivery. Failed sends remain
   # in this append-only outbox and are retried with a bounded interval.
-  if [ -n "${HEARTBEAT_URL:-}" ]; then
+  if [ -n "${HEARTBEAT_URL:-}" ] || [ -n "${CLOUD_VAULT_BASE_URL:-}" ]; then
     local outbox_event
     outbox_event="$HEARTBEAT_OUTBOX/$(date -u '+%Y%m%dT%H%M%S')-$$-$RANDOM.json"
     tail -n 1 "$HEARTBEAT" > "$outbox_event"
@@ -178,6 +204,23 @@ PY
   log "rejected shell task (permission_denied): $name"
 }
 
+poll_cloud_vault_once() {
+  [ -n "${CLOUD_VAULT_BASE_URL:-}" ] || return 0
+  [ -n "${CLOUD_VAULT_AGENT_ID:-}" ] && [ -n "${CLOUD_VAULT_AGENT_SECRET:-}" ] || return 0
+  [ -f "$REPO/scripts/cloud-vault-poller.py" ] || return 0
+  local now last interval
+  now=$(date +%s)
+  interval="${CLOUD_VAULT_POLL_INTERVAL_SECONDS:-60}"
+  last=0
+  [ -s "$LOCAL_STATE/last-vault-poll.epoch" ] && read -r last < "$LOCAL_STATE/last-vault-poll.epoch" || true
+  if [[ "$last" =~ ^[0-9]+$ ]] && [ "$((now - last))" -lt "$interval" ]; then return 0; fi
+  printf '%s\n' "$now" > "$LOCAL_STATE/last-vault-poll.epoch.tmp"
+  mv "$LOCAL_STATE/last-vault-poll.epoch.tmp" "$LOCAL_STATE/last-vault-poll.epoch"
+  if ! python3 "$REPO/scripts/cloud-vault-poller.py" "$REPO" >> "$LOGS/cloud-vault-poller.log" 2>&1; then
+    log "Cloud Vault poller did not complete; Git task queue remains independent"
+  fi
+}
+
 # Test seam: source this file with RUNNER_TEST_MODE=1 to load functions
 # without entering the production polling loop or touching the task queue.
 if [ "${RUNNER_TEST_MODE:-0}" = "1" ]; then
@@ -191,10 +234,9 @@ while true; do
   # heartbeat path (when configured) is independent from git transport.
   append_heartbeat
 
-  # Sync remote state; tolerate very slow links without weakening the stale-task
-  # safety gate. Default timeout is 300s; set CLOUDOPS_PULL_TIMEOUT_SECONDS
-  # to tune it. Set CLOUDOPS_GIT_TRANSPORT=ssh only when this host already has
-  # a trusted GitHub SSH key + known_hosts entry; SSH is pinned to port 443.
+  # Sync remote state; a failed pull must not execute stale queued tasks.
+  # Preserve the mainline slow-link recovery: 300s default, no low-speed abort,
+  # and optional trusted SSH transport pinned to GitHub's port 443.
   PULL_TIMEOUT="${CLOUDOPS_PULL_TIMEOUT_SECONDS:-300}"
   if [[ "${CLOUDOPS_GIT_TRANSPORT:-https}" == "ssh" ]]; then
     PULL_CMD=(git -c url."ssh://git@ssh.github.com:443/".insteadOf="https://github.com/")
@@ -204,12 +246,17 @@ while true; do
   if ! timeout "$PULL_TIMEOUT" "${PULL_CMD[@]}" -c http.lowSpeedLimit=0 -c http.lowSpeedTime=30 pull --rebase --autostash -q 2>>"$LOGS/_git.log"; then
     log "git pull failed; retrying next cycle"
     LAST_ERROR_CODE="git_pull_failed"
+    poll_cloud_vault_once
     append_heartbeat
     sleep "$INTERVAL"
     continue
   fi
 
-  # Never start another task while an earlier local state/commit is uncommitted or unpushed.
+  # Cloud Vault read-only tasks are independent of Git push state. A repo audit
+  # additionally requires an exact local source SHA in its task input.
+  poll_cloud_vault_once
+
+  # Never start another Git task while an earlier local state/commit is uncommitted or unpushed.
   if ! sync_pending_state; then
     LAST_ERROR_CODE="sync_pending"
     append_heartbeat
