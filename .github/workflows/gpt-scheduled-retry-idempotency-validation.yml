@@ -16,7 +16,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
       SOURCE_REF: gpt/retryable-scheduled-task-idempotency-20261219
-      EXPECTED_SOURCE_SHA: f0e20f21abc686480e731e3c3c0cdec043c9b026
+      EXPECTED_SOURCE_SHA: dd40bd864234549ff473bf837dd7977acc9b2b54
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public validation workflow
