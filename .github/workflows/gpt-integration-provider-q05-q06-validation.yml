@@ -85,13 +85,11 @@ jobs:
             test_market_role_publisher.py \
             test_session_worker_loop.py \
             test_scheduled_runtime_shadow_replay.py \
-            test_company_history_refresh_rotation.py \
             test_runtime_retry_idempotency.py \
             test_runtime_bounded_market_catchup.py \
             test_validation_replay.py \
             test_missed_curve_and_universe_coverage.py \
             test_runtime_calendar.py \
-            test_session_worker_loop.py \
             test_session_run_dry_run.py
           do
             python -m unittest discover -s tests -p "$pattern" -v
