@@ -50,3 +50,20 @@ queued=("$HEARTBEAT_OUTBOX"/*.json)
 test "${#queued[@]}" -eq 0
 test "$(wc -l < "$HEARTBEAT")" -eq 2
 echo "runner heartbeat outbox tests passed"
+
+# Long-running task execution emits busy heartbeats while the task is still active.
+cat > "$TMP/repo/execute-task.sh" <<'MOCK'
+#!/usr/bin/env bash
+sleep 2
+exit 0
+MOCK
+chmod +x "$TMP/repo/execute-task.sh"
+HEARTBEAT_EVERY=1
+CURRENT_TASK_ID="long-task-fixture"
+LAST_HB_EPOCH=0
+append_heartbeat 1
+run_task_with_heartbeat "$TMP/repo/tasks/long-task-fixture.json" "$TMP/long-task.log"
+CURRENT_TASK_ID="none"
+append_heartbeat 1
+test "$(wc -l < "$HEARTBEAT")" -ge 3
+grep -F '"current_task_id": "long-task-fixture"' "$HEARTBEAT" >/dev/null

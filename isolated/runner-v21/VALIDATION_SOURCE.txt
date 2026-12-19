@@ -1,0 +1,4 @@
+Validation source: liyinghui0002/cloudops-control PR #8
+Exact private source HEAD: bafe131bde9f7132c75359a135974cc5a20c12d4
+The six mirrored source/test files are independently checked by Git blob SHA before this run.
+This file is validation metadata only; it is not imported by the runner or Worker.

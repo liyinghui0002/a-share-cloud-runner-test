@@ -25,3 +25,10 @@ if HEARTBEAT_URL="https://collector.example/heartbeat" CURL_EXIT_CODE=28 bash "$
 fi
 test -s "$TMP/event.json"
 echo "publisher tests passed"
+
+# A configured remote endpoint must never silently send without its bearer token.
+: > "$TMP/args"
+if HEARTBEAT_URL="https://collector.example/heartbeat" HEARTBEAT_TOKEN="" bash "$ROOT/scripts/publish-heartbeat.sh" "$TMP/event.json" >/dev/null 2>&1; then
+  echo "missing heartbeat token was not rejected" >&2; exit 1
+fi
+test ! -s "$TMP/args"

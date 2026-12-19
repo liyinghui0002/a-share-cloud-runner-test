@@ -2,7 +2,7 @@ name: isolated-cloudops-runner-v21-validation
 on:
   push:
     branches:
-      - gpt/runner-v21-validation
+      - gpt/runner-v21-hardening-validation-20261219
     paths:
       - "isolated/runner-v21/**"
       - ".github/workflows/runner-v21-isolated-check.yml"
@@ -14,6 +14,8 @@ jobs:
         working-directory: isolated/runner-v21
     steps:
       - uses: actions/checkout@v4
+      - name: Record exact validation copy SHA
+        run: echo "VALIDATION_COPY_SHA=$(git rev-parse HEAD)"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
