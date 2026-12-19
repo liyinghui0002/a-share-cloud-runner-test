@@ -59,3 +59,5 @@ jobs:
             echo "- Operation: GET only; no inference and no Cloudflare resource changes."
           } >> "$GITHUB_STEP_SUMMARY"
 # 2026-12-19 GPT recovery: re-check Workers AI model schema using existing credentials; GET only.
+
+# Retry 2026-12-19 19:37 Asia/Shanghai: GET-only Workers AI model schema check; no inference call, deployment or resource changes.
