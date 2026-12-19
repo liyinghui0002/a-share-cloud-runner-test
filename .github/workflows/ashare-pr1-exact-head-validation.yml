@@ -84,7 +84,8 @@ jobs:
         working-directory: private-source
         env:
           ASHARE_RUN_MODE: validation
-        run: python -m ashare.cli schedule-audit --workflow .github/workflows/ashare-runtime.yml
+        run: test -f ../.github/workflows/ashare-runtime.yml
+          python -m ashare.cli schedule-audit --workflow ../.github/workflows/ashare-runtime.yml
       - name: Calendar coverage boundaries
         working-directory: private-source
         run: |
