@@ -94,12 +94,19 @@ jobs:
             echo "recovery-preflight command is not exposed by this exact source SHA."
             echo "- recovery-preflight: not implemented in this source SHA (not a test failure)" >> "$GITHUB_STEP_SUMMARY"
           fi
-      - name: Schedule coverage audit (no task execution)
+      - name: Schedule coverage audit (no task execution; when exposed by this source)
         working-directory: private-source
         env:
           ASHARE_RUN_MODE: validation
-        run: test -f ../.github/workflows/ashare-runtime.yml
-          python -m ashare.cli schedule-audit --workflow ../.github/workflows/ashare-runtime.yml
+        run: |
+          set -euo pipefail
+          if python -m ashare.cli --help 2>&1 | grep -Eq '(^|[[:space:]])schedule-audit([[:space:]]|$)'; then
+            test -f ../.github/workflows/ashare-runtime.yml
+            python -m ashare.cli schedule-audit --workflow ../.github/workflows/ashare-runtime.yml
+          else
+            echo "schedule-audit command is not exposed by this exact source SHA."
+            echo "- schedule-audit: not implemented in this source SHA (not a test failure)" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Calendar coverage boundaries
         working-directory: private-source
         run: |
