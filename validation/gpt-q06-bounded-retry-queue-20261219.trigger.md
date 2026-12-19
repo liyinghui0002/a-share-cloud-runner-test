@@ -6,3 +6,5 @@
 # Retry on latest corrupt-cursor preservation test SHA.
 
 # Retry on latest retry-error redaction exact HEAD.
+
+# Exact private source HEAD after retry-error redaction regex escaping fix: d7df348a497371b59a4a9028a1647a0aac711700.
