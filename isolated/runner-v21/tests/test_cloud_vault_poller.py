@@ -150,9 +150,47 @@ PY
         self.assertEqual(event["instance_id"], identity)
         self.assertEqual(event["process_started_at"], started)
         self.assertEqual(event["queue"], {"pending": 1, "done": 1, "failed": 1})
+        self.assertTrue(event["queue_counts_available"])
+        self.assertEqual(event["queue_counts_scope"], "local_git_queue")
         self.assertEqual(event["current_task_id"], "none")
         self.assertNotIn(self.env["CLOUD_VAULT_AGENT_SECRET"], event_path.read_text(encoding="utf-8"))
         publish.assert_called_once()
+
+
+    def test_post_heartbeat_marks_queue_counts_unavailable_on_read_error(self):
+        for relative in ("tasks", "done", "failed"):
+            (self.repo / relative).mkdir(parents=True, exist_ok=True)
+        (self.repo / "tasks" / "pending.json").write_text("{}", encoding="utf-8")
+        (self.repo / "done" / "done.receipt").write_text("{}", encoding="utf-8")
+        (self.repo / "failed" / "failed.receipt").write_text("{}", encoding="utf-8")
+        real_scandir = MODULE.os.scandir
+        def guarded_scandir(path):
+            if pathlib.Path(path).name == "done":
+                raise PermissionError("do not expose path or permission details")
+            return real_scandir(path)
+        with patch.object(MODULE.os, "scandir", side_effect=guarded_scandir), \
+             patch.object(MODULE.subprocess, "run"):
+            MODULE.post_heartbeat(
+                self.repo, "cloudops2", self.env["CLOUD_VAULT_AGENT_SECRET"],
+                self.env["CLOUD_VAULT_BASE_URL"], "none", "idle",
+            )
+        event_path = self.repo / ".cloudops-local" / "poller-heartbeat.json"
+        event = json.loads(event_path.read_text(encoding="utf-8"))
+        self.assertEqual(event["queue"], {"pending": 1, "done": None, "failed": 1})
+        self.assertFalse(event["queue_counts_available"])
+        self.assertEqual(event["queue_counts_scope"], "local_git_queue")
+        self.assertEqual(event["last_error_code"], "queue_count_unavailable")
+
+    def test_missing_queue_directories_are_reported_as_empty(self):
+        with patch.object(MODULE.subprocess, "run"):
+            MODULE.post_heartbeat(
+                self.repo, "cloudops2", self.env["CLOUD_VAULT_AGENT_SECRET"],
+                self.env["CLOUD_VAULT_BASE_URL"], "none", "idle",
+            )
+        event = json.loads((self.repo / ".cloudops-local" / "poller-heartbeat.json").read_text(encoding="utf-8"))
+        self.assertEqual(event["queue"], {"pending": 0, "done": 0, "failed": 0})
+        self.assertTrue(event["queue_counts_available"])
+        self.assertEqual(event["last_error_code"], "none")
 
     def test_empty_queue_is_a_noop(self):
         with patch.object(MODULE, "request_json", return_value={"status": "empty"}) as request:
