@@ -122,3 +122,15 @@ test("streaming body without Content-Length is capped before full buffering", as
   const response=await worker.fetch(req,env);
   assert.equal(response.status,413);
 });
+
+
+test("accepts Python microsecond ISO timestamps with timezone offset", async()=>{
+  const env=envFor(memoryState());
+  const micro={...event,heartbeat_at:"2026-12-19T08:00:00.123456+00:00"};
+  const response=await worker.fetch(new Request("https://collector/heartbeat",{
+    method:"POST",
+    headers:{authorization:"Bearer test-secret"},
+    body:JSON.stringify(micro)
+  }),env);
+  assert.equal(response.status,201);
+});
