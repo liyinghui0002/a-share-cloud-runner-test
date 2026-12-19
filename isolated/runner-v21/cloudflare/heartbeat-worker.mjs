@@ -31,7 +31,7 @@ function validEvent(value) {
   }
   if (!value.queue || typeof value.queue !== "object" || Array.isArray(value.queue)) return false;
   for (const field of ["pending", "done", "failed"]) {
-    if (!Number.isInteger(value.queue[field]) || value.queue[field] < 0) return false;
+    if (!Number.isSafeInteger(value.queue[field]) || value.queue[field] < 0 || value.queue[field] > 1000000000) return false;
   }
   if (value.current_task_id !== undefined &&
       (typeof value.current_task_id !== "string" || value.current_task_id.length > 128)) return false;
