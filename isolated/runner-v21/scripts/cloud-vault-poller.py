@@ -109,6 +109,8 @@ def verify_task_readback(base_url: str, agent_id: str, secret: str, task_id: str
         "dead_letter": "dead_lettered",
     }.get(expected_status)
     terminal = events[-1]
+    if not isinstance(terminal, dict):
+        raise ValueError("task_terminal_event_invalid")
     if (terminal.get("event_type") != terminal_type
             or terminal.get("actor_agent_id") != agent_id
             or last_claim_index >= len(events) - 1):
