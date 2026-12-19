@@ -1,1 +1,1 @@
-Re-run exact CloudOps mirror validation after refreshing runner-heartbeat test; source commit 24da145f519666d9ee7f76ec2056b770b443286b. Mirror-only.
+Validate CloudOps heartbeat identity plus explicit queue-count-unavailable schema at source commit da98cf6c5483598a94f44b90364b9e181be73836; mirror-only, no production actions.
