@@ -41,7 +41,7 @@ jobs:
           git clone --depth 1 --branch "$SOURCE_REF" "git@github.com:$SOURCE_REPO.git" private-source
           SHA="$(git -C private-source rev-parse HEAD)"
           echo "PRIVATE_SOURCE_SHA=$SHA" >> "$GITHUB_ENV"
-          test "$SHA" = "b94675688049f027e9c848c129ae488034f45b7a"
+          test "$SHA" = "6f57bc83e3743ff247ee44b9c737fabd295adf97"
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
