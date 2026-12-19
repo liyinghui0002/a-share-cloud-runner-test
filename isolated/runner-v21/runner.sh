@@ -61,11 +61,12 @@ flush_heartbeat_outbox() {
 }
 
 append_heartbeat() {
-  # Throttled: at most one heartbeat event per HEARTBEAT_EVERY seconds
-  # (default 60s, inside the 900s stale threshold). First cycle always emits.
+  # Optional "force" argument is reserved for task-state transitions and
+  # periodic liveness while a task is running; normal loop calls stay throttled.
+  local force="${1:-0}"
   local now
   now=$(date +%s)
-  if [ "$((now - LAST_HB_EPOCH))" -lt "$HEARTBEAT_EVERY" ]; then
+  if [ "$force" != "1" ] && [ "$((now - LAST_HB_EPOCH))" -lt "$HEARTBEAT_EVERY" ]; then
     flush_heartbeat_outbox || true
     return 0
   fi
@@ -105,6 +106,28 @@ PY
 }
 
 # Reconcile runner-owned files and retry local commits before accepting more work.
+# Execute one task while an independent child emits periodic busy heartbeats.
+# The child only writes heartbeat/outbox state; it never touches the task queue.
+run_task_with_heartbeat() {
+  local task_file="$1" log_file="$2"
+  "$REPO/execute-task.sh" "$task_file" "$REPO" >>"$log_file" 2>&1 &
+  local task_pid=$!
+  (
+    while kill -0 "$task_pid" 2>/dev/null; do
+      sleep "$HEARTBEAT_EVERY"
+      if kill -0 "$task_pid" 2>/dev/null; then
+        append_heartbeat 1
+      fi
+    done
+  ) &
+  local heartbeat_pid=$!
+  local rc=0
+  wait "$task_pid" || rc=$?
+  kill "$heartbeat_pid" 2>/dev/null || true
+  wait "$heartbeat_pid" 2>/dev/null || true
+  return "$rc"
+}
+
 sync_pending_state() {
   local message="${1:-runner: reconcile pending task state}"
   local staged_path
@@ -208,7 +231,8 @@ while true; do
     fi
     CURRENT_TASK_ID="${name%.json}"
     log "starting structured task: $name"
-    if "$REPO/execute-task.sh" "$f" "$REPO" >>"$LOGS/${name%.json}.runner.log" 2>&1; then
+    append_heartbeat 1
+    if run_task_with_heartbeat "$f" "$LOGS/${name%.json}.runner.log"; then
       rc=0; state=succeeded
     else
       rc=$?
@@ -230,6 +254,8 @@ while true; do
       break
     fi
     log "$state: $name"
+    CURRENT_TASK_ID="none"
+    append_heartbeat 1
   done
 
   CURRENT_TASK_ID="none"
