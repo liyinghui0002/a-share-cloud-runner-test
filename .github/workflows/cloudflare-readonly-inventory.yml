@@ -102,3 +102,5 @@ jobs:
 # 2026-12-19 follow-up: recheck current credential presence and GET-only resource counts after Runner v2.1 mainline integration.
 
 # 2026-12-20 GPT recovery: current GET-only Cloudflare token/Workers/D1 inventory; no writes or resource changes.
+
+# 2026-12-20 follow-up: repeat GET-only Cloudflare token/Workers/D1 inventory to refresh server-side heartbeat deployment evidence; no writes or resource changes.
