@@ -15,3 +15,5 @@ Retry #3: the expanded focused publisher test found that PR #7's reviewed/granta
 
 Retry #4: removed the legacy PR #8 rotation test from the combined candidate. It imports the helper _finalize_company_history_refresh_cursor, which was superseded by PR #15's newer retry/cursor design. The replacement Q06 tests (test_company_history_retry_queue.py and test_tracked_company_symbols.py) remain in the focused suite. No production code was relaxed or reverted.
 Exact private source SHA: `bc742535829ce1d03903b5b83453111fec1ae235`.
+
+# Extend exact-head integration with the full run_due selection→Candidate-T→Position-T shadow replay test.
