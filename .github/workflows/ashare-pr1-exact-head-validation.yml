@@ -1,0 +1,99 @@
+name: A-share strategy framework exact-head validation
+on:
+  push:
+    branches:
+      - gpt/validate-ashare-pr1-20261219
+    paths:
+      - "validation/ashare-pr1-request.txt"
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate source pin
+        id: request
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOURCE_REF="$(sed -n '1p' validation/ashare-pr1-request.txt | tr -d '\r\n')"
+          EXPECTED_SHA="$(sed -n '2p' validation/ashare-pr1-request.txt | tr -d '\r\n')"
+          test "$SOURCE_REF" = "work/strategy-feature-framework-20261216"
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          echo "source_ref=$SOURCE_REF" >> "$GITHUB_OUTPUT"
+          echo "expected_sha=$EXPECTED_SHA" >> "$GITHUB_OUTPUT"
+      - name: Configure existing read-only A-share deploy key
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout exact private source
+        id: source
+        env:
+          SOURCE_REF: ${{ steps.request.outputs.source_ref }}
+          EXPECTED_SHA: ${{ steps.request.outputs.expected_sha }}
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$SOURCE_REF" git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          SOURCE_SHA="$(git -C private-source rev-parse HEAD)"
+          echo "source_sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
+          echo "Checked out source SHA: $SOURCE_SHA"
+          test "$SOURCE_SHA" = "$EXPECTED_SHA" || { echo "Source SHA mismatch"; exit 1; }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test dependencies
+        working-directory: private-source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Full deterministic test suite
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -uo pipefail
+          python -m unittest discover -s tests -v 2>&1 | tee /tmp/ashare-tests.log
+          status=${PIPESTATUS[0]}
+          echo "unittest_exit=$status" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - name: Independent business unit check
+        working-directory: private-source
+        run: python -m ashare.cli unit-check
+      - name: Offline self-check
+        working-directory: private-source
+        env:
+          ASHARE_RUN_MODE: validation
+          MARKET_DATA_PROVIDER: disabled
+        run: python -m ashare.cli self-check
+      - name: Synthetic demo only
+        working-directory: private-source
+        env:
+          ASHARE_RUN_MODE: validation
+        run: python -m ashare.cli demo
+      - name: Record validation receipt
+        if: always() && steps.source.outcome == 'success'
+        env:
+          SOURCE_REF: ${{ steps.request.outputs.source_ref }}
+          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
+          EXPECTED_SHA: ${{ steps.request.outputs.expected_sha }}
+        run: |
+          {
+            echo "## A-share exact-head validation"
+            echo "- Source ref: $SOURCE_REF"
+            echo "- Source SHA: $SOURCE_SHA"
+            echo "- Expected SHA: $EXPECTED_SHA"
+            echo "- Mode: validation-only"
+            echo "- Provider smoke: not run"
+            echo "- Scheduled business tasks: not run"
+            echo "- Notifications, holdings writes and brokerage execution: not run"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
