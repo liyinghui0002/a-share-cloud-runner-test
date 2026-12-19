@@ -1,0 +1,2 @@
+# Local-only independent heartbeat state; canonical remote records live in Cloud Vault.
+.cloudops-local/
