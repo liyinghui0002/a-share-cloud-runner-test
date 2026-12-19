@@ -5,3 +5,5 @@
 # Exact private source HEAD: 491c15437fb94d8c0896c5808d5b8f05a3d4e791.
 
 # Retry with malformed timestamp fixture for deterministic row-level rejection.
+
+# Retry after correcting expected source SHA pin.
