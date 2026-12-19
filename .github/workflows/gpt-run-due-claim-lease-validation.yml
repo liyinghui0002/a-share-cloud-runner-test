@@ -16,7 +16,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
       SOURCE_REF: gpt/run-due-claim-lease-20261220
-      EXPECTED_SOURCE_SHA: e1cd44a144dc5cecf4f66a64e8db7bbf2cef66a0
+      EXPECTED_SOURCE_SHA: c788259824fd037fd3d28b823e4313a04eb6bc48
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public validation workflow
