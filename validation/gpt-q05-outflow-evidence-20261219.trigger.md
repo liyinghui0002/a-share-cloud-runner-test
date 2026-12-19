@@ -9,3 +9,5 @@
 # Retry after correcting expected source SHA pin.
 
 # Retry after narrowing runtime relation assertion to graph preservation.
+
+# Exact current private source HEAD after follow-up test refinement: 5e51b2cda023f6274850b82e902f27ec22702e56.
