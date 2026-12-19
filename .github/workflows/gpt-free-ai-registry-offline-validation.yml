@@ -1,0 +1,58 @@
+name: gpt-free-ai-registry-offline-validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - validation/gpt-free-ai-registry-offline-20261219.trigger.md
+permissions:
+  contents: read
+concurrency:
+  group: gpt-free-ai-registry-offline-validation
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout public validation workflow
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Checkout free AI registry (public, read-only)
+        uses: actions/checkout@v4
+        with:
+          repository: liyinghui0002/free-ai-resource-hub
+          ref: main
+          path: free-ai-hub
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run offline registry regression suite
+        run: python -m unittest discover -s free-ai-hub/tests -v
+      - name: Enforce free-only registry invariants
+        run: |
+          python free-ai-hub/hub.py policy
+          python free-ai-hub/hub.py list
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path("free-ai-hub/registry.json").read_text(encoding="utf-8"))
+          policy=data["policy"]
+          assert policy.get("free_only") is True
+          assert policy.get("allow_paid_fallback") is False
+          assert policy.get("allow_one_time_trial_credits") is False
+          enabled=[m for m in data["base_models"] if m.get("enabled") is True]
+          assert enabled, "No verified free model enabled"
+          for model in enabled:
+              entitlement=model.get("free_entitlement") or {}
+              mainland=model.get("mainland_direct") or {}
+              assert entitlement.get("verified") is True
+              assert entitlement.get("type") in {"permanent","periodic"}
+              assert isinstance(entitlement.get("quota"),str) and entitlement["quota"].strip()
+              assert mainland.get("status") == "verified"
+          keys=[m.get("base_model_key") for m in data["base_models"]]
+          assert len(keys)==len(set(keys)), "Duplicate base_model_key"
+          print({"enabled_model_ids":[m["id"] for m in enabled],"enabled_count":len(enabled),"base_model_count":len(data["base_models"])})
+          PY
