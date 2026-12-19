@@ -1,0 +1,1 @@
+This folder is a frozen validation copy of the private cloudops-control Runner v2.1 proposal. It is not a production deployment and is isolated from the A-share application code.
