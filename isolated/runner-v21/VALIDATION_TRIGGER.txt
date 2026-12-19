@@ -1,1 +1,1 @@
-Validate exact CloudOps REST task claim/complete/fail readback at source commit 4f5115093a121322d58e6d35d70844b2eb3d2917; require owner event, exact terminal event, result hash and lost-POST reconciliation. Mirror-only, no production effects.
+Validate REST task claim/complete/fail readback and retry/dead-letter owner checks at source commit 83197105dd245aabec44d15ee60acb85ed32487c; exact source blob pins required. Mirror-only.
