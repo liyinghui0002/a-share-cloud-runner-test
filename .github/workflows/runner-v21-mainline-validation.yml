@@ -36,9 +36,9 @@ jobs:
             git hash-object "$file"
           done
           test "$(git hash-object runner.sh)" = "64697dff93eac19771cba2b8318f83a3e6c003aa"
-          test "$(git hash-object scripts/cloud-vault-poller.py)" = "f20fc2b6b9542b8f5b84f62009b4e28d17e66c64"
+          test "$(git hash-object scripts/cloud-vault-poller.py)" = "308ccce9d634948c3fd7bf7ede3484edcff7cd53"
           test "$(git hash-object scripts/publish-heartbeat.sh)" = "45dd93de06fc52333a409b1b97c8f658ef3d5c21"
-          test "$(git hash-object tests/test_cloud_vault_poller.py)" = "6ece9550c40cabf1200c2f50e0a3f07b17663784"
+          test "$(git hash-object tests/test_cloud_vault_poller.py)" = "fa7a4df58d0fdcbc3e7b422df3b955050f5e5ddc"
           test "$(git hash-object tests/runner-heartbeat.test.sh)" = "7132ad93ba015b8c9bb30182cad9d122ac061508"
       - uses: actions/setup-node@v4
         with:
