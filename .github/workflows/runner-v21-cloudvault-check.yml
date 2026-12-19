@@ -26,7 +26,7 @@ jobs:
           import hashlib, json, pathlib, subprocess
           manifest = json.loads(pathlib.Path("SOURCE_MANIFEST.json").read_text())
           assert manifest["source_repository"] == "liyinghui0002/cloudops-control"
-          assert manifest["source_commit"] == "d29862e21823794dc70a87b150c1de9d2f72a18b"
+          assert manifest["source_commit"] == "378364173b21ce822e8563ccd33518e1d718973a"
           for path, expected in manifest["files"].items():
               actual = subprocess.check_output(["git", "hash-object", path], text=True).strip()
               if actual != expected:
