@@ -27,3 +27,5 @@ Retry #11: refresh Cloud Vault bootstrap manifest to v2026-12-19.27. It now pins
 Retry #12: update handshake test expectations to manifest v2026-12-19.27, exact documentation ref f40cb143d0e76665b4179021ba23771bdc93385c, and latest AI_AGENT_BOOTSTRAP/ERROR_BOX/FAILURE_INDEX/board blob SHAs. Validate exact source SHA 7f135da14f573ea222e0078e3d66c03a8dcf4298.
 
 Retry #13: manifest v2026-12-19.28 now pins the latest board/error-box documents including Q08 scheduled replay 1,085-pass receipt; exact docs ref 3d20eeea7e8bc07bf07e7669706b8a9d1791ff2d; expected private source SHA 0031a15bb79e5587cea9c6bcc44f88e73355856d.
+
+Retry #14: add IDLE_INTERVAL_AUTONOMY_LOOP.md (blob 85ce94124f27af9a1c634ba2d4c0ec6ab490afb0) to manifest v2026-12-19.29; updated bootstrap doc blob 3d694a00ce0efdbee00fb03cbc9919f2f56d1198; docs ref 9fdc4e88f8931db434a4584bdd5a6e0b02f7b85f; expected private source SHA 09b82634fada994c9b5f7fb7f29a297df34879d4.
