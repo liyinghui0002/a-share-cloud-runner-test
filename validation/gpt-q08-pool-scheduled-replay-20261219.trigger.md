@@ -5,3 +5,5 @@ Validate isolated branch `gpt/q08-pool-continue-lifecycle-20261219`: explicit ap
 Retry after focused test harness import-path correction; no business code change.
 
 Retry #2: corrected scanner module patch target and removed non-existent runtime ResearchJournal attribute patch; deterministic test harness only.
+
+Retry #3: aligned Position-T fixture with the confirmed_at/sellable_quantity/cost_basis schema already used by the joint mainline integration test; added diagnostic assertion exposing the selection sub-pipeline failure payload.
