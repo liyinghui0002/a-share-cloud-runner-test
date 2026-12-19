@@ -3,6 +3,10 @@
 # Exit nonzero on delivery failure; caller must retain the local event/outbox.
 set -euo pipefail
 event_file="${1:?usage: publish-heartbeat.sh <json-event-file>}"
+if [ -n "${CLOUD_VAULT_BASE_URL:-}" ]; then
+  script_dir="$(cd "$(dirname "$0")" && pwd)"
+  exec python3 "$script_dir/publish-cloud-vault-heartbeat.py" "$event_file"
+fi
 url="${HEARTBEAT_URL:-}"
 [ -n "$url" ] || exit 0
 case "$url" in
