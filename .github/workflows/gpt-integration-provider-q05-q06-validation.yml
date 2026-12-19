@@ -14,7 +14,7 @@ on:
       expected_source_sha:
         description: Exact private source SHA to validate
         required: true
-        default: d6eaadb1542d1973f25b993d15ce281de1ac0662
+        default: b78bd90f67e09aacf31ccc1d4ef62597bb9536eb
         type: string
 permissions:
   contents: read
@@ -28,7 +28,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
       SOURCE_REF: ${{ github.event_name == 'push' && 'gpt/integration-provider-q05-q06-20261219' || inputs.source_ref }}
-      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && 'd6eaadb1542d1973f25b993d15ce281de1ac0662' || inputs.expected_source_sha }}
+      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && 'b78bd90f67e09aacf31ccc1d4ef62597bb9536eb' || inputs.expected_source_sha }}
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public validation workflow
@@ -78,7 +78,13 @@ jobs:
             test_event_graph.py \
             test_runtime_relation_graph_integration.py \
             test_company_history_retry_queue.py \
-            test_tracked_company_symbols.py
+            test_tracked_company_symbols.py \
+            test_data_acquisition_broker.py \
+            test_cloud_vault_task_client.py \
+            test_cloud_vault_outbox.py \
+            test_market_role_publisher.py \
+            test_session_worker_loop.py \
+            test_company_history_refresh_rotation.py
           do
             python -m unittest discover -s tests -p "$pattern" -v
           done
