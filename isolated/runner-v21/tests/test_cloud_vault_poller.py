@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import importlib.util
+import hashlib
 import json
 import pathlib
 import tempfile
@@ -35,6 +36,8 @@ class CloudVaultPollerTests(unittest.TestCase):
             "input": {"params": {}, **input_fields},
             "idempotency_key": "cloudops-readonly-001",
             "created_at": "2026-12-19T12:00:00Z",
+            "attempt_count": 1,
+            "max_attempts": 3,
         }
 
     def test_only_fixed_readonly_types_and_runtime_scope_are_accepted(self):
@@ -80,9 +83,11 @@ class CloudVaultPollerTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "task_audit_subdir_denied"):
                 MODULE.validate_task(bad, "cloudops2", self.repo)
 
+
     def test_poll_claim_execute_complete_and_independent_readback(self):
         task = self.task()
         calls = []
+        completed_result = {}
 
         execute = self.repo / "execute-task.sh"
         execute.write_text("""#!/usr/bin/env bash
@@ -101,6 +106,7 @@ receipts.mkdir(parents=True, exist_ok=True)
 }))
 PY
 """, encoding="utf-8")
+
         def fake_request(base, agent, secret, method, path, payload=None):
             calls.append((method, path, payload))
             if path == "/v1/tasks/claim":
@@ -111,14 +117,22 @@ PY
             if path.endswith("/complete"):
                 self.assertEqual(payload["lease_token"], "L" * 40)
                 self.assertFalse(payload["result"]["side_effects"])
+                completed_result.update(payload["result"])
                 return {"status": "succeeded"}
             if method == "GET" and path.endswith("/events"):
-                return {"events": [{"event_type": "created"}, {"event_type": "claimed"}, {"event_type": "succeeded"}]}
+                canonical = json.dumps(completed_result, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+                result_hash = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+                return {"events": [
+                    {"event_type": "created", "actor_agent_id": "dispatcher", "detail": {}},
+                    {"event_type": "claimed", "actor_agent_id": "cloudops2", "detail": {}},
+                    {"event_type": "succeeded", "actor_agent_id": "cloudops2", "detail": {"result_hash": result_hash}},
+                ]}
             if method == "GET":
-                return {"task": {"status": "succeeded"}}
+                return {"task": {**task, "status": "succeeded", "result": completed_result, "error_code": None}}
             raise AssertionError("unexpected request")
 
         with patch.object(MODULE, "request_json", side_effect=fake_request), \
+             patch.object(MODULE, "current_head", return_value="a" * 40), \
              patch.object(MODULE, "post_heartbeat"):
             status = MODULE.poll_once(self.repo, self.env)
         self.assertEqual(status, "succeeded")
@@ -127,6 +141,69 @@ PY
         self.assertTrue(any(x[1].endswith("/events") for x in calls))
         self.assertTrue((self.repo / ".cloudops-local" / "inbox" / "CLOUDOPS-READONLY-001.json").exists())
 
+    def test_acknowledge_and_verify_reconciles_lost_complete_response(self):
+        task = self.task()
+        result = {
+            "summary": "CloudOps read-only log_summary completed",
+            "task_type": "log_summary",
+            "exit_code": 0,
+            "output_sha256": "a" * 64,
+            "log_ref": "logs/CLOUDOPS-READONLY-001.log",
+            "local_source_sha": "b" * 40,
+            "side_effects": False,
+        }
+        canonical = json.dumps(result, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        result_hash = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        calls = []
+
+        def fake_request(base, agent, secret, method, path, payload=None):
+            calls.append((method, path))
+            if method == "POST" and path.endswith("/complete"):
+                raise TimeoutError("simulated response loss after commit")
+            if method == "GET" and path.endswith("/events"):
+                return {"events": [
+                    {"event_type": "created", "actor_agent_id": "dispatcher", "detail": {}},
+                    {"event_type": "claimed", "actor_agent_id": "cloudops2", "detail": {}},
+                    {"event_type": "succeeded", "actor_agent_id": "cloudops2", "detail": {"result_hash": result_hash}},
+                ]}
+            if method == "GET":
+                return {"task": {**task, "status": "succeeded", "result": result, "error_code": None}}
+            raise AssertionError("unexpected request")
+
+        with patch.object(MODULE, "request_json", side_effect=fake_request):
+            MODULE.acknowledge_and_verify(
+                "https://vault.example", "cloudops2", "x" * 40, "POST",
+                "/v1/tasks/CLOUDOPS-READONLY-001/complete",
+                {"lease_token": "L" * 40, "result": result},
+                "CLOUDOPS-READONLY-001", task, "succeeded", expected_result=result,
+            )
+        self.assertEqual(calls, [
+            ("POST", "/v1/tasks/CLOUDOPS-READONLY-001/complete"),
+            ("GET", "/v1/tasks/CLOUDOPS-READONLY-001"),
+            ("GET", "/v1/tasks/CLOUDOPS-READONLY-001/events"),
+        ])
+
+    def test_remote_result_hash_mismatch_is_not_accepted_as_receipt(self):
+        task = self.task()
+        result = {
+            "task_type": "log_summary", "exit_code": 0, "output_sha256": "a" * 64,
+            "log_ref": "logs/CLOUDOPS-READONLY-001.log", "local_source_sha": "b" * 40,
+            "side_effects": False,
+        }
+        def fake_request(base, agent, secret, method, path, payload=None):
+            if path.endswith("/events"):
+                return {"events": [
+                    {"event_type": "created", "actor_agent_id": "dispatcher", "detail": {}},
+                    {"event_type": "claimed", "actor_agent_id": "cloudops2", "detail": {}},
+                    {"event_type": "succeeded", "actor_agent_id": "cloudops2", "detail": {"result_hash": "0" * 64}},
+                ]}
+            return {"task": {**task, "status": "succeeded", "result": result}}
+        with patch.object(MODULE, "request_json", side_effect=fake_request):
+            with self.assertRaisesRegex(ValueError, "task_result_hash_readback_mismatch"):
+                MODULE.verify_task_readback(
+                    "https://vault.example", "cloudops2", "x" * 40,
+                    "CLOUDOPS-READONLY-001", task, "succeeded", expected_result=result,
+                )
 
     def test_post_heartbeat_uses_parent_process_identity_and_real_queue_counts(self):
         for relative in ("tasks", "done", "failed"):
