@@ -1,0 +1,77 @@
+name: gpt-cloud-vault-task-runtime-validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - validation/gpt-cloud-vault-task-runtime-20261219.trigger.md
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Private Cloud Vault source branch
+        required: true
+        default: feat/cloud-vault-task-runtime-20261219
+permissions:
+  contents: read
+concurrency:
+  group: gpt-cloud-vault-task-runtime-validation
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SOURCE_REPO: liyinghui0002/ai-cloud-workstation
+      SOURCE_REF: ${{ github.event_name == 'push' && 'feat/cloud-vault-task-runtime-20261219' || inputs.source_ref }}
+    steps:
+      - name: Checkout public validation workflow
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure existing read-only source key
+        env:
+          DEPLOY_KEY: ${{ secrets.GPT_CLOUD_VAULT_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing existing read-only Cloud Vault source key"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout exact private task-runtime branch read-only
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$SOURCE_REF" "git@github.com:$SOURCE_REPO.git" private-source
+          SHA="$(git -C private-source rev-parse HEAD)"
+          echo "PRIVATE_SOURCE_SHA=$SHA" >> "$GITHUB_ENV"
+          echo "Private Cloud Vault source checkout succeeded: $SHA"
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax-check task runtime
+        working-directory: private-source/cloud-vault
+        run: |
+          set -euo pipefail
+          node --check src/index.js
+          node --check src/task-queue.js
+          node --check client/agent-bootstrap.mjs
+      - name: Run complete Cloud Vault Worker, task queue and client tests
+        working-directory: private-source/cloud-vault
+        run: node --test tests/*.test.mjs
+      - name: Run central governance outcome tests
+        working-directory: private-source
+        run: node --test governance/tests/*.test.mjs
+      - name: Record exact source and validation receipt
+        run: |
+          {
+            echo "- Private source SHA: $PRIVATE_SOURCE_SHA"
+            echo "- Runtime: Node.js 22"
+            echo "- Scope: Worker routes, D1/SQLite task queue, lease lifecycle, agent client, governance outcome capture"
+            echo "- Mode: validation-only; no Cloudflare deployment or live API request"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
