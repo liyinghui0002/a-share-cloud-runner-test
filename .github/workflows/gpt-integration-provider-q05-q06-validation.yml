@@ -9,12 +9,12 @@ on:
       source_ref:
         description: Private A-share integration branch
         required: true
-        default: gpt/integration-provider-q05-q06-20261219
+        default: gpt/full-mainline-runtime-integration-20261219
         type: string
       expected_source_sha:
         description: Exact private source SHA to validate
         required: true
-        default: 9c2e41b64981d6e111078a7e89d76ad1a66c2245
+        default: 00343f39a4f64ed76935b2896bab8ed77058607d
         type: string
 permissions:
   contents: read
@@ -27,8 +27,8 @@ jobs:
     timeout-minutes: 45
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
-      SOURCE_REF: ${{ github.event_name == 'push' && 'gpt/integration-provider-q05-q06-20261219' || inputs.source_ref }}
-      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && '9c2e41b64981d6e111078a7e89d76ad1a66c2245' || inputs.expected_source_sha }}
+      SOURCE_REF: ${{ github.event_name == 'push' && 'gpt/full-mainline-runtime-integration-20261219' || inputs.source_ref }}
+      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && '00343f39a4f64ed76935b2896bab8ed77058607d' || inputs.expected_source_sha }}
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public validation workflow
@@ -85,7 +85,14 @@ jobs:
             test_market_role_publisher.py \
             test_session_worker_loop.py \
             test_scheduled_runtime_shadow_replay.py \
-            test_company_history_refresh_rotation.py
+            test_company_history_refresh_rotation.py \
+            test_runtime_retry_idempotency.py \
+            test_runtime_bounded_market_catchup.py \
+            test_validation_replay.py \
+            test_missed_curve_and_universe_coverage.py \
+            test_runtime_calendar.py \
+            test_cli_session_run.py \
+            test_session_run_dry_run.py
           do
             python -m unittest discover -s tests -p "$pattern" -v
           done
