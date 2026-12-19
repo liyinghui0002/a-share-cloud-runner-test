@@ -127,6 +127,33 @@ jobs:
         env:
           ASHARE_RUN_MODE: validation
         run: python -m ashare.cli demo
+      - name: Read-only provider smoke (off-session aware)
+        working-directory: private-source
+        env:
+          ASHARE_RUN_MODE: validation
+        run: |
+          set -euo pipefail
+          timeout 45s python -m ashare.cli provider-smoke | tee /tmp/provider-smoke.json
+          python - <<'PY'
+          import json
+          with open("/tmp/provider-smoke.json", encoding="utf-8") as handle:
+              result = json.load(handle)
+          preflight = result["session_preflight"]
+          assert preflight["live_fetch_attempted"] is False, preflight
+          assert result["akshare"]["ok"] is None, result["akshare"]
+          assert result["tencent"]["ok"] is None, result["tencent"]
+          assert result["minute_bar_crosscheck"]["source_trust_granted"] is False
+          print(json.dumps({
+              "overall": result["overall"],
+              "session_state": preflight["session_state"],
+              "exchange_date": preflight["exchange_date"],
+              "live_fetch_attempted": preflight["live_fetch_attempted"],
+              "akshare": result["akshare"]["status"],
+              "tencent": result["tencent"]["status"],
+              "baostock_calendar": result["baostock_calendar"],
+              "source_trust_granted": result["minute_bar_crosscheck"]["source_trust_granted"],
+          }, ensure_ascii=False))
+          PY
       - name: Record validation receipt
         if: always() && steps.source.outcome == 'success'
         env:
@@ -140,7 +167,7 @@ jobs:
             echo "- Source SHA: $SOURCE_SHA"
             echo "- Expected SHA: $EXPECTED_SHA"
             echo "- Mode: validation-only"
-            echo "- Provider smoke: not run"
+            echo "- Provider smoke: off-session-aware read-only preflight; no quote/flow requests unless official calendar confirms continuous session"
             echo "- Scheduled business tasks: not run"
             echo "- Notifications, holdings writes and brokerage execution: not run"
           } >> "$GITHUB_STEP_SUMMARY"
