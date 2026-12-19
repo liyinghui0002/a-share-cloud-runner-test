@@ -14,3 +14,5 @@
 # Retry: valid neighboring runtime relation fixture now carries required V2 provenance; legacy invalid row remains quarantined.
 
 # Retry: add V2 point-in-time provenance to business-cycle, scanner, adversarial and unit-check fixtures.
+
+# Retry: remaining scanner fixtures now carry V2 provenance; relation metadata uses relation_* keys to avoid generic observation availability mismatch.
