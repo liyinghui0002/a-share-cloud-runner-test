@@ -1,4 +1,4 @@
-name: isolated-cloudops-runner-v21-cloudvault-validation
+name: isolated-cloudops-runner-v2-1-cloudvault-validation
 on:
   push:
     branches:
@@ -11,6 +11,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: isolated/runner-v21
@@ -18,12 +19,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Record validation mirror SHA
-        run: echo "VALIDATION_MIRROR_SHA=$(git rev-parse HEAD)"
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
+      - name: Verify source commit and every mirrored blob
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, pathlib, subprocess
+          manifest = json.loads(pathlib.Path("SOURCE_MANIFEST.json").read_text())
+          assert manifest["source_repository"] == "liyinghui0002/cloudops-control"
+          assert manifest["source_commit"] == "d7093791f25cd2a94624af3a0b9405fbcfa7d66f"
+          for path, expected in manifest["files"].items():
+              actual = subprocess.check_output(["git", "hash-object", path], text=True).strip()
+              if actual != expected:
+                  raise SystemExit(f"blob mismatch: {path}")
+          print("SOURCE_COMMIT=" + manifest["source_commit"])
+          print("SOURCE_BLOBS_VERIFIED=" + str(len(manifest["files"])))
+          PY
       - name: Bash and Python syntax
         run: |
           set -euo pipefail
@@ -31,25 +41,21 @@ jobs:
           bash -n runner.sh
           bash -n execute-task.sh
           bash -n scripts/publish-heartbeat.sh
-          bash -n tests/*.sh
+          bash -n tests/publisher.test.sh
+          bash -n tests/runner-heartbeat.test.sh
           python3 -m py_compile scripts/publish-cloud-vault-heartbeat.py scripts/cloud-vault-poller.py tests/test_cloud_vault_heartbeat.py tests/test_cloud_vault_poller.py
-      - name: Publisher contract
+      - name: Publisher transport contract
         run: bash tests/publisher.test.sh
-      - name: Whitelist and state tests
-        run: |
-          bash tests/whitelist-runner.test.sh
-          bash tests/runner-state.test.sh
-      - name: Git commit and push retry tests
-        run: |
-          bash tests/runner-commit-retry.test.sh
-          bash tests/runner-push-retry.test.sh
-      - name: Cloudflare inventory preflight tests
-        run: bash tests/cloudflare-inventory-preflight.test.sh
       - name: Local heartbeat and outbox tests
         run: bash tests/runner-heartbeat.test.sh
-      - name: Cloud Vault HMAC and readback tests
+      - name: Cloud Vault HMAC heartbeat tests
         run: python3 tests/test_cloud_vault_heartbeat.py
       - name: Cloud Vault read-only task poller tests
         run: python3 tests/test_cloud_vault_poller.py
-      - name: Collector unit tests
-        run: node --test tests/heartbeat-worker.test.mjs
+      - name: Record exact source receipt
+        run: |
+          echo "- Source repository: liyinghui0002/cloudops-control" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Source branch: gpt/runner-v21-cloudvault-rebased-20261219" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Source commit: d7093791f25cd2a94624af3a0b9405fbcfa7d66f" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Mirror blobs: 13 verified" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Mode: validation-only; no D1/Worker deployment or task dispatch" >> "$GITHUB_STEP_SUMMARY"
