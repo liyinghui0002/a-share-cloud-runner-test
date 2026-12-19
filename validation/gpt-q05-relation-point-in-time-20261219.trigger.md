@@ -8,3 +8,5 @@
 # Retry exact HEAD after both sealed source fixtures include trust-review metadata.
 
 # Retry after SourceAttestation schema includes local available_at.
+
+# Retry: available_at is now defined on SourceAttestation, not SourceTrustEntry; duplicate field removed.
