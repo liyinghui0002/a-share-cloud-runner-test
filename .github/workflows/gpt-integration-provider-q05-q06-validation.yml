@@ -14,7 +14,7 @@ on:
       expected_source_sha:
         description: Exact private source SHA to validate
         required: true
-        default: 717914f8475bc568eda4fc184df05c85e85b340e
+        default: 8a02087c2391ff6bffc5e1a342e45309bf746d3f
         type: string
 permissions:
   contents: read
@@ -28,7 +28,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
       SOURCE_REF: ${{ github.event_name == 'push' && 'gpt/integration-provider-q05-q06-20261219' || inputs.source_ref }}
-      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && '717914f8475bc568eda4fc184df05c85e85b340e' || inputs.expected_source_sha }}
+      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && '8a02087c2391ff6bffc5e1a342e45309bf746d3f' || inputs.expected_source_sha }}
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public validation workflow
