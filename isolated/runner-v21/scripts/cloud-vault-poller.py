@@ -72,6 +72,88 @@ def request_json(base_url: str, agent_id: str, secret: str, method: str,
     return result
 
 
+
+def verify_task_readback(base_url: str, agent_id: str, secret: str, task_id: str,
+                         claimed_task: dict[str, Any], expected_status: str,
+                         expected_result: dict[str, Any] | None = None,
+                         expected_error_code: str | None = None) -> None:
+    readback = request_json(base_url, agent_id, secret, "GET", f"/v1/tasks/{task_id}")
+    remote = readback.get("task")
+    if not isinstance(remote, dict) or remote.get("task_id") != task_id:
+        raise ValueError("task_status_readback_identity_mismatch")
+    for field in ("module_id", "task_type", "attempt_count"):
+        if remote.get(field) != claimed_task.get(field):
+            raise ValueError(f"task_status_readback_{field}_mismatch")
+    if remote.get("status") != expected_status:
+        raise ValueError("task_status_readback_mismatch")
+
+    history = request_json(base_url, agent_id, secret, "GET", f"/v1/tasks/{task_id}/events")
+    events = history.get("events")
+    if not isinstance(events, list) or not events:
+        raise ValueError("task_event_readback_missing")
+    created_indexes = [i for i, item in enumerate(events)
+                       if isinstance(item, dict) and item.get("event_type") == "created"]
+    claimed_indexes = [i for i, item in enumerate(events)
+                       if isinstance(item, dict) and item.get("event_type") == "claimed"]
+    if not created_indexes or not claimed_indexes:
+        raise ValueError("task_event_sequence_incomplete")
+    last_claim_index = claimed_indexes[-1]
+    if created_indexes[0] >= last_claim_index:
+        raise ValueError("task_event_sequence_invalid")
+    if events[last_claim_index].get("actor_agent_id") != agent_id:
+        raise ValueError("task_claim_owner_readback_mismatch")
+
+    terminal_type = {
+        "succeeded": "succeeded",
+        "retry_wait": "retried",
+        "dead_letter": "dead_lettered",
+    }.get(expected_status)
+    terminal = events[-1]
+    if (terminal.get("event_type") != terminal_type
+            or terminal.get("actor_agent_id") != agent_id
+            or last_claim_index >= len(events) - 1):
+        raise ValueError("task_terminal_event_readback_mismatch")
+
+    if expected_status == "succeeded":
+        remote_result = remote.get("result")
+        if not isinstance(remote_result, dict) or not isinstance(expected_result, dict):
+            raise ValueError("task_result_readback_missing")
+        for field in ("task_type", "exit_code", "output_sha256", "log_ref",
+                      "local_source_sha", "side_effects"):
+            if remote_result.get(field) != expected_result.get(field):
+                raise ValueError(f"task_result_readback_{field}_mismatch")
+        canonical_result = json.dumps(expected_result, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        expected_hash = hashlib.sha256(canonical_result.encode("utf-8")).hexdigest()
+        if terminal.get("detail", {}).get("result_hash") != expected_hash:
+            raise ValueError("task_result_hash_readback_mismatch")
+    else:
+        if remote.get("error_code") != expected_error_code:
+            raise ValueError("task_error_code_readback_mismatch")
+        if terminal.get("detail", {}).get("error_code") != expected_error_code:
+            raise ValueError("task_failure_event_readback_mismatch")
+
+
+def acknowledge_and_verify(base_url: str, agent_id: str, secret: str, method: str,
+                           path: str, payload: dict[str, Any], task_id: str,
+                           claimed_task: dict[str, Any], expected_status: str,
+                           expected_result: dict[str, Any] | None = None,
+                           expected_error_code: str | None = None) -> None:
+    # The POST response may be lost after the server commits. Always reconcile
+    # with authenticated GET readback instead of blindly posting a second terminal action.
+    post_error = None
+    try:
+        request_json(base_url, agent_id, secret, method, path, payload)
+    except Exception as exc:
+        post_error = exc
+    try:
+        verify_task_readback(base_url, agent_id, secret, task_id, claimed_task,
+                             expected_status, expected_result, expected_error_code)
+    except Exception as readback_error:
+        if post_error is not None:
+            raise ValueError("task_ack_response_lost_and_readback_unverified") from post_error
+        raise readback_error
+
+
 def current_head(repo_root: pathlib.Path) -> str:
     result = subprocess.run(
         ["git", "-C", str(repo_root), "rev-parse", "HEAD"],
@@ -237,30 +319,40 @@ def poll_once(repo_root: pathlib.Path, env: dict[str, str] | None = None) -> str
         receipt_path = repo_root / "logs" / "receipts" / f"{local_task['task_id']}.json"
         receipt = json.loads(receipt_path.read_text(encoding="utf-8")) if receipt_path.exists() else {}
         if result.returncode == 0 and receipt.get("status") == "succeeded":
+            output_sha256 = receipt.get("output_sha256", "")
+            log_ref = receipt.get("log_ref", "")
+            source_sha = current_head(repo_root)
+            if not isinstance(output_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", output_sha256):
+                raise ValueError("local_receipt_output_hash_invalid")
+            if not isinstance(log_ref, str) or not log_ref.startswith("logs/") or ".." in pathlib.PurePosixPath(log_ref).parts:
+                raise ValueError("local_receipt_log_ref_invalid")
+            if not isinstance(source_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", source_sha):
+                raise ValueError("local_source_sha_invalid")
             summary = {
                 "summary": f"CloudOps read-only {local_task['task_type']} completed",
                 "task_type": local_task["task_type"],
                 "exit_code": 0,
-                "output_sha256": receipt.get("output_sha256", ""),
-                "log_ref": receipt.get("log_ref", ""),
-                "local_source_sha": current_head(repo_root),
+                "output_sha256": output_sha256,
+                "log_ref": log_ref,
+                "local_source_sha": source_sha,
                 "side_effects": False,
             }
-            request_json(base_url, agent_id, secret, "POST",
-                         f"/v1/tasks/{local_task['task_id']}/complete",
-                         {"lease_token": lease_token, "result": summary})
+            acknowledge_and_verify(
+                base_url, agent_id, secret, "POST",
+                f"/v1/tasks/{local_task['task_id']}/complete",
+                {"lease_token": lease_token, "result": summary},
+                task_id, task, "succeeded", expected_result=summary,
+            )
             status = "succeeded"
         else:
-            request_json(base_url, agent_id, secret, "POST",
-                         f"/v1/tasks/{task_id}/fail",
-                         {"lease_token": lease_token, "error_code": "EXECUTOR_FAILED", "retry_after_seconds": 60})
+            expected_status = "dead_letter" if task.get("attempt_count", 0) >= task.get("max_attempts", 1) else "retry_wait"
+            acknowledge_and_verify(
+                base_url, agent_id, secret, "POST",
+                f"/v1/tasks/{task_id}/fail",
+                {"lease_token": lease_token, "error_code": "EXECUTOR_FAILED", "retry_after_seconds": 60},
+                task_id, task, expected_status, expected_error_code="EXECUTOR_FAILED",
+            )
             status = "failed"
-        readback = request_json(base_url, agent_id, secret, "GET", f"/v1/tasks/{task_id}")
-        if readback.get("task", {}).get("status") not in {"succeeded", "retry_wait", "dead_letter"}:
-            raise ValueError("task_status_readback_mismatch")
-        events = request_json(base_url, agent_id, secret, "GET", f"/v1/tasks/{task_id}/events")
-        if not isinstance(events.get("events"), list) or not events["events"]:
-            raise ValueError("task_event_readback_missing")
         post_heartbeat(repo_root, agent_id, secret, base_url, "none", "idle")
         return status
     except Exception as exc:
