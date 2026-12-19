@@ -19,3 +19,5 @@ Exact private source SHA: `bc742535829ce1d03903b5b83453111fec1ae235`.
 # Extend exact-head integration with the full run_due selection→Candidate-T→Position-T shadow replay test.
 
 # Retry exact integration HEAD after correcting the workflow's push-event source SHA pin.
+
+# Retry exact integration HEAD after relation availability fixture aligned to observation time.
