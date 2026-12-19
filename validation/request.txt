@@ -1,3 +1,3 @@
 gpt/governance-combined-integration-20261219
 PR-62-EXACT-HEAD
-final-64-and-26-receipt-archive
+confirm-final-head-after-archive
