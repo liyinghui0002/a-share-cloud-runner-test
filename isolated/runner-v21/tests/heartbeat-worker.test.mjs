@@ -134,3 +134,21 @@ test("accepts Python microsecond ISO timestamps with timezone offset", async()=>
   }),env);
   assert.equal(response.status,201);
 });
+
+
+test("rejects oversized identifiers and unreasonable queue counts", async()=>{
+  const env=envFor(memoryState());
+  const auth={authorization:"Bearer test-secret"};
+  const invalid=[
+    {...event,instance_id:"x".repeat(129)},
+    {...event,current_task_id:"x".repeat(129)},
+    {...event,last_error_code:"x".repeat(129)},
+    {...event,queue:{pending:1000000001,done:0,failed:0}}
+  ];
+  for(const item of invalid){
+    const response=await worker.fetch(new Request("https://collector/heartbeat",{
+      method:"POST",headers:auth,body:JSON.stringify(item)
+    }),env);
+    assert.equal(response.status,400);
+  }
+});
