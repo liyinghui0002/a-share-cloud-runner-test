@@ -1,0 +1,1 @@
+Full-suite validation scope: bash syntax; whitelist runner; state, commit retry and push retry; Cloudflare inventory preflight; local heartbeat/outbox; Cloud Vault HMAC and readback; Cloud Vault read-only task poller; heartbeat Worker unit tests. Mirrored source blobs are compared against cloudops-control branch gpt/runner-v21-cloudvault-heartbeat-20261219.
