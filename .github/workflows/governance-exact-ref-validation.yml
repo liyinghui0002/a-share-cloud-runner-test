@@ -5,8 +5,7 @@ on:
     branches:
       - "gpt/validate-governance-*"
     paths:
-      - "validation/source-ref.txt"
-      - "validation/request-id.txt"
+      - "validation/request.txt"
 
 permissions:
   contents: read
@@ -29,8 +28,9 @@ jobs:
         id: request
         run: |
           set -euo pipefail
-          SOURCE_REF="$(tr -d '\r\n' < validation/source-ref.txt)"
-          REQUEST_ID="$(tr -d '\r\n' < validation/request-id.txt)"
+          SOURCE_REF="$(sed -n '1p' validation/request.txt | tr -d '\r\n')"
+          REQUEST_ID="$(sed -n '2p' validation/request.txt | tr -d '\r\n')"
+          test -n "$SOURCE_REF" && test -n "$REQUEST_ID"
           [[ "$SOURCE_REF" =~ ^gpt/(fix-heartbeat-evidence|fix-exact-sha-task-terminal)-20261219$ ]]
           [[ "$REQUEST_ID" =~ ^PR-(58|59)-EXACT-HEAD$ ]]
           echo "source_ref=$SOURCE_REF" >> "$GITHUB_OUTPUT"
