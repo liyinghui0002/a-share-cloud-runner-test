@@ -136,38 +136,6 @@ def write_task_file(repo_root: pathlib.Path, task_json: dict[str, Any]) -> pathl
     return target
 
 
-def post_heartbeat(repo_root: pathlib.Path, agent_id: str, agent_secret: str,
-                   base_url: str, task_id: str, status: str) -> None:
-    if status not in {"idle", "working"}:
-        return
-    local_state = repo_root / ".cloudops-local"
-    local_state.mkdir(parents=True, exist_ok=True)
-    now = dt.datetime.now(dt.timezone.utc).isoformat()
-    event = {
-        "instance_id": f"cloudops2-{agent_id}",
-        "process_started_at": now,
-        "heartbeat_at": now,
-        "last_poll_at": now,
-        "queue": {"pending": 0, "done": 0, "failed": 0},
-        "current_task_id": task_id if status == "working" else "none",
-        "last_error_code": "none",
-    }
-    event_path = local_state / "poller-heartbeat.json"
-    event_path.write_text(json.dumps(event), encoding="utf-8")
-    os.chmod(event_path, 0o600)
-    env = dict(os.environ)
-    env.update({
-        "CLOUD_VAULT_BASE_URL": base_url,
-        "CLOUD_VAULT_AGENT_ID": agent_id,
-        "CLOUD_VAULT_AGENT_SECRET": agent_secret,
-    })
-    helper = pathlib.Path(__file__).with_name("publish-cloud-vault-heartbeat.py")
-    subprocess.run(
-        [sys.executable, str(helper), str(event_path)],
-        env=env, capture_output=True, text=True, timeout=12, check=False,
-    )
-
-
 def poll_once(repo_root: pathlib.Path, env: dict[str, str] | None = None) -> str:
     env = env or os.environ
     base_url = env.get("CLOUD_VAULT_BASE_URL", "").rstrip("/")
@@ -194,7 +162,6 @@ def poll_once(repo_root: pathlib.Path, env: dict[str, str] | None = None) -> str
     try:
         local_task = validate_task(task, agent_id, repo_root)
         task_file = write_task_file(repo_root, local_task)
-        post_heartbeat(repo_root, agent_id, secret, base_url, local_task["task_id"], "working")
         timeout_seconds = local_task["timeout_seconds"] + 20
         result = subprocess.run(
             ["bash", str(repo_root / "execute-task.sh"), str(task_file), str(repo_root)],
@@ -228,7 +195,6 @@ def poll_once(repo_root: pathlib.Path, env: dict[str, str] | None = None) -> str
         events = request_json(base_url, agent_id, secret, "GET", f"/v1/tasks/{task_id}/events")
         if not isinstance(events.get("events"), list) or not events["events"]:
             raise ValueError("task_event_readback_missing")
-        post_heartbeat(repo_root, agent_id, secret, base_url, "none", "idle")
         return status
     except Exception as exc:
         # Never log task input, lease token, endpoint or credentials.
