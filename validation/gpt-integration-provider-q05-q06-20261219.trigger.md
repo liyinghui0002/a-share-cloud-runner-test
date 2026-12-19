@@ -17,3 +17,5 @@ Retry #4: removed the legacy PR #8 rotation test from the combined candidate. It
 Exact private source SHA: `bc742535829ce1d03903b5b83453111fec1ae235`.
 
 # Extend exact-head integration with the full run_due selection→Candidate-T→Position-T shadow replay test.
+
+# Retry exact integration HEAD after correcting the workflow's push-event source SHA pin.
