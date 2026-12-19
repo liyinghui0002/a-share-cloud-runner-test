@@ -21,7 +21,7 @@ jobs:
           SOURCE_REF="$(sed -n '1p' validation/ashare-pr1-request.txt | tr -d '\r\n')"
           EXPECTED_SHA="$(sed -n '2p' validation/ashare-pr1-request.txt | tr -d '\r\n')"
           case "$SOURCE_REF" in
-            work/strategy-feature-framework-20261216|gpt/strategy-framework-mainline-integration-20261219) ;;
+            work/strategy-feature-framework-20261216|gpt/strategy-framework-mainline-integration-20261219|gpt/ashare-full-mainline-integration-20261219) ;;
             *) echo "Rejected unapproved private source ref"; exit 2 ;;
           esac
           [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
@@ -75,6 +75,31 @@ jobs:
           ASHARE_RUN_MODE: validation
           MARKET_DATA_PROVIDER: disabled
         run: python -m ashare.cli self-check
+      - name: Recovery preflight
+        working-directory: private-source
+        env:
+          ASHARE_RUN_MODE: validation
+        run: python -m ashare.cli recovery-preflight
+      - name: Schedule coverage audit (no task execution)
+        working-directory: private-source
+        env:
+          ASHARE_RUN_MODE: validation
+        run: python -m ashare.cli schedule-audit --workflow .github/workflows/ashare-runtime.yml
+      - name: Calendar coverage boundaries
+        working-directory: private-source
+        run: |
+          python -m ashare.cli calendar-check --date 2026-12-18 > /tmp/calendar-2026.json
+          python -m ashare.cli calendar-check --date 2027-01-04 > /tmp/calendar-2027.json
+          python - <<'PY'
+          import json
+          with open("/tmp/calendar-2026.json", encoding="utf-8") as f:
+              y2026 = json.load(f)
+          with open("/tmp/calendar-2027.json", encoding="utf-8") as f:
+              y2027 = json.load(f)
+          assert y2026["is_open_day"] is True, y2026
+          assert y2027["is_open_day"] is None, y2027
+          print("2026 verified / 2027 unknown calendar boundary passed.")
+          PY
       - name: Synthetic demo only
         working-directory: private-source
         env:
