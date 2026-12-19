@@ -1,0 +1,68 @@
+name: gpt-live-provider-readonly-smoke
+on:
+  push:
+    branches: [main]
+    paths:
+      - validation/gpt-live-provider-smoke-20261219.trigger.md
+permissions:
+  contents: read
+concurrency:
+  group: gpt-live-provider-readonly-smoke
+  cancel-in-progress: false
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SOURCE_REPO: liyinghui0002/a-share-independent-system
+      SOURCE_REF: work/strategy-feature-framework-20261216
+      ASHARE_RUN_MODE: validation
+      MARKET_DATA_PROVIDER: akshare
+    steps:
+      - name: Checkout public validation workflow
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure existing read-only source key
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing existing read-only source key"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout private A-share work branch read-only
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$SOURCE_REF" "git@github.com:$SOURCE_REPO.git" private-source
+          echo "PRIVATE_SOURCE_SHA=$(git -C private-source rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: private-source/requirements.txt
+      - name: Install project dependencies
+        working-directory: private-source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Run bounded read-only provider smoke
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          python -m ashare.cli execution-context
+          python -m ashare.cli provider-smoke 2>&1 | tee provider-smoke.log
+          {
+            echo "## Live read-only provider smoke"
+            echo "- Private source SHA: $PRIVATE_SOURCE_SHA"
+            echo "- Test mode: live_smoke (read-only)"
+            echo "- No holdings, notification, schedule, ledger or trading credentials were supplied."
+            tail -n 180 provider-smoke.log
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
