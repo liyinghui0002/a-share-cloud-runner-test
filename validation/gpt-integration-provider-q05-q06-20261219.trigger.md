@@ -50,3 +50,6 @@ Exact private source SHA: `bc742535829ce1d03903b5b83453111fec1ae235`.
 # Q08 full-business-day replay exact-head validation revision 5
 # source_ref: gpt/q08-full-business-day-shadow-replay-20261219
 # expected_source_sha: 342bd4555354a1c7c9d83d16362e85126e11852b
+
+# Q08 fault-injection follow-up revision 6
+# expected_source_sha: 1c63b50c40ba51b115251c92928622d4e9c19fa8
