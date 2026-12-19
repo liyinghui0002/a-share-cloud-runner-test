@@ -5,3 +5,6 @@ Read-only checkout of `feat/cloud-vault-task-runtime-20261219`. Run the complete
 Retry #2: validate exact Cloud Vault feature branch after synchronizing latest AI_WORK_METHOD/AI_SELF_GOVERNANCE and pinning their blob SHAs in bootstrap manifest v2026-12-19.20.
 
 Retry #3: updated bootstrap-manifest acceptance assertions to version 2026-12-19.20 and the exact synchronized learning-doc revision.
+
+Retry #4: added the permanent cross-platform master-brain connector contract, least-privilege credential slots, provider-neutral onboarding, task receipt schema and explicit distinction between GitHub read access, cloudops-control shell runner and Cloud Vault task dispatch. Updated manifest blob SHA; validation-only, no deployment or production dispatch.
+Exact private source branch: feat/cloud-vault-task-runtime-20261219.
