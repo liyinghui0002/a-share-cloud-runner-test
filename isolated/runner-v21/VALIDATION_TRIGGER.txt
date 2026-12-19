@@ -1,1 +1,1 @@
-Validate CloudOps heartbeat identity plus explicit queue-count-unavailable schema at source commit da98cf6c5483598a94f44b90364b9e181be73836; mirror-only, no production actions.
+Re-run exact CloudOps queue-count availability schema validation after refreshing poller/test blob pins; source commit da98cf6c5483598a94f44b90364b9e181be73836. Mirror-only.
