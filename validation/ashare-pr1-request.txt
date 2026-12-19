@@ -1,2 +1,2 @@
-work/strategy-feature-framework-20261216
-838fec2bd3c07d303029fea8c327be1ebbe79388
+gpt/strategy-framework-mainline-integration-20261219
+f94706fecdf5d6b5d08cb1ee912dbadc759cc1dc
