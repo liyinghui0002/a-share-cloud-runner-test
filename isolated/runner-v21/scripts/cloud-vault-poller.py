@@ -159,6 +159,7 @@ def poll_once(repo_root: pathlib.Path, env: dict[str, str] | None = None) -> str
     if not isinstance(lease_token, str) or len(lease_token) < 16:
         raise ValueError("lease_token_missing")
     task_id = task.get("task_id", "unknown")
+    terminal_action_sent = False
     try:
         local_task = validate_task(task, agent_id, repo_root)
         task_file = write_task_file(repo_root, local_task)
@@ -184,11 +185,13 @@ def poll_once(repo_root: pathlib.Path, env: dict[str, str] | None = None) -> str
                          f"/v1/tasks/{local_task['task_id']}/complete",
                          {"lease_token": lease_token, "result": summary})
             status = "succeeded"
+            terminal_action_sent = True
         else:
             request_json(base_url, agent_id, secret, "POST",
                          f"/v1/tasks/{task_id}/fail",
                          {"lease_token": lease_token, "error_code": "EXECUTOR_FAILED", "retry_after_seconds": 60})
             status = "failed"
+            terminal_action_sent = True
         readback = request_json(base_url, agent_id, secret, "GET", f"/v1/tasks/{task_id}")
         if readback.get("task", {}).get("status") not in {"succeeded", "retry_wait", "dead_letter"}:
             raise ValueError("task_status_readback_mismatch")
@@ -201,7 +204,8 @@ def poll_once(repo_root: pathlib.Path, env: dict[str, str] | None = None) -> str
         raw_code = str(exc)
         error_code = raw_code.upper() if raw_code.startswith("task_") else "CLOUDOPS_POLLER_ERROR"
         try:
-            if isinstance(task_id, str) and TASK_ID_RE.fullmatch(task_id):
+            if (not terminal_action_sent and isinstance(task_id, str)
+                    and TASK_ID_RE.fullmatch(task_id)):
                 request_json(base_url, agent_id, secret, "POST",
                              f"/v1/tasks/{task_id}/fail",
                              {"lease_token": lease_token, "error_code": error_code[:64], "retry_after_seconds": 120})
