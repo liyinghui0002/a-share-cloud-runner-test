@@ -1,0 +1,30 @@
+name: runner-v2-1-isolated-validation
+on:
+  pull_request:
+    paths:
+      - "runner.sh"
+      - "scripts/**"
+      - "cloudflare/**"
+      - "tests/**"
+      - ".github/workflows/runner-v2-1.yml"
+  push:
+    branches:
+      - "gpt/runner-v2-1-independent-heartbeat"
+      - "gpt/runner-v2-1-integration-main-20261219"
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Bash syntax
+        run: |
+          bash -n runner.sh
+          bash -n scripts/publish-heartbeat.sh
+          bash -n tests/publisher.test.sh
+      - name: Publisher transport contract
+        run: bash tests/publisher.test.sh
+      - name: Collector unit tests
+        run: node --test tests/heartbeat-worker.test.mjs
