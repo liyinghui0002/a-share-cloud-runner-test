@@ -16,7 +16,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
       SOURCE_REF: gpt/bounded-market-job-catchup-20261219
-      EXPECTED_SOURCE_SHA: 73ea2eda7d37899924dc8a5d1a08febdcc588272
+      EXPECTED_SOURCE_SHA: df581ec76e2cbac19a0147e95030a45fc42fbd40
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public validation workflow
