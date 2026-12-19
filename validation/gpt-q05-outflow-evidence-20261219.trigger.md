@@ -11,3 +11,5 @@
 # Retry after narrowing runtime relation assertion to graph preservation.
 
 # Exact current private source HEAD after follow-up test refinement: 5e51b2cda023f6274850b82e902f27ec22702e56.
+
+# Exact private source HEAD with reviewed source metadata fixtures: 727f6bcd56dfced67d83ef81bfd177df051976d2.
