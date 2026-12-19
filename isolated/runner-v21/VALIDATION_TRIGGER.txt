@@ -1,1 +1,1 @@
-Re-run exact CloudOps mirror blob hash diagnostics; no production actions.
+Re-run exact CloudOps mirror validation after refreshing runner-heartbeat test; source commit 24da145f519666d9ee7f76ec2056b770b443286b. Mirror-only.
