@@ -1,1 +1,1 @@
-Re-run exact CloudOps queue-count availability schema validation after refreshing poller/test blob pins; source commit da98cf6c5483598a94f44b90364b9e181be73836. Mirror-only.
+Validate CloudOps parent identity and per-directory queue-count-unavailable schema at source commit 0756babcdebf679be6ccea71c770a5f9707f485c; mirror-only.
