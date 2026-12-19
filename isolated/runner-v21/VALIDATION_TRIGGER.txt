@@ -1,1 +1,1 @@
-Re-run exact CloudOps source mirror validation after correcting workflow pin checks; source branch gpt/cloudops-heartbeat-process-identity-20261220, commit 24da145f519666d9ee7f76ec2056b770b443286b. Mirror-only; no production actions.
+Re-run exact CloudOps mirror blob hash diagnostics; no production actions.
