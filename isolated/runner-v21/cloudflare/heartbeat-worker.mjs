@@ -30,9 +30,17 @@ function validEvent(value) {
     if (value[field] !== undefined && !validTimestamp(value[field])) return false;
   }
   if (!value.queue || typeof value.queue !== "object" || Array.isArray(value.queue)) return false;
+  if (value.queue_counts_available !== undefined &&
+      typeof value.queue_counts_available !== "boolean") return false;
+  const queueCountsAvailable = value.queue_counts_available !== false;
   for (const field of ["pending", "done", "failed"]) {
-    if (!Number.isSafeInteger(value.queue[field]) || value.queue[field] < 0 || value.queue[field] > 1000000000) return false;
+    if (queueCountsAvailable) {
+      if (!Number.isSafeInteger(value.queue[field]) || value.queue[field] < 0 || value.queue[field] > 1000000000) return false;
+    } else if (value.queue[field] !== null) {
+      return false;
+    }
   }
+  if (!queueCountsAvailable && value.last_error_code !== "queue_count_unavailable") return false;
   if (value.current_task_id !== undefined &&
       (typeof value.current_task_id !== "string" || value.current_task_id.length > 128)) return false;
   if (value.last_error_code !== undefined &&
