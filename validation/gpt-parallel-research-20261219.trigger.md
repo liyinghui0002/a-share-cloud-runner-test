@@ -6,3 +6,5 @@
 
 # Retry exact HEAD after source trust fixture completion, relation availability semantics and quarantine test correction.
 # Exact private source HEAD: b94675688049f027e9c848c129ae488034f45b7a.
+
+# Exact private source HEAD after unit-check relation v2 fixture correction: 6f57bc83e3743ff247ee44b9c737fabd295adf97.
