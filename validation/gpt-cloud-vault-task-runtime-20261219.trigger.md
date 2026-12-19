@@ -12,3 +12,6 @@ Exact private source branch: feat/cloud-vault-task-runtime-20261219.
 Retry #5: first run found the bootstrap-manifest test still asserted the previous TASK_RUNTIME.md blob SHA and previous manifest version/ref. Updated the manifest to v2026-12-19.21, pinned required documents to the exact commit containing the new connector contract, and aligned assertions. Validation-only; no production task dispatch/deployment.
 
 Retry #6: reconcile PR #52 campaign-board bootstrap requirements into the newer task-runtime branch. The task-runtime branch now includes the current MULTI_PLATFORM_CAMPAIGN_BOARD.md, the bootstrap instructions require it, manifest version is 2026-12-19.22 and pins the exact documentation revision; worker handshake tests assert the board path, blob SHA and pinned ref. Validation-only; no Worker/D1 creation, deployment, production HMAC key use or task dispatch.
+
+# Exact private source HEAD includes manifest v2026-12-19.23 and Beijing session preflight in AI_WORK_METHOD.md.
+# AI_WORK_METHOD blob SHA: 6c9c56284984a324b46dfe8f601532f1774f3ceb.
