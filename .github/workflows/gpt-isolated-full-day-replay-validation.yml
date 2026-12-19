@@ -14,7 +14,7 @@ on:
       expected_source_sha:
         description: Exact source commit SHA
         required: true
-        default: 9b4d19ff7128d60023045c2e7d933c9cda24f3f9
+        default: e055b9602f82d7c1fc8c26caea80a7638a5ac125
         type: string
 permissions:
   contents: read
@@ -28,7 +28,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
       SOURCE_REF: gpt/isolated-full-day-replay-sandbox-20261219
-      EXPECTED_SOURCE_SHA: 9b4d19ff7128d60023045c2e7d933c9cda24f3f9
+      EXPECTED_SOURCE_SHA: e055b9602f82d7c1fc8c26caea80a7638a5ac125
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public validation workflow
