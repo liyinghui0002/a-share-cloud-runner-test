@@ -115,6 +115,7 @@ jobs:
             private-source/data/evidence_bus.jsonl
             private-source/data/research_directives.jsonl
             private-source/data/company_history_heartbeat.jsonl
+            private-source/data/company_history_refresh_cursor.json
             private-source/data/monthly_review_archive.jsonl
           key: ashare-run-ledger-${{ github.run_id }}
           restore-keys: |
@@ -164,7 +165,7 @@ jobs:
             echo "Validation-only trigger: no business task execution and no notification dispatch."
           fi
       - name: Save shared run, research, event and company-history ledgers
-        if: always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_shadow_runtime == true)) && hashFiles('private-source/data/run_ledger.jsonl') != ''
+        if: always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_shadow_runtime == true)) && (hashFiles('private-source/data/run_ledger.jsonl') != '' || hashFiles('private-source/data/company_history_refresh_cursor.json') != '')
         uses: actions/cache/save@v4
         with:
           path: |
@@ -174,6 +175,7 @@ jobs:
             private-source/data/evidence_bus.jsonl
             private-source/data/research_directives.jsonl
             private-source/data/company_history_heartbeat.jsonl
+            private-source/data/company_history_refresh_cursor.json
             private-source/data/monthly_review_archive.jsonl
           key: ashare-run-ledger-${{ github.run_id }}
       - name: Remove SSH material
