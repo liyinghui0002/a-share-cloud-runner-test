@@ -41,3 +41,6 @@ Exact private source SHA: `bc742535829ce1d03903b5b83453111fec1ae235`.
 # exact integration revalidation revision 2
 # source_ref: gpt/full-mainline-runtime-integration-20261219
 # expected_source_sha: 00343f39a4f64ed76935b2896bab8ed77058607d
+
+# exact-head integration revalidation revision 3; runtime calendar tests use no-op fixture sleep
+# expected_source_sha: 65d1e0d696a1cf809cd98ef52730583ec1795680
