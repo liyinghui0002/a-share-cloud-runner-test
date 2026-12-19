@@ -9,12 +9,12 @@ on:
       source_ref:
         description: Private A-share integration branch
         required: true
-        default: gpt/full-mainline-runtime-integration-20261219
+        default: gpt/q08-full-business-day-shadow-replay-20261219
         type: string
       expected_source_sha:
         description: Exact private source SHA to validate
         required: true
-        default: 65d1e0d696a1cf809cd98ef52730583ec1795680
+        default: 342bd4555354a1c7c9d83d16362e85126e11852b
         type: string
 permissions:
   contents: read
@@ -27,8 +27,8 @@ jobs:
     timeout-minutes: 45
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
-      SOURCE_REF: ${{ github.event_name == 'push' && 'gpt/full-mainline-runtime-integration-20261219' || inputs.source_ref }}
-      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && '65d1e0d696a1cf809cd98ef52730583ec1795680' || inputs.expected_source_sha }}
+      SOURCE_REF: ${{ github.event_name == 'push' && 'gpt/q08-full-business-day-shadow-replay-20261219' || inputs.source_ref }}
+      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && '342bd4555354a1c7c9d83d16362e85126e11852b' || inputs.expected_source_sha }}
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public validation workflow
