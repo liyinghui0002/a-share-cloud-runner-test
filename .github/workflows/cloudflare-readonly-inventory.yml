@@ -81,3 +81,5 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           echo "Cloudflare read-only inventory completed. Workers=$workers_count; D1=$d1_count."
 # 2026-12-19 GPT recovery: re-run GET-only token and resource inventory after restoring the existing credential route.
+
+# Retry 2026-12-19 19:37 Asia/Shanghai: GET-only inventory to confirm current Workers/D1 counts and existing token status; no writes or resource changes.
