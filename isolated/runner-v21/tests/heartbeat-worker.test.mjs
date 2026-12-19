@@ -152,3 +152,31 @@ test("rejects oversized identifiers and unreasonable queue counts", async()=>{
     assert.equal(response.status,400);
   }
 });
+
+ 
+test("accepts explicitly unavailable local queue counts with sanitized error code", async()=>{
+  const env=envFor(memoryState());
+  const unavailable={
+    ...event,
+    queue:{pending:1,done:null,failed:0},
+    queue_counts_available:false,
+    queue_counts_scope:"local_git_queue",
+    last_error_code:"queue_count_unavailable"
+  };
+  const response=await worker.fetch(new Request("https://collector/heartbeat",{
+    method:"POST",
+    headers:{authorization:"Bearer test-secret"},
+    body:JSON.stringify(unavailable)
+  }),env);
+  assert.equal(response.status,201);
+});
+test("rejects null queue counts unless explicitly marked unavailable", async()=>{
+  const env=envFor(memoryState());
+  const invalid={...event,queue:{pending:1,done:null,failed:0}};
+  const response=await worker.fetch(new Request("https://collector/heartbeat",{
+    method:"POST",
+    headers:{authorization:"Bearer test-secret"},
+    body:JSON.stringify(invalid)
+  }),env);
+  assert.equal(response.status,400);
+});
