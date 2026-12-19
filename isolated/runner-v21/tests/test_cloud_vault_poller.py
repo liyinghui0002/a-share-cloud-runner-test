@@ -205,6 +205,54 @@ PY
                     "CLOUDOPS-READONLY-001", task, "succeeded", expected_result=result,
                 )
 
+    def test_failure_readback_requires_exact_retry_or_dead_letter_state(self):
+        for attempts, maximum, expected_status, event_type in (
+            (1, 3, "retry_wait", "retried"),
+            (3, 3, "dead_letter", "dead_lettered"),
+        ):
+            with self.subTest(expected_status=expected_status):
+                task = self.task()
+                task.update({"attempt_count": attempts, "max_attempts": maximum})
+                def fake_request(base, agent, secret, method, path, payload=None):
+                    if path.endswith("/events"):
+                        return {"events": [
+                            {"event_type": "created", "actor_agent_id": "dispatcher", "detail": {}},
+                            {"event_type": "claimed", "actor_agent_id": "cloudops2", "detail": {}},
+                            {"event_type": event_type, "actor_agent_id": "cloudops2",
+                             "detail": {"error_code": "EXECUTOR_FAILED", "next_status": expected_status}},
+                        ]}
+                    return {"task": {**task, "status": expected_status, "error_code": "EXECUTOR_FAILED"}}
+                with patch.object(MODULE, "request_json", side_effect=fake_request):
+                    MODULE.verify_task_readback(
+                        "https://vault.example", "cloudops2", "x" * 40,
+                        "CLOUDOPS-READONLY-001", task, expected_status,
+                        expected_error_code="EXECUTOR_FAILED",
+                    )
+
+    def test_readback_rejects_claim_event_owned_by_another_agent(self):
+        task = self.task()
+        result = {
+            "task_type": "log_summary", "exit_code": 0, "output_sha256": "a" * 64,
+            "log_ref": "logs/CLOUDOPS-READONLY-001.log", "local_source_sha": "b" * 40,
+            "side_effects": False,
+        }
+        canonical = json.dumps(result, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        result_hash = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        def fake_request(base, agent, secret, method, path, payload=None):
+            if path.endswith("/events"):
+                return {"events": [
+                    {"event_type": "created", "actor_agent_id": "dispatcher", "detail": {}},
+                    {"event_type": "claimed", "actor_agent_id": "other-agent", "detail": {}},
+                    {"event_type": "succeeded", "actor_agent_id": "cloudops2", "detail": {"result_hash": result_hash}},
+                ]}
+            return {"task": {**task, "status": "succeeded", "result": result}}
+        with patch.object(MODULE, "request_json", side_effect=fake_request):
+            with self.assertRaisesRegex(ValueError, "task_claim_owner_readback_mismatch"):
+                MODULE.verify_task_readback(
+                    "https://vault.example", "cloudops2", "x" * 40,
+                    "CLOUDOPS-READONLY-001", task, "succeeded", expected_result=result,
+                )
+
     def test_post_heartbeat_uses_parent_process_identity_and_real_queue_counts(self):
         for relative in ("tasks", "done", "failed"):
             (self.repo / relative).mkdir(parents=True, exist_ok=True)
