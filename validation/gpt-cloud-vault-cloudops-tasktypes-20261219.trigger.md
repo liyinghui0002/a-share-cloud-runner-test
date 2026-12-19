@@ -1,0 +1,1 @@
+One-shot trigger for exact-head Cloud Vault CloudOps read-only task type validation. Pinned source branch/SHA; validation-only.
