@@ -16,7 +16,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
       SOURCE_REF: gpt/run-ledger-exception-redaction-20261220
-      EXPECTED_SOURCE_SHA: ba1671b33605a8876dff271c91e559b9faf8f8e9
+      EXPECTED_SOURCE_SHA: 3d1708936938f1b2ad1a4374dbca06b41235c724
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public validation workflow
