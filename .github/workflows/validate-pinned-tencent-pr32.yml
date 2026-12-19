@@ -1,0 +1,76 @@
+name: validate-pinned-tencent-pr32
+on:
+  push:
+    branches:
+      - gpt/validate-tencent-pr32-exact-20261219
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SOURCE_REF: gpt/tencent-quote-freshness-no-future-20261219
+      EXPECTED_SOURCE_SHA: f897aeb200d934de3d6ab7b7f788d411debbfe57
+      ASHARE_RUN_MODE: validation
+    steps:
+      - name: Checkout validation workflow
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure read-only private checkout
+        shell: bash
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing read-only deploy key"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout and pin exact private source SHA
+        shell: bash
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$SOURCE_REF" git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          PRIVATE_SHA="$(git -C private-source rev-parse HEAD)"
+          echo "Private source SHA: $PRIVATE_SHA"
+          test "$PRIVATE_SHA" = "$EXPECTED_SOURCE_SHA" || {
+            echo "Exact source SHA mismatch; refusing to test an unpinned revision."
+            exit 1
+          }
+          {
+            echo "### Exact private source under test"
+            echo "- Ref: $SOURCE_REF"
+            echo "- Expected SHA: $EXPECTED_SOURCE_SHA"
+            echo "- Checked-out SHA: $PRIVATE_SHA"
+            echo "- Mode: validation-only"
+            echo "- Provider smoke: disabled"
+            echo "- Notifications/holdings/trading: not configured"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        working-directory: private-source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Run full deterministic test suite
+        working-directory: private-source
+        run: python -W error::ResourceWarning -m unittest discover -s tests -v
+      - name: Run source-supported validation commands
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          python -m ashare.cli self-check
+          python -m ashare.cli demo
+          echo "- Full unittest suite: passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- CLI self-check: passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- CLI demo: passed (synthetic only)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
