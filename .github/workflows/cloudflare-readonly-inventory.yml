@@ -17,6 +17,7 @@ jobs:
     env:
       CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
       CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      HEARTBEAT_TOKEN: ${{ secrets.HEARTBEAT_TOKEN }}
     steps:
       - name: Validate required secret presence without revealing values
         shell: bash
@@ -33,7 +34,12 @@ jobs:
             echo "CF_ACCOUNT_ID format check failed (expected 32 hexadecimal characters)."
             exit 2
           fi
-          echo "Required secret presence and account-id format checks passed."
+          echo "Required Cloudflare read-only secret presence and account-id format checks passed."
+          if [[ -n "${HEARTBEAT_TOKEN:-}" ]]; then
+            echo "Heartbeat shared secret: configured (value suppressed)."
+          else
+            echo "Heartbeat shared secret: not configured in this repository."
+          fi
 
       - name: Verify Cloudflare API token (read-only)
         shell: bash
