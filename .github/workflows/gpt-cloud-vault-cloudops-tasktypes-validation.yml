@@ -15,8 +15,8 @@ jobs:
     timeout-minutes: 20
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
-      SOURCE_REF: gpt/cloud-vault-cloudops-tasktypes-20261219
-      EXPECTED_SOURCE_SHA: f3192fa8af3d9daea0a500e40bbc6c424d0187ab
+      SOURCE_REF: gpt/runner-v21-cloudvault-rebased-20261219
+      EXPECTED_SOURCE_SHA: d7093791f25cd2a94624af3a0b9405fbcfa7d66f
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,6 +47,17 @@ jobs:
       - name: Run Cloud Vault Worker, queue, client and read-only CloudOps task tests
         working-directory: private-source/cloud-vault
         run: node --test tests/*.test.mjs
+      - name: Run Runner v2.1 shell and Python contract tests
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          bash -n runner.sh
+          bash -n scripts/publish-heartbeat.sh
+          python3 -m py_compile scripts/publish-cloud-vault-heartbeat.py scripts/cloud-vault-poller.py tests/test_cloud_vault_heartbeat.py tests/test_cloud_vault_poller.py
+          bash tests/publisher.test.sh
+          bash tests/runner-heartbeat.test.sh
+          python3 tests/test_cloud_vault_heartbeat.py
+          python3 tests/test_cloud_vault_poller.py
       - name: Run central governance tests
         working-directory: private-source
         run: node --test governance/tests/*.test.mjs
