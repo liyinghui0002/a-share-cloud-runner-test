@@ -7,3 +7,5 @@
 # Retry with malformed timestamp fixture for deterministic row-level rejection.
 
 # Retry after correcting expected source SHA pin.
+
+# Retry after narrowing runtime relation assertion to graph preservation.
