@@ -1,5 +1,5 @@
 source_repository=liyinghui0002/cloudops-control
 source_branch=gpt/runner-single-instance-lock-rebased-20261220
-source_commit=1a57fea0ac56fbd10b9169f04d10a15f699b7977
+source_commit=1b9047f2e909588220bec41eaee0a13a1b6f07dc
 validation_mode=mirror-copy-only
 production_side_effects=none
