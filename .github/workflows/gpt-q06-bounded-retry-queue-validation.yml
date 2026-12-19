@@ -16,7 +16,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
       SOURCE_REF: gpt/q06-bounded-retry-queue-20261219
-      EXPECTED_SOURCE_SHA: d2f12be3387395f534b5f8823df1fd2ef48cd7f2
+      EXPECTED_SOURCE_SHA: d7df348a497371b59a4a9028a1647a0aac711700
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public validation workflow
