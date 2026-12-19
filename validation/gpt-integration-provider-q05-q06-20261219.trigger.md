@@ -23,3 +23,5 @@ Exact private source SHA: `bc742535829ce1d03903b5b83453111fec1ae235`.
 # Retry exact integration HEAD after relation availability fixture aligned to observation time.
 
 # Retry Q08 shadow replay without coupling its fixture to the separately validated Q05 relation schema.
+
+# Retry: add coverage bounds to injected official-calendar metadata for actual run_due dispatch.
