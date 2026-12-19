@@ -184,6 +184,23 @@ PY
   log "rejected shell task (permission_denied): $name"
 }
 
+poll_cloud_vault_once() {
+  [ -n "${CLOUD_VAULT_BASE_URL:-}" ] || return 0
+  [ -n "${CLOUD_VAULT_AGENT_ID:-}" ] && [ -n "${CLOUD_VAULT_AGENT_SECRET:-}" ] || return 0
+  [ -f "$REPO/scripts/cloud-vault-poller.py" ] || return 0
+  local now last interval
+  now=$(date +%s)
+  interval="${CLOUD_VAULT_POLL_INTERVAL_SECONDS:-60}"
+  last=0
+  [ -s "$LOCAL_STATE/last-vault-poll.epoch" ] && read -r last < "$LOCAL_STATE/last-vault-poll.epoch" || true
+  if [[ "$last" =~ ^[0-9]+$ ]] && [ "$((now - last))" -lt "$interval" ]; then return 0; fi
+  printf '%s\n' "$now" > "$LOCAL_STATE/last-vault-poll.epoch.tmp"
+  mv "$LOCAL_STATE/last-vault-poll.epoch.tmp" "$LOCAL_STATE/last-vault-poll.epoch"
+  if ! python3 "$REPO/scripts/cloud-vault-poller.py" "$REPO" >> "$LOGS/cloud-vault-poller.log" 2>&1; then
+    log "Cloud Vault poller did not complete; Git task queue remains independent"
+  fi
+}
+
 # Test seam: source this file with RUNNER_TEST_MODE=1 to load functions
 # without entering the production polling loop or touching the task queue.
 if [ "${RUNNER_TEST_MODE:-0}" = "1" ]; then
@@ -209,12 +226,17 @@ while true; do
   if ! timeout "$PULL_TIMEOUT" "${PULL_CMD[@]}" -c http.lowSpeedLimit=0 -c http.lowSpeedTime=30 pull --rebase --autostash -q 2>>"$LOGS/_git.log"; then
     log "git pull failed; retrying next cycle"
     LAST_ERROR_CODE="git_pull_failed"
+    poll_cloud_vault_once
     append_heartbeat
     sleep "$INTERVAL"
     continue
   fi
 
-  # Never start another task while an earlier local state/commit is uncommitted or unpushed.
+  # Cloud Vault read-only tasks are independent of Git push state. A repo audit
+  # additionally requires an exact local source SHA in its task input.
+  poll_cloud_vault_once
+
+  # Never start another Git task while an earlier local state/commit is uncommitted or unpushed.
   if ! sync_pending_state; then
     LAST_ERROR_CODE="sync_pending"
     append_heartbeat
