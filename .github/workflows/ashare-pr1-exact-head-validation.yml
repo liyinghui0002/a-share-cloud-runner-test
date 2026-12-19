@@ -21,7 +21,7 @@ jobs:
           SOURCE_REF="$(sed -n '1p' validation/ashare-pr1-request.txt | tr -d '\r\n')"
           EXPECTED_SHA="$(sed -n '2p' validation/ashare-pr1-request.txt | tr -d '\r\n')"
           case "$SOURCE_REF" in
-            work/strategy-feature-framework-20261216|gpt/strategy-framework-mainline-integration-20261219|gpt/ashare-full-mainline-integration-20261219) ;;
+            main|work/strategy-feature-framework-20261216|gpt/strategy-framework-mainline-integration-20261219|gpt/ashare-full-mainline-integration-20261219) ;;
             *) echo "Rejected unapproved private source ref"; exit 2 ;;
           esac
           [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
@@ -84,7 +84,8 @@ jobs:
         working-directory: private-source
         env:
           ASHARE_RUN_MODE: validation
-        run: python -m ashare.cli schedule-audit --workflow .github/workflows/ashare-runtime.yml
+        run: test -f ../.github/workflows/ashare-runtime.yml
+          python -m ashare.cli schedule-audit --workflow ../.github/workflows/ashare-runtime.yml
       - name: Calendar coverage boundaries
         working-directory: private-source
         run: |
