@@ -1,0 +1,103 @@
+name: Governance exact-ref validation
+
+on:
+  push:
+    branches:
+      - "gpt/validate-governance-*"
+    paths:
+      - "validation/source-ref.txt"
+      - "validation/request-id.txt"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: governance-exact-ref-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate-private-governance-ref:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout validation request
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Read and validate requested source ref
+        id: request
+        run: |
+          set -euo pipefail
+          SOURCE_REF="$(tr -d '\r\n' < validation/source-ref.txt)"
+          REQUEST_ID="$(tr -d '\r\n' < validation/request-id.txt)"
+          [[ "$SOURCE_REF" =~ ^gpt/(fix-heartbeat-evidence|fix-exact-sha-task-terminal)-20261219$ ]]
+          [[ "$REQUEST_ID" =~ ^PR-(58|59)-EXACT-HEAD$ ]]
+          echo "source_ref=$SOURCE_REF" >> "$GITHUB_OUTPUT"
+          echo "request_id=$REQUEST_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Configure existing read-only private repository key
+        env:
+          DEPLOY_KEY: ${{ secrets.GPT_CLOUD_VAULT_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing GPT_CLOUD_VAULT_DEPLOY_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Checkout exact private source branch read-only
+        id: source
+        env:
+          SOURCE_REF: ${{ steps.request.outputs.source_ref }}
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$SOURCE_REF" git@github.com:liyinghui0002/ai-cloud-workstation.git private-source
+          SOURCE_SHA="$(git -C private-source rev-parse HEAD)"
+          echo "source_sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
+          echo "Exact source branch checked out: $SOURCE_REF"
+          echo "Exact source SHA: $SOURCE_SHA"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Syntax-check governance modules
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          for file in governance/*.mjs governance/tests/*.mjs; do
+            node --check "$file"
+          done
+
+      - name: Run complete governance test suite
+        id: tests
+        working-directory: private-source
+        run: node --test governance/tests/*.test.mjs
+
+      - name: Record exact-ref validation receipt
+        if: always() && steps.source.outcome == 'success'
+        env:
+          REQUEST_ID: ${{ steps.request.outputs.request_id }}
+          SOURCE_REF: ${{ steps.request.outputs.source_ref }}
+          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+        run: |
+          {
+            echo "## Governance exact-ref validation"
+            echo "- Request: $REQUEST_ID"
+            echo "- Source ref: $SOURCE_REF"
+            echo "- Exact source SHA: $SOURCE_SHA"
+            echo "- Syntax: see preceding step"
+            echo "- Governance tests: $TEST_OUTCOME"
+            echo "- Private checkout used the existing read-only deploy key."
+            echo "- No source write, merge, deployment, or business workflow execution."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
