@@ -3,3 +3,5 @@
 
 # Retry after aligning invalid legacy relation fixture with current source-provenance contract.
 # Exact private source HEAD: 491c15437fb94d8c0896c5808d5b8f05a3d4e791.
+
+# Retry with malformed timestamp fixture for deterministic row-level rejection.
