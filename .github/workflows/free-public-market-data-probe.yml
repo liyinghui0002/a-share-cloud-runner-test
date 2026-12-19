@@ -117,3 +117,5 @@ jobs:
           if failures:
               raise SystemExit(f"unavailable sources: {', '.join(failures)}")
           PY
+
+# 2026-12-19 GPT parallel audit: refresh read-only anonymous source reachability and schema snapshot during A-share session.
