@@ -1,0 +1,40 @@
+name: isolated-cloud-vault-observer-pr75-validation
+on:
+  push:
+    branches:
+      - gpt/cloud-vault-observer-pr75-exact-validation-20261220
+    paths:
+      - "isolated/cloud-vault/**"
+      - ".github/workflows/cloud-vault-observer-validation.yml"
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: isolated/cloud-vault
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify exact private source blobs
+        run: |
+          grep -Fx "source_repository=liyinghui0002/ai-cloud-workstation" SOURCE_PIN.txt
+          grep -Fx "source_ref=refs/pull/75/head" SOURCE_PIN.txt
+          grep -Fx "source_commit=571f06572a1679921ad1e9dfdc89e368f3b4a583" SOURCE_PIN.txt
+          grep -Fx "src/index.js=24ae4ae6b7654d32869a5408f6e8a40a7e1027ca" SOURCE_PIN.txt
+          test "$(git hash-object "src/index.js")" = "24ae4ae6b7654d32869a5408f6e8a40a7e1027ca"
+          grep -Fx "src/task-queue.js=c08389389d1e3208ec7e82df40c9a0a0e1e71e76" SOURCE_PIN.txt
+          test "$(git hash-object "src/task-queue.js")" = "c08389389d1e3208ec7e82df40c9a0a0e1e71e76"
+          grep -Fx "tests/worker.test.mjs=1764a1feab015f5a7b2fec58ffa23a60d4ebc0f8" SOURCE_PIN.txt
+          test "$(git hash-object "tests/worker.test.mjs")" = "1764a1feab015f5a7b2fec58ffa23a60d4ebc0f8"
+          grep -Fx "migrations/0001_init.sql=a30cb693cb51b7189d5d3dd11f2c4996d06e36c1" SOURCE_PIN.txt
+          test "$(git hash-object "migrations/0001_init.sql")" = "a30cb693cb51b7189d5d3dd11f2c4996d06e36c1"
+          grep -Fx "migrations/0002_task_queue.sql=fccf7d170b9f0293451ac10bfc1ae601c61c322e" SOURCE_PIN.txt
+          test "$(git hash-object "migrations/0002_task_queue.sql")" = "fccf7d170b9f0293451ac10bfc1ae601c61c322e"
+          grep -Fx "HEARTBEAT_ACCEPTANCE.md=e86c888430a933f4a4c617062b6063b8697ea4c8" SOURCE_PIN.txt
+          test "$(git hash-object "HEARTBEAT_ACCEPTANCE.md")" = "e86c888430a933f4a4c617062b6063b8697ea4c8"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run exact Cloud Vault Worker and SQLite tests
+        run: node --experimental-sqlite --test tests/*.test.mjs
