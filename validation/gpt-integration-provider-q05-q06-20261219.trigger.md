@@ -12,3 +12,6 @@ Expanded integration Retry #2: include independently validated data-acquisition 
 Exact private source SHA: `b78bd90f67e09aacf31ccc1d4ef62597bb9536eb`.
 
 Retry #3: the expanded focused publisher test found that PR #7's reviewed/grantable source-trust fixtures lacked newly mandatory field_semantics, time_semantics and delay_profile. The production validation rule is intentionally unchanged; only test fixtures now provide explicit fixture-only metadata. Exact private source SHA: `4319b35b93755dff658207ef0bc1c4b8e8a7fbfd`.
+
+Retry #4: removed the legacy PR #8 rotation test from the combined candidate. It imports the helper _finalize_company_history_refresh_cursor, which was superseded by PR #15's newer retry/cursor design. The replacement Q06 tests (test_company_history_retry_queue.py and test_tracked_company_symbols.py) remain in the focused suite. No production code was relaxed or reverted.
+Exact private source SHA: `bc742535829ce1d03903b5b83453111fec1ae235`.
