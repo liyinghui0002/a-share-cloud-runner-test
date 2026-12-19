@@ -18,17 +18,17 @@ jobs:
         run: |
           grep -Fx "source_repository=liyinghui0002/cloudops-control" SOURCE_PIN.txt
           grep -Fx "source_branch=gpt/cloudops-heartbeat-process-identity-20261220" SOURCE_PIN.txt
-          grep -Fx "source_commit=da98cf6c5483598a94f44b90364b9e181be73836" SOURCE_PIN.txt
+          grep -Fx "source_commit=0756babcdebf679be6ccea71c770a5f9707f485c" SOURCE_PIN.txt
           grep -Fx "runner_sh_blob=64697dff93eac19771cba2b8318f83a3e6c003aa" SOURCE_PIN.txt
           grep -Fx "cloud_vault_poller_blob=16aac9a7bfafc003dc021251ee2d60ea52e702a2" SOURCE_PIN.txt
           grep -Fx "publish_heartbeat_blob=45dd93de06fc52333a409b1b97c8f658ef3d5c21" SOURCE_PIN.txt
           grep -Fx "cloud_vault_poller_test_blob=3030eb82f29515d3b8f4605038eeb637e38fcbf1" SOURCE_PIN.txt
           grep -Fx "runner_heartbeat_test_blob=7132ad93ba015b8c9bb30182cad9d122ac061508" SOURCE_PIN.txt
-          grep -Fx "heartbeat_worker_blob=7f1c3d845a99e4aae5ed700ac98fd2c14f300787" SOURCE_PIN.txt
-          grep -Fx "heartbeat_worker_test_blob=c520c6691622df68f90d091b68805d9c4803f867" SOURCE_PIN.txt
+          grep -Fx "heartbeat_worker_blob=fd47b99ee47fc370b8862ce18cf3851904ba00e9" SOURCE_PIN.txt
+          grep -Fx "heartbeat_worker_test_blob=b2e0557318518e8bfda10720af6cea74428e9d0d" SOURCE_PIN.txt
           grep -Fx "heartbeat_docs_blob=2a427c03f4df3b534ce0948e293965ff06023206" SOURCE_PIN.txt
-          test "$(git hash-object cloudflare/heartbeat-worker.mjs)" = "7f1c3d845a99e4aae5ed700ac98fd2c14f300787"
-          test "$(git hash-object tests/heartbeat-worker.test.mjs)" = "c520c6691622df68f90d091b68805d9c4803f867"
+          test "$(git hash-object cloudflare/heartbeat-worker.mjs)" = "fd47b99ee47fc370b8862ce18cf3851904ba00e9"
+          test "$(git hash-object tests/heartbeat-worker.test.mjs)" = "b2e0557318518e8bfda10720af6cea74428e9d0d"
           test "$(git hash-object RUNNER_V2_1_INDEPENDENT_HEARTBEAT.md)" = "2a427c03f4df3b534ce0948e293965ff06023206"
           set -euo pipefail
           for file in runner.sh scripts/cloud-vault-poller.py scripts/publish-heartbeat.sh tests/test_cloud_vault_poller.py tests/runner-heartbeat.test.sh; do
