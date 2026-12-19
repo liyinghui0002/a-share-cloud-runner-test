@@ -44,3 +44,5 @@ Exact private source SHA: `bc742535829ce1d03903b5b83453111fec1ae235`.
 
 # exact-head integration revalidation revision 3; runtime calendar tests use no-op fixture sleep
 # expected_source_sha: 65d1e0d696a1cf809cd98ef52730583ec1795680
+
+# focused-pattern audit: all test files exist exactly once; revision 4
