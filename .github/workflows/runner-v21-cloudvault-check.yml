@@ -26,7 +26,7 @@ jobs:
           import hashlib, json, pathlib, subprocess
           manifest = json.loads(pathlib.Path("SOURCE_MANIFEST.json").read_text())
           assert manifest["source_repository"] == "liyinghui0002/cloudops-control"
-          assert manifest["source_commit"] == "d7093791f25cd2a94624af3a0b9405fbcfa7d66f"
+          assert manifest["source_commit"] == "d29862e21823794dc70a87b150c1de9d2f72a18b"
           for path, expected in manifest["files"].items():
               actual = subprocess.check_output(["git", "hash-object", path], text=True).strip()
               if actual != expected:
@@ -55,7 +55,7 @@ jobs:
       - name: Record exact source receipt
         run: |
           echo "- Source repository: liyinghui0002/cloudops-control" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Source branch: gpt/runner-v21-cloudvault-rebased-20261219" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Source branch: gpt/runner-v21-heartbeat-single-owner-20261220" >> "$GITHUB_STEP_SUMMARY"
           echo "- Source commit: d7093791f25cd2a94624af3a0b9405fbcfa7d66f" >> "$GITHUB_STEP_SUMMARY"
           echo "- Mirror blobs: 13 verified" >> "$GITHUB_STEP_SUMMARY"
           echo "- Mode: validation-only; no D1/Worker deployment or task dispatch" >> "$GITHUB_STEP_SUMMARY"
