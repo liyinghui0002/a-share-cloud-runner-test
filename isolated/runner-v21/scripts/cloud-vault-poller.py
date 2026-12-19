@@ -154,25 +154,36 @@ def post_heartbeat(repo_root: pathlib.Path, agent_id: str, agent_secret: str,
     except (TypeError, ValueError):
         process_started_at = now
 
-    def count_files(relative: str, pattern: str) -> int:
+    def count_files(relative: str, json_only: bool = False) -> int | None:
         directory = repo_root / relative
         try:
-            return sum(1 for path in directory.glob(pattern) if path.is_file())
-        except OSError:
+            with os.scandir(directory) as entries:
+                return sum(
+                    1 for entry in entries
+                    if entry.is_file(follow_symlinks=False)
+                    and (not json_only or entry.name.endswith(".json"))
+                )
+        except FileNotFoundError:
             return 0
+        except OSError:
+            return None
 
+    queue = {
+        "pending": count_files("tasks", json_only=True),
+        "done": count_files("done"),
+        "failed": count_files("failed"),
+    }
+    queue_counts_available = all(value is not None for value in queue.values())
     event = {
         "instance_id": instance_id,
         "process_started_at": process_started_at,
         "heartbeat_at": now,
         "last_poll_at": now,
-        "queue": {
-            "pending": count_files("tasks", "*.json"),
-            "done": count_files("done", "*"),
-            "failed": count_files("failed", "*"),
-        },
+        "queue": queue,
+        "queue_counts_available": queue_counts_available,
+        "queue_counts_scope": "local_git_queue",
         "current_task_id": task_id if status == "working" else "none",
-        "last_error_code": "none",
+        "last_error_code": "none" if queue_counts_available else "queue_count_unavailable",
     }
     event_path = local_state / "poller-heartbeat.json"
     event_path.write_text(json.dumps(event), encoding="utf-8")
