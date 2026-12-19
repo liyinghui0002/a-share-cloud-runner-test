@@ -31,3 +31,5 @@ Exact private source SHA: `bc742535829ce1d03903b5b83453111fec1ae235`.
 # Retry: T slot moved to 10:05, outside the scheduler's default five-minute catch-up window after 09:55 selection.
 
 # Retry: ResearchJournal.decisions() returns validated dictionaries; replay assertions now read strategy keys from the returned record shape.
+
+# Retry: read pool history across all canonical symbols so exchange-suffixed held-position events are included.
