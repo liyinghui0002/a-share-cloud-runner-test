@@ -8,3 +8,5 @@ Retry #3: updated bootstrap-manifest acceptance assertions to version 2026-12-19
 
 Retry #4: added the permanent cross-platform master-brain connector contract, least-privilege credential slots, provider-neutral onboarding, task receipt schema and explicit distinction between GitHub read access, cloudops-control shell runner and Cloud Vault task dispatch. Updated manifest blob SHA; validation-only, no deployment or production dispatch.
 Exact private source branch: feat/cloud-vault-task-runtime-20261219.
+
+Retry #5: first run found the bootstrap-manifest test still asserted the previous TASK_RUNTIME.md blob SHA and previous manifest version/ref. Updated the manifest to v2026-12-19.21, pinned required documents to the exact commit containing the new connector contract, and aligned assertions. Validation-only; no production task dispatch/deployment.
