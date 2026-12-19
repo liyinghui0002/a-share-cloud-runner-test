@@ -2,3 +2,5 @@
 # Focused relation producer, point-in-time, source trust and publisher tests plus full suite.
 
 # Final exact-head run includes tuple restoration, point-in-time producer and temporal rejection tests.
+
+# Retry exact-head after primary-source fixture gained required V2 timestamps.
