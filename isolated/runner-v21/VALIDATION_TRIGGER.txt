@@ -1,1 +1,1 @@
-Re-run exact CloudOps validation after correcting docs mirror path; source commit 0756babcdebf679be6ccea71c770a5f9707f485c. Mirror-only.
+Validate exact CloudOps REST task claim/complete/fail readback at source commit 4f5115093a121322d58e6d35d70844b2eb3d2917; require owner event, exact terminal event, result hash and lost-POST reconciliation. Mirror-only, no production effects.
