@@ -1,0 +1,89 @@
+name: gpt-bootstrap-campaign-board-validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - validation/gpt-bootstrap-campaign-board-20261219.trigger.md
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Private Cloud Vault bootstrap-manifest branch
+        required: true
+        default: gpt/bootstrap-campaign-board-20261219
+permissions:
+  contents: read
+concurrency:
+  group: gpt-bootstrap-campaign-board-validation
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SOURCE_REPO: liyinghui0002/ai-cloud-workstation
+      SOURCE_REF: ${{ github.event_name == 'push' && 'gpt/bootstrap-campaign-board-20261219' || inputs.source_ref }}
+    steps:
+      - name: Checkout public validation workflow
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure existing read-only Cloud Vault source key
+        env:
+          DEPLOY_KEY: ${{ secrets.GPT_CLOUD_VAULT_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing existing read-only Cloud Vault source key"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout exact private bootstrap branch read-only
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$SOURCE_REF" "git@github.com:$SOURCE_REPO.git" private-source
+          SHA="$(git -C private-source rev-parse HEAD)"
+          echo "PRIVATE_SOURCE_SHA=$SHA" >> "$GITHUB_ENV"
+          echo "Private Cloud Vault source checkout succeeded: $SHA"
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax-check updated Worker manifest
+        working-directory: private-source/cloud-vault
+        run: node --check src/index.js
+      - name: Run Worker handshake and client bootstrap tests
+        working-directory: private-source/cloud-vault
+        run: |
+          set -euo pipefail
+          node --test tests/worker.test.mjs tests/agent-bootstrap.test.mjs
+      - name: Run complete Cloud Vault test suite
+        working-directory: private-source/cloud-vault
+        run: node --test tests/*.test.mjs
+      - name: Run central governance tests
+        working-directory: private-source
+        run: node --test governance/tests/*.test.mjs
+      - name: Verify manifest blob SHA values match repository contents
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, re
+          from pathlib import Path
+          source = Path("cloud-vault/src/index.js").read_text(encoding="utf-8")
+          block = source.split("const AI_BOOTSTRAP_MANIFEST", 1)[1].split("const SECRET_PATTERNS", 1)[0]
+          entries = re.findall(r'\{ path: "([^"]+)", blob_sha: "([a-f0-9]{40})"', block)
+          assert any(path == "MULTI_PLATFORM_CAMPAIGN_BOARD.md" for path, _ in entries)
+          for path, expected in entries:
+              data = Path(path).read_bytes()
+              actual = hashlib.sha1(f"blob {len(data)}\\0".encode() + data).hexdigest()
+              assert actual == expected, f"blob SHA mismatch: {path}: {actual} != {expected}"
+          print(f"verified {len(entries)} manifest document blob SHAs")
+          PY
+          echo "- Private source SHA: $PRIVATE_SOURCE_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Manifest: campaign board required; all document blob SHAs checked against Git blob algorithm" >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
