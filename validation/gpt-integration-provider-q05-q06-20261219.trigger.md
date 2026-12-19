@@ -35,3 +35,5 @@ Exact private source SHA: `bc742535829ce1d03903b5b83453111fec1ae235`.
 # Retry: read pool history across all canonical symbols so exchange-suffixed held-position events are included.
 
 # Exact-head replay: expose held Position-T pool journal errors for diagnosis; source SHA 9c2e41b64981d6e111078a7e89d76ad1a66c2245.
+
+# Retry: add explicit readback assertion that Position-T held-pool membership writes did not fail silently.
