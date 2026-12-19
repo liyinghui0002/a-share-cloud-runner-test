@@ -38,3 +38,5 @@ Retry #15 (2026-12-19): re-run exact pinned private Cloud Vault task-runtime HEA
 # Final exact-head retry: validate source SHA 06e4f46451ad7aebe0aa8de1e524146118640c93, including the direct-dispatch regression and its documentation. Validation-only, no Cloudflare deployment or live agent dispatch.
 
 # Strengthened target-agent routing regression: exact source SHA d8d9fc5c6971160b6a0bae42e9644b5ba5cbc2a3; same-scope primary agent must not steal a task explicitly assigned to cloudops2.
+
+# Final queue-race acceptance: exact source SHA c3bd14c029e91f07dafecde5c5c6ab57b8ea043b; two agents concurrently claim one shared task; assert exactly one lease/claimed event.
