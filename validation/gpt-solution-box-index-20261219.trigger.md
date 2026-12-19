@@ -3,3 +3,5 @@
 # No production ledgers, live providers, notifications, schedules, Cloudflare resources or trading actions are used.
 
 # Retry on current protected work-branch base.
+
+# Revalidate legacy box_id compatibility and pending-index reconciliation.
