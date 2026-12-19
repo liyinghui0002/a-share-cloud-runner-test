@@ -10,6 +10,10 @@ on:
         description: Private Cloud Vault source branch
         required: true
         default: feat/cloud-vault-task-runtime-20261219
+      expected_source_sha:
+        description: Exact private Cloud Vault source SHA to validate
+        required: true
+        default: 88c96fcc96497f1b29d719378a9f630886abb279
 permissions:
   contents: read
 concurrency:
@@ -22,6 +26,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
       SOURCE_REF: ${{ github.event_name == 'push' && 'feat/cloud-vault-task-runtime-20261219' || inputs.source_ref }}
+      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && '88c96fcc96497f1b29d719378a9f630886abb279' || inputs.expected_source_sha }}
     steps:
       - name: Checkout public validation workflow
         uses: actions/checkout@v4
@@ -46,6 +51,7 @@ jobs:
           git clone --depth 1 --branch "$SOURCE_REF" "git@github.com:$SOURCE_REPO.git" private-source
           SHA="$(git -C private-source rev-parse HEAD)"
           echo "PRIVATE_SOURCE_SHA=$SHA" >> "$GITHUB_ENV"
+          test "$SHA" = "$EXPECTED_SOURCE_SHA"
           echo "Private Cloud Vault source checkout succeeded: $SHA"
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
