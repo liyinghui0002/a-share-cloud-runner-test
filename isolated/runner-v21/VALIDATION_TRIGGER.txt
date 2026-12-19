@@ -1,1 +1,1 @@
-Trigger exact pinned source mirror validation after workflow registration in default branch.
+Validate exact CloudOps source gpt/cloudops-heartbeat-process-identity-20261220 at 24da145f519666d9ee7f76ec2056b770b443286b; mirror-only, no production actions.
