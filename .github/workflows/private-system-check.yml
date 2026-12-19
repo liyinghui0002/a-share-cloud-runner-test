@@ -118,7 +118,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      SOURCE_REF: ${{ inputs.source_ref || 'work/strategy-feature-framework-20261216' }}
+      SOURCE_REF: ${{ github.event_name == 'push' && 'main' || inputs.source_ref || 'work/strategy-feature-framework-20261216' }}
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public runner workflow source
@@ -219,3 +219,5 @@ jobs:
 # Regression: per-symbol Eastmoney adapter failures now retain capture_failed at runtime while preserving provider_status=unavailable; assert failure isolation and 9 successful captures.
 # 2026-12-19 regression: reject future/undated CNINFO industry classifications in historical relation graph replay; validate exact private branch HEAD.
 # 2026-12-19 GPT parallel recovery validation: shared company-risk enrichment failure must not erase independent strategy outputs.
+
+# 2026-12-19 GPT recovery: run the exact current private main HEAD in the isolated validation workflow to recover diagnostics missing from failed private Actions logs; push-trigger uses main, validation-only, no live provider smoke.
