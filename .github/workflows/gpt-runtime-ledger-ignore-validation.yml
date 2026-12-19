@@ -1,0 +1,57 @@
+name: gpt-runtime-ledger-ignore-validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - validation/gpt-runtime-ledger-ignore-20261220.trigger.md
+permissions:
+  contents: read
+concurrency:
+  group: gpt-runtime-ledger-ignore-validation
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SOURCE_REPO: liyinghui0002/a-share-independent-system
+      SOURCE_REF: gpt/runtime-ledger-ignore-hardening-20261220
+      EXPECTED_SOURCE_SHA: 62dec7828e77aff64d66d43e64cd6781c5180536
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure existing read-only source key
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing existing read-only source key"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout exact private source read-only
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$SOURCE_REF" "git@github.com:$SOURCE_REPO.git" private-source
+          SHA="$(git -C private-source rev-parse HEAD)"
+          echo "Private source SHA: $SHA"
+          test "$SHA" = "$EXPECTED_SOURCE_SHA"
+      - name: Verify runtime ledgers are ignored
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          git check-ignore -v data/notification_ledger.jsonl data/run_ledger.jsonl
+          if git check-ignore data/notification_ledger.jsonl data/run_ledger.jsonl >/dev/null 2>&1; then
+            echo "Both runtime ledgers are ignored."
+          else
+            echo "Runtime ledger ignore check failed."
+            exit 1
+          fi
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
