@@ -6,3 +6,5 @@
 # Retry exact-head after primary-source fixture gained required V2 timestamps.
 
 # Retry exact HEAD after both sealed source fixtures include trust-review metadata.
+
+# Retry after SourceAttestation schema includes local available_at.
