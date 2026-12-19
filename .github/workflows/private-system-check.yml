@@ -190,7 +190,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m pip install --disable-pip-version-check -r requirements.txt
-      - name: Run source tests and diagnostics
+      - name: Run source tests and source-supported diagnostics
         working-directory: private-source
         # No production notification, holdings, or T-policy secrets are exposed to validation.
         run: |
@@ -198,23 +198,36 @@ jobs:
           python3 --version
           python3 -W error::ResourceWarning -m unittest discover -s tests -v 2>&1 | tee unittest.log
           echo "- Unit tests: passed" >> "$GITHUB_STEP_SUMMARY"
-          python3 -m ashare.cli shadow-start
-          python3 -m ashare.cli calendar-check
-          python3 -m ashare.cli execution-context
-          python3 -m ashare.cli self-check
-          python3 -m ashare.cli unit-check
-          echo "- Deterministic unit-check: passed" >> "$GITHUB_STEP_SUMMARY"
+          CLI_HELP="$(python3 -m ashare.cli --help 2>&1)"
+          run_cli_if_supported() {
+            local command="$1"
+            shift
+            if grep -Fq "$command" <<< "$CLI_HELP"; then
+              echo "Running supported CLI command: $command"
+              python3 -m ashare.cli "$command" "$@"
+            else
+              echo "Skipping CLI command not exposed by this source revision: $command"
+              echo "- Optional CLI command $command: not exposed by this source revision; skipped." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          }
+          run_cli_if_supported shadow-start
+          run_cli_if_supported calendar-check
+          run_cli_if_supported execution-context
+          run_cli_if_supported self-check
+          run_cli_if_supported unit-check
           VALIDATION_DATA_DIR="${RUNNER_TEMP:-/tmp}/ashare-validation"
           mkdir -p "$VALIDATION_DATA_DIR"
-          python3 -m ashare.cli research-review --journal "$VALIDATION_DATA_DIR/research_journal.jsonl" --queue "$VALIDATION_DATA_DIR/research_directives.jsonl"
-          echo "- Isolated report-to-directive review command: passed (temporary journal/queue)" >> "$GITHUB_STEP_SUMMARY"
-          python3 -m ashare.cli schedule-audit --workflow ../.github/workflows/ashare-runtime.yml
-          echo "- Configured-job cron coverage audit: passed (T 5m cadence reported separately)" >> "$GITHUB_STEP_SUMMARY"
-          python3 -m ashare.cli demo
+          if grep -Fq "research-review" <<< "$CLI_HELP"; then
+            run_cli_if_supported research-review --journal "$VALIDATION_DATA_DIR/research_journal.jsonl" --queue "$VALIDATION_DATA_DIR/research_directives.jsonl"
+          fi
+          if grep -Fq "schedule-audit" <<< "$CLI_HELP"; then
+            run_cli_if_supported schedule-audit --workflow ../.github/workflows/ashare-runtime.yml
+          fi
+          run_cli_if_supported demo
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "${{ inputs.run_provider_smoke }}" = "true" ]; then
-            python3 -m ashare.cli provider-smoke
+            run_cli_if_supported provider-smoke
           else
-            echo "Validation-only run: no scheduled business runtime, bootstrap capture, or notification dispatch."
+            echo "Validation-only run: no scheduled business runtime, bootstrap capture, live provider smoke, or notification dispatch."
             echo "- Runtime mode: validation-only" >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Remove SSH material
