@@ -1,0 +1,20 @@
+{
+  "source_repository": "liyinghui0002/cloudops-control",
+  "source_ref": "gpt/runner-v21-cloudvault-rebased-20261219",
+  "source_commit": "d7093791f25cd2a94624af3a0b9405fbcfa7d66f",
+  "files": {
+    "runner.sh": "12d9a4adc56ab581055bb01c3443a78a59d86909",
+    "execute-task.sh": "9fc870a0faf5326d8591714863a6eb0cb3da1169",
+    "task-types/readonly_probe.sh": "2bb37fe83384ed59234fbf05956850a7d0bf5a97",
+    "task-types/log_summary.sh": "77674146d31c973df0143761cfbfb750199524e0",
+    "task-types/repo_readonly_audit.sh": "550237030401c7fd3a50c963fdf8c9b789b6d992",
+    "scripts/publish-heartbeat.sh": "45dd93de06fc52333a409b1b97c8f658ef3d5c21",
+    "scripts/publish-cloud-vault-heartbeat.py": "c7f9f7672657b731b27c9caa90b76e4d5e3bd7b3",
+    "scripts/cloud-vault-poller.py": "75666ab2133dd55c5e39bcefeb9bbeb07f5b3623",
+    "tests/publisher.test.sh": "146fbad4e89f2e1acbe37e4fb8c21595e92601b4",
+    "tests/runner-heartbeat.test.sh": "3037583df0db3fecd69c4ae4f7d9613e594d7e51",
+    "tests/test_cloud_vault_heartbeat.py": "dc90752e08c808ab41f5ce0ac234dbd53419134e",
+    "tests/test_cloud_vault_poller.py": "5b9239b60821957fbfb6cc7d0600a84f002439e0",
+    ".gitignore": "5e9b3a92e05c270cef06369fc7ac427e760d4aba"
+  }
+}
