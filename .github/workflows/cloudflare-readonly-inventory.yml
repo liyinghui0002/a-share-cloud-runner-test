@@ -54,6 +54,13 @@ jobs:
             exit 3
           fi
           echo "Cloudflare token verification: active."
+          policy_groups="$(jq -r '[.result.policies[]?.permission_groups[]?.name] | unique | join(", ")' /tmp/cf-verify.json)"
+          if [[ -n "$policy_groups" ]]; then
+            echo "- Token permission groups: $policy_groups" >> "$GITHUB_STEP_SUMMARY"
+            echo "Cloudflare token permission groups: $policy_groups"
+          else
+            echo "Cloudflare token permission groups: not returned by verify endpoint."
+          fi
 
       - name: Count Workers scripts and D1 databases (read-only)
         shell: bash
