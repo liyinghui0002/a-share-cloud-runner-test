@@ -179,7 +179,7 @@ def poll_once(repo_root: pathlib.Path, env: dict[str, str] | None = None) -> str
         raise ValueError("cloud_vault_credentials_invalid")
     claim = request_json(base_url, agent_id, secret, "POST", "/v1/tasks/claim", {
         "module_id": ALLOWED_MODULE,
-        "lease_seconds": 120,
+        "lease_seconds": 300,
         "task_types": sorted(ALLOWED_TYPES),
     })
     if claim.get("status") == "empty":
