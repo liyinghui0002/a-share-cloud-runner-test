@@ -16,7 +16,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
       SOURCE_REF: gpt/q05-relation-point-in-time-contract-20261219
-      EXPECTED_SOURCE_SHA: 0879c13dcd624fbd7efc262a7265350cdf5c272d
+      EXPECTED_SOURCE_SHA: c18925e8a8cb4021a5b83522b74173b663183adf
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public validation workflow
