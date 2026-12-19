@@ -1,0 +1,3 @@
+# Q08 pool lifecycle and scheduled-runtime shadow replay trigger
+
+Validate isolated branch `gpt/q08-pool-continue-lifecycle-20261219`: explicit append-only pool continuation events plus deterministic `run_due()` dispatch replay through five strategies, Candidate-T and Position-T. Read-only source checkout; fixture-only market data; notifications suppressed; no live providers, production schedules, broker actions, or Cloudflare deployment.
