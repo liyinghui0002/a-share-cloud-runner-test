@@ -46,3 +46,7 @@ Exact private source SHA: `bc742535829ce1d03903b5b83453111fec1ae235`.
 # expected_source_sha: 65d1e0d696a1cf809cd98ef52730583ec1795680
 
 # focused-pattern audit: all test files exist exactly once; revision 4
+
+# Q08 full-business-day replay exact-head validation revision 5
+# source_ref: gpt/q08-full-business-day-shadow-replay-20261219
+# expected_source_sha: 342bd4555354a1c7c9d83d16362e85126e11852b
