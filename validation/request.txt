@@ -1,3 +1,3 @@
 gpt/governance-combined-integration-20261219
 PR-62-EXACT-HEAD
-retry-empty-lease-evidence-assertion
+fix-registry-empty-ledger-assertion
