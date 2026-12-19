@@ -1,0 +1,1 @@
+One-shot trigger for exact-HEAD validation of the rebased Cloud Vault D1 task runtime. Source ref and expected SHA are pinned in the workflow. Validation only; no deployment.
