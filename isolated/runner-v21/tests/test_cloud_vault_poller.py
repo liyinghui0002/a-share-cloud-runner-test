@@ -104,6 +104,9 @@ PY
         def fake_request(base, agent, secret, method, path, payload=None):
             calls.append((method, path, payload))
             if path == "/v1/tasks/claim":
+                self.assertEqual(payload["lease_seconds"], 300)
+                self.assertEqual(payload["module_id"], "runtime_adapters")
+                self.assertEqual(payload["task_types"], sorted(MODULE.ALLOWED_TYPES))
                 return {"status": "claimed", "task": task, "lease_token": "L" * 40}
             if path.endswith("/complete"):
                 self.assertEqual(payload["lease_token"], "L" * 40)
