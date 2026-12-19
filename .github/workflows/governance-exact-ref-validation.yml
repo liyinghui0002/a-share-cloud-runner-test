@@ -74,7 +74,7 @@ jobs:
         working-directory: private-source
         run: |
           set -euo pipefail
-          for file in governance/*.mjs governance/tests/*.mjs; do
+          for file in governance/*.mjs governance/tests/*.mjs cloud-vault/src/*.js cloud-vault/client/*.mjs cloud-vault/tests/*.mjs; do
             node --check "$file"
           done
 
@@ -83,6 +83,11 @@ jobs:
         working-directory: private-source
         run: node --test governance/tests/*.test.mjs
 
+      - name: Run Cloud Vault Worker and bootstrap tests
+        id: cloud_vault_tests
+        working-directory: private-source/cloud-vault
+        run: npm test
+
       - name: Record exact-ref validation receipt
         if: always() && steps.source.outcome == 'success'
         env:
@@ -90,14 +95,16 @@ jobs:
           SOURCE_REF: ${{ steps.request.outputs.source_ref }}
           SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
           TEST_OUTCOME: ${{ steps.tests.outcome }}
+          CLOUD_VAULT_OUTCOME: ${{ steps.cloud_vault_tests.outcome }}
         run: |
           {
-            echo "## Governance exact-ref validation"
+            echo "## Exact-ref governance and Cloud Vault validation"
             echo "- Request: $REQUEST_ID"
             echo "- Source ref: $SOURCE_REF"
             echo "- Exact source SHA: $SOURCE_SHA"
             echo "- Syntax: see preceding step"
             echo "- Governance tests: $TEST_OUTCOME"
+            echo "- Cloud Vault Worker/bootstrap tests: $CLOUD_VAULT_OUTCOME"
             echo "- Private checkout used the existing read-only deploy key."
             echo "- No source write, merge, deployment, or business workflow execution."
           } >> "$GITHUB_STEP_SUMMARY"
