@@ -67,9 +67,22 @@ jobs:
         run: |
           set -euo pipefail
           python -m ashare.cli self-check
+          python -m ashare.cli calendar-check --date 2026-12-18 > /tmp/calendar-2026.json
+          python -m ashare.cli calendar-check --date 2027-01-04 > /tmp/calendar-2027.json
+          python - <<'PY'
+          import json
+          with open("/tmp/calendar-2026.json", encoding="utf-8") as f:
+              y2026 = json.load(f)
+          with open("/tmp/calendar-2027.json", encoding="utf-8") as f:
+              y2027 = json.load(f)
+          assert y2026["is_open_day"] is True, y2026
+          assert y2027["is_open_day"] is None, y2027
+          print("Calendar boundary PASS: 2026 verified date is open; 2027 outside official coverage remains unknown.")
+          PY
           python -m ashare.cli demo
           echo "- Full unittest suite: passed" >> "$GITHUB_STEP_SUMMARY"
-          echo "- CLI self-check: passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- CLI self-check: passed with validation defaults" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Calendar boundary: 2026 verified / 2027 unknown fail-closed" >> "$GITHUB_STEP_SUMMARY"
           echo "- CLI demo: passed (synthetic only)" >> "$GITHUB_STEP_SUMMARY"
       - name: Remove SSH material
         if: always()
