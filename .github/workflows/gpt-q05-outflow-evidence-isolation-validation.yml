@@ -16,7 +16,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
       SOURCE_REF: gpt/q05-outflow-downgrade-evidence-isolation-20261219
-      EXPECTED_SOURCE_SHA: 491c15437fb94d8c0896c5808d5b8f05a3d4e791
+      EXPECTED_SOURCE_SHA: 0377b3394a6666878a1369a19464343f4acf9373
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public validation workflow
