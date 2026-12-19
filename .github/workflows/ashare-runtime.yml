@@ -1,7 +1,9 @@
 # 2026-12-19: enable one bounded, non-blocking Cloudflare research annotation per selection run; account is Free Plan and observed test usage is 22.9949 neurons.
 name: ashare-shadow-runtime
 # Lightweight scheduled business runtime. Full source tests remain in private-system-check.yml.
-# This intentionally preserves the existing trigger cadence; it does NOT claim continuous 5-minute T execution.
+# The five additional cron groups below fill all remaining 5-minute session slots for Candidate-T / Position-T.
+# GitHub scheduled events remain best-effort; complete cron coverage is not a guarantee of exact wall-clock execution.
+# The separate long-running session-runtime workflow remains manually disabled to avoid duplicate stateful workers.
 # GitHub schedule events are best-effort. Runtime outputs remain shadow/research-only; no orders are possible.
 # Shared ledgers are serialized with full CI because both workflows restore/save the same rolling cache.
 
@@ -15,7 +17,7 @@ on:
       source_ref:
         description: "Private source branch to run"
         required: false
-        default: "work/strategy-feature-framework-20261216"
+        default: "main"
         type: choice
         options:
           - work/strategy-feature-framework-20261216
@@ -31,6 +33,12 @@ on:
     - cron: '50 1 * * 1-5'
     - cron: '0,5,15,23,30,45 2 * * 1-5'
     - cron: '0,15 3 * * 1-5'
+    # Remaining 5-minute slots (UTC); together with the existing crons these cover all 48 Asia/Shanghai session slots.
+    - cron: '40,55 1 * * 1-5'
+    - cron: '10,25,35,40,50,55 2 * * 1-5'
+    - cron: '5,10,20,25 3 * * 1-5'
+    - cron: '5,10,15,20,25,35,40,45,50,55 5 * * 1-5'
+    - cron: '5,10,25,40,50,55 6 * * 1-5'
     - cron: '0 5 * * 1-5'
     - cron: '30 5 * * 1-5'
     - cron: '0,15,23,30,35,45 6 * * 1-5'
@@ -56,7 +64,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      SOURCE_REF: ${{ inputs.source_ref || 'work/strategy-feature-framework-20261216' }}
+      SOURCE_REF: ${{ inputs.source_ref || 'main' }}
       ASHARE_RUN_MODE: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_shadow_runtime == true)) && 'production_shadow' || 'validation' }}
     steps:
       - name: Checkout public runner workflow source
