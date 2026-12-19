@@ -7,3 +7,5 @@ Retry after focused test harness import-path correction; no business code change
 Retry #2: corrected scanner module patch target and removed non-existent runtime ResearchJournal attribute patch; deterministic test harness only.
 
 Retry #3: aligned Position-T fixture with the confirmed_at/sellable_quantity/cost_basis schema already used by the joint mainline integration test; added diagnostic assertion exposing the selection sub-pipeline failure payload.
+
+Retry #4: corrected fixture contract: empty Eastmoney flow lookup is a mapping (not a list), matching build_tiered_research_watchlist's code-keyed flow map.
