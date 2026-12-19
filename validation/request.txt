@@ -1,0 +1,2 @@
+gpt/fix-exact-sha-task-terminal-20261219
+PR-58-EXACT-HEAD
