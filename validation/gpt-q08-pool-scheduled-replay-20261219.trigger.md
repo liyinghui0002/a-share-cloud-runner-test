@@ -3,3 +3,5 @@
 Validate isolated branch `gpt/q08-pool-continue-lifecycle-20261219`: explicit append-only pool continuation events plus deterministic `run_due()` dispatch replay through five strategies, Candidate-T and Position-T. Read-only source checkout; fixture-only market data; notifications suppressed; no live providers, production schedules, broker actions, or Cloudflare deployment.
 
 Retry after focused test harness import-path correction; no business code change.
+
+Retry #2: corrected scanner module patch target and removed non-existent runtime ResearchJournal attribute patch; deterministic test harness only.
