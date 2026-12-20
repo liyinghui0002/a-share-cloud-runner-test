@@ -34,7 +34,10 @@ jobs:
           fetch-depth: 1
       - name: Record exact source SHA
         working-directory: private-source
-        run: echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          sha="$(git rev-parse HEAD)"
+          echo "PRIVATE_SOURCE_SHA=$sha"
+          echo "PRIVATE_SOURCE_SHA=$sha" >> "$GITHUB_STEP_SUMMARY"
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -80,6 +83,8 @@ jobs:
             exit 0
           fi
           scopes="$(jq -r '[.result.policies[]?.permission_groups[]?.name] | unique | join(", ")' /tmp/cf-verify.json)"
+          echo "Cloudflare token verification: active"
+          echo "Cloudflare token permission groups: $scopes"
           workers_code="$(curl --silent --show-error --output /tmp/cf-workers.json --write-out '%{http_code}' \
             --request GET "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/workers/scripts?per_page=100" \
             --header "Authorization: Bearer $CF_API_TOKEN")"
