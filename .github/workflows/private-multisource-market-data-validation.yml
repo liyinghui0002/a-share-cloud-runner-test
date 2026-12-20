@@ -3,7 +3,7 @@ name: private-multisource-market-data-validation
 on:
   push:
     branches:
-      - gpt/validate-multisource-bounded-20261220
+      - gpt/validate-spot-discovery-shadow-20261220
 
 permissions:
   contents: read
@@ -73,7 +73,7 @@ jobs:
       - name: Compile multi-source modules
         working-directory: private-source
         run: |
-          python -m py_compile ashare/multi_source_market_data.py ashare/spot_universe_discovery.py ashare/providers/capture_gateway.py
+          python -m py_compile ashare/multi_source_market_data.py ashare/spot_universe_discovery.py ashare/providers/capture_gateway.py ashare/runtime.py
 
       - name: Run focused multi-source tests
         working-directory: private-source
@@ -86,6 +86,10 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_spot_universe_discovery.py" -v
           python -m unittest discover -s tests -p "test_capture_gateway.py" -v
+      - name: Run focused runtime bootstrap shadow test
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_runtime_bootstrap.py" -v
+
 
       - name: Run full deterministic suite
         working-directory: private-source
