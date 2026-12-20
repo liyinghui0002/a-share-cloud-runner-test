@@ -9,4 +9,4 @@ notifications: disabled
 brokerage: forbidden
 production_mutation: forbidden
 
-retry_revision: 2
+retry_revision: 3
