@@ -92,7 +92,19 @@ jobs:
             echo "- Resource names and identifiers intentionally omitted from this public log."
             echo "- Operations performed: GET only; no resources created, modified, or deleted."
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "Cloudflare read-only inventory completed. Workers=$workers_count; D1=$d1_count."
+          access_code="$(curl --silent --show-error --output /tmp/cf-access-apps.json --write-out '%{http_code}' \
+            --request GET "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/access/apps?per_page=100" \
+            --header "Authorization: Bearer $CF_API_TOKEN" \
+            --header 'Content-Type: application/json')"
+          access_count="not_readable"
+          if [[ "$access_code" == "200" ]] && jq -e '.success == true and (.result | type == "array")' /tmp/cf-access-apps.json >/dev/null; then
+            access_count="$(jq '.result | length' /tmp/cf-access-apps.json)"
+            echo "- Cloudflare Access applications returned: $access_count" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- Cloudflare Access applications: inventory permission not available (HTTP $access_code); no resources changed." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "Cloudflare Access applications inventory: $access_count (HTTP $access_code)."
+          echo "Cloudflare read-only inventory completed. Workers=$workers_count; D1=$d1_count; AccessApps=$access_count."
 # 2026-12-19 GPT recovery: re-run GET-only token and resource inventory after restoring the existing credential route.
 
 # Retry 2026-12-19 19:37 Asia/Shanghai: GET-only inventory to confirm current Workers/D1 counts and existing token status; no writes or resource changes.
