@@ -1,2 +1,2 @@
 independent-units-candidate-t-feedback
-# Exact source: private branch gpt/independent-units-candidate-t-feedback-20261221; SHA 688bb4c15af9f99215150559c3d9beea05e2993f; validation-only, no production runtime.
+# Exact source: private branch gpt/independent-units-candidate-t-feedback-20261221; SHA 3c376e39929c02d8909108bce4f3707dd8c775eb; validation-only, no production runtime.
