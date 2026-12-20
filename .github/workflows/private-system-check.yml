@@ -1,3 +1,4 @@
+# 2026-12-20 exact-head validation: isolate malformed Candidate-T selection handoff records without suppressing valid samples.
 # 2026-12-19 exact-head revalidation: protected A-share work branch e37b84 after docs and descriptive provider-metadata handover; validation-only, no live provider smoke.
 # 2026-12-19 GPT parallel validation: reasoning-disabled Cloudflare adapter and fenced-JSON advisory parser.
 # 2026-12-19 GPT parallel validation: optional LLM research advisor, no-holdings privacy boundary, and reporting integration.
@@ -98,6 +99,7 @@ on:
           - work/strategy-feature-framework-20261216
           - main
           - gpt/composite-capital-factor-coverage-20261220
+          - gpt/candidate-t-link-fault-isolation-20261220
       run_provider_smoke:
         description: "Run bounded live-source connectivity smoke test"
         required: false
@@ -156,6 +158,9 @@ jobs:
             main|work/strategy-feature-framework-20261216) ;;
             gpt/composite-capital-factor-coverage-20261220)
               EXPECTED_PRIVATE_SHA="a0942b09cbdcf7e483e3b2482d67f22502de67b2"
+              ;;
+            gpt/candidate-t-link-fault-isolation-20261220)
+              EXPECTED_PRIVATE_SHA="64d808da6521de182ff9b841b4c3c93d8d0342d8"
               ;;
             *) echo "Rejected unapproved private source ref"; exit 1 ;;
           esac
