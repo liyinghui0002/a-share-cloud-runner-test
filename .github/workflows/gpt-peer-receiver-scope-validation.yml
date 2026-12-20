@@ -16,7 +16,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
       SOURCE_REF: gpt/peer-receiver-scope-fix-rebased-20261220
-      EXPECTED_SOURCE_SHA: 7913975faf34a4913468e0e42f453d4d69f54015
+      EXPECTED_SOURCE_SHA: c8d24f11e47fb658d3493d5ba5bef9bfc8081acc
     steps:
       - name: Checkout public validation workflow
         uses: actions/checkout@v4
