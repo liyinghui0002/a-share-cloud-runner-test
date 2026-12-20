@@ -42,3 +42,5 @@ Latest source includes coordinator-only vault_agent_status, stable subject role 
 Latest source includes OAuth securitySchemes, mcp/www_authenticate challenges and public protected-resource metadata: 99d1fc1209a979506bedd46e8de1f9dce15cce74
 
 Corrected exact source for OAuth metadata and auth challenge response tests: 9bdaec6b9f1766e5619730c243d265a0211f32b4
+
+Latest full source after OAuth metadata, Access error challenge and custom issuer-domain fixes: 8fcb28872c5cdab53f0fd90882bb4f74e4cdc26b
