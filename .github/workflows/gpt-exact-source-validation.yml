@@ -1,4 +1,4 @@
-name: GPT exact-source validation for PR34 PR70 PR38
+name: GPT exact-source validation for A-share integration branches
 
 on:
   push:
@@ -18,6 +18,7 @@ on:
           - pr70-missed-curve-evidence
           - pr38-run-ledger-redaction
           - pr69-universe-parser-lineage
+          - pr71-candidate-t-timezone
 
 permissions:
   contents: read
@@ -68,6 +69,11 @@ jobs:
               SOURCE_REF="gpt/add-universe-parser-lineage-receipt-20261220"
               EXPECTED_SHA="207ace36d19695acc2328234a7993947ffdc9527"
               FOCUSED_PATTERN="test_missed_curve_and_universe_coverage.py"
+              ;;
+            pr71-candidate-t-timezone)
+              SOURCE_REF="gpt/integrate-candidate-t-offset-guard-20261220"
+              EXPECTED_SHA="5530efbbfce8d99ba35a6fc5daab5f6bb7b64a7f"
+              FOCUSED_PATTERN="test_candidate_t_outcomes.py"
               ;;
             *)
               echo "Rejected unknown source case"
