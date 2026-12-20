@@ -17,6 +17,7 @@ on:
           - pr34-observation-isolation
           - pr70-missed-curve-evidence
           - pr38-run-ledger-redaction
+          - pr69-universe-parser-lineage
 
 permissions:
   contents: read
@@ -62,6 +63,11 @@ jobs:
               SOURCE_REF="gpt/run-due-claim-lease-rebased-20261220"
               EXPECTED_SHA="2dad1314c8a74a9fd461896185d7f6d45cf470d5"
               FOCUSED_PATTERN="test_runtime_retry_idempotency.py"
+              ;;
+            pr69-universe-parser-lineage)
+              SOURCE_REF="gpt/add-universe-parser-lineage-receipt-20261220"
+              EXPECTED_SHA="207ace36d19695acc2328234a7993947ffdc9527"
+              FOCUSED_PATTERN="test_missed_curve_and_universe_coverage.py"
               ;;
             *)
               echo "Rejected unknown source case"
