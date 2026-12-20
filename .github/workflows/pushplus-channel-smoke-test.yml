@@ -1,4 +1,4 @@
-name: pushplus-channel-smoke-test
+name: isolated-wechat-channel-smoke-test
 
 on:
   push:
@@ -11,74 +11,99 @@ permissions:
 
 jobs:
   detect:
+    if: contains(github.event.head_commit.message, '[RUN_WECHAT_SMOKE_TEST]')
     runs-on: ubuntu-latest
     outputs:
-      configured: ${{ steps.check.outputs.configured }}
+      provider: ${{ steps.check.outputs.provider }}
     steps:
       - id: check
-        name: Check configured PushPlus secret without exposing it
+        name: Detect an existing notification secret without exposing it
         env:
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
           PUSHPLUSTOKEN: ${{ secrets.PUSHPLUSTOKEN }}
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
         run: |
           set +x
           if [ -n "${PUSHPLUS_TOKEN:-}" ] || [ -n "${PUSHPLUSTOKEN:-}" ]; then
-            echo "configured=true" >> "$GITHUB_OUTPUT"
-            echo "PUSHPLUS_SECRET_PRESENT=true" >> "$GITHUB_STEP_SUMMARY"
+            echo "provider=pushplus" >> "$GITHUB_OUTPUT"
+            echo "Detected configured provider: PushPlus" >> "$GITHUB_STEP_SUMMARY"
+          elif [ -n "${SERVERCHAN_SENDKEY:-}" ]; then
+            echo "provider=serverchan" >> "$GITHUB_OUTPUT"
+            echo "Detected configured provider: Server酱" >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "PUSHPLUS_SECRET_PRESENT=false" >> "$GITHUB_STEP_SUMMARY"
+            echo "provider=none" >> "$GITHUB_OUTPUT"
+            echo "No PushPlus or Server酱 Actions secret is configured." >> "$GITHUB_STEP_SUMMARY"
           fi
 
   send:
     needs: detect
-    if: needs.detect.outputs.configured == 'true'
+    if: needs.detect.outputs.provider != 'none' && needs.detect.outputs.provider != ''
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Send one isolated WeChat channel test
+      - name: Send exactly one isolated WeChat channel test
         env:
+          PROVIDER: ${{ needs.detect.outputs.provider }}
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
           PUSHPLUSTOKEN: ${{ secrets.PUSHPLUSTOKEN }}
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
         run: |
           set +x
-          export PUSHPLUS_SMOKE_TOKEN="${PUSHPLUS_TOKEN:-${PUSHPLUSTOKEN:-}}"
           python3 - <<'PY'
-          import json, os, sys, urllib.request
-          payload = {
-              "token": os.environ["PUSHPLUS_SMOKE_TOKEN"],
-              "title": "A股系统微信通道测试",
-              "content": "A股系统微信推送通道测试，非交易信号。此消息仅用于验证通知链路。",
-              "template": "txt",
-              "channel": "wechat"
-          }
-          req = urllib.request.Request(
-              "https://www.pushplus.plus/send",
-              data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-              headers={"Content-Type": "application/json"},
-              method="POST"
-          )
+          import json, os, re, sys, urllib.parse, urllib.request
+          provider = os.environ["PROVIDER"]
+          title = "A股系统微信通道测试"
+          body = "A股系统微信推送通道测试，非交易信号。此消息仅用于验证通知链路。"
           try:
-              with urllib.request.urlopen(req, timeout=20) as response:
-                  raw = response.read(4096).decode("utf-8", "replace")
-              result = json.loads(raw)
-              code = str(result.get("code", "unknown"))
-              msg = str(result.get("msg", "no-message"))[:120]
-              print("PUSHPLUS_API_CODE=" + code)
-              print("PUSHPLUS_API_MESSAGE=" + msg)
-              data = result.get("data")
-              if isinstance(data, dict) and data.get("shortCode"):
-                  print("PUSHPLUS_RECEIPT_ID=" + str(data["shortCode"]))
-              if code != "200":
-                  sys.exit(4)
+              if provider == "pushplus":
+                  token = os.environ.get("PUSHPLUS_TOKEN") or os.environ.get("PUSHPLUSTOKEN")
+                  payload = {"token": token, "title": title, "content": body,
+                             "template": "txt", "channel": "wechat"}
+                  req = urllib.request.Request(
+                      "https://www.pushplus.plus/send",
+                      data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                      headers={"Content-Type": "application/json"}, method="POST")
+                  with urllib.request.urlopen(req, timeout=20) as response:
+                      result = json.loads(response.read(4096).decode("utf-8", "replace"))
+                  code = str(result.get("code", "unknown"))
+                  print("PROVIDER=PushPlus")
+                  print("API_CODE=" + code)
+                  print("API_MESSAGE=" + str(result.get("msg", "no-message"))[:120])
+                  data = result.get("data")
+                  if isinstance(data, dict) and data.get("shortCode"):
+                      print("RECEIPT_ID=" + str(data["shortCode"]))
+                  if code != "200":
+                      sys.exit(4)
+              elif provider == "serverchan":
+                  key = os.environ["SERVERCHAN_SENDKEY"]
+                  match = re.match(r"^sctp(\d+)t", key)
+                  if match:
+                      url = f"https://{match.group(1)}.push.ft07.com/send/{key}.send"
+                  else:
+                      url = f"https://sctapi.ftqq.com/{key}.send"
+                  data = urllib.parse.urlencode({"title": title, "desp": body}).encode()
+                  req = urllib.request.Request(url, data=data,
+                      headers={"Content-Type": "application/x-www-form-urlencoded"}, method="POST")
+                  with urllib.request.urlopen(req, timeout=20) as response:
+                      result = json.loads(response.read(4096).decode("utf-8", "replace"))
+                  code = str(result.get("code", "unknown"))
+                  print("PROVIDER=Server酱")
+                  print("API_CODE=" + code)
+                  print("API_MESSAGE=" + str(result.get("message", result.get("msg", "no-message")))[:120])
+                  if code != "0":
+                      sys.exit(4)
+              else:
+                  print("NO_CONFIGURED_PROVIDER")
+                  sys.exit(3)
           except Exception as exc:
-              print("PUSHPLUS_REQUEST_ERROR=" + type(exc).__name__)
+              # Never print request URLs, headers, payloads, or credentials.
+              print("REQUEST_ERROR=" + type(exc).__name__)
               sys.exit(5)
           PY
 
   secret-missing:
     needs: detect
-    if: needs.detect.outputs.configured == 'false'
+    if: needs.detect.outputs.provider == 'none'
     runs-on: ubuntu-latest
     steps:
-      - run: echo "No PushPlus GitHub Actions secret is configured; no message was sent."
+      - run: echo "No PushPlus or Server酱 secret is configured; no message was sent."
