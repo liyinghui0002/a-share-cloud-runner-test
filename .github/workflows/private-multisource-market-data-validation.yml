@@ -3,7 +3,7 @@ name: private-multisource-market-data-validation
 on:
   push:
     branches:
-      - gpt/validate-multisource-market-data-20261220
+      - gpt/validate-multisource-bounded-20261220
 
 permissions:
   contents: read
@@ -38,8 +38,8 @@ jobs:
       - name: Fetch and verify exact private source SHA
         shell: bash
         env:
-          EXPECTED_PRIVATE_SHA: fd8a1688adef4d7dab4305ea3a845a3165f6c14b
-          SOURCE_REF: gpt/multi-source-market-data-framework-20261220
+          EXPECTED_PRIVATE_SHA: 7a8936fbf67e874e93717c669f3245fd4dd8d9ae
+          SOURCE_REF: gpt/multisource-bounded-concurrency-timestamp-guard-20261220
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
