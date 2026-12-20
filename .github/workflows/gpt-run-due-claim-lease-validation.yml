@@ -15,8 +15,8 @@ jobs:
     timeout-minutes: 45
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
-      SOURCE_REF: gpt/run-due-claim-lease-rebased-20261220
-      EXPECTED_SOURCE_SHA: c458a062d161679fb9af7d7ff0fce6affa286ba8
+      SOURCE_REF: refs/pull/38/merge
+      EXPECTED_SOURCE_SHA: 7bd02a919ef2cb2f06087f226560312e41cf142a
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public validation workflow
@@ -39,7 +39,9 @@ jobs:
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
-          git clone --depth 1 --branch "$SOURCE_REF" "git@github.com:$SOURCE_REPO.git" private-source
+          git clone --no-checkout --depth 1 "git@github.com:$SOURCE_REPO.git" private-source
+          git -C private-source fetch --depth 1 origin "$SOURCE_REF"
+          git -C private-source checkout --detach FETCH_HEAD
           SHA="$(git -C private-source rev-parse HEAD)"
           echo "PRIVATE_SOURCE_SHA=$SHA" >> "$GITHUB_ENV"
           test "$SHA" = "$EXPECTED_SOURCE_SHA"
