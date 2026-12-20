@@ -40,3 +40,5 @@ Final source includes fail-closed enforcement when Cloudflare Access OAuth mode 
 Latest source includes coordinator-only vault_agent_status, stable subject role mapping and cross-agent hash verification: 15e0b263abd579cf5c09ac611c06f3da4276cada
 
 Latest source includes OAuth securitySchemes, mcp/www_authenticate challenges and public protected-resource metadata: 99d1fc1209a979506bedd46e8de1f9dce15cce74
+
+Corrected exact source for OAuth metadata and auth challenge response tests: 9bdaec6b9f1766e5619730c243d265a0211f32b4
