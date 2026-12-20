@@ -1,0 +1,155 @@
+name: GPT exact-source validation for PR34 PR70 PR38
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_case:
+        description: "Select one immutable private-source validation target"
+        required: true
+        type: choice
+        default: pr34-observation-isolation
+        options:
+          - pr34-observation-isolation
+          - pr70-missed-curve-evidence
+          - pr38-run-ledger-redaction
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gpt-exact-source-validation-${{ inputs.source_case }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main' && github.actor == 'liyinghui0002'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout public validation workflow
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Resolve immutable source allowlist
+        id: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${{ inputs.source_case }}" in
+            pr34-observation-isolation)
+              SOURCE_REF="gpt/ashare-full-mainline-integration-20261219"
+              EXPECTED_SHA="dbe6e9b140990ad60db6d4e10dabdf03d88852ee"
+              FOCUSED_PATTERN="test_strategy_pipeline_freshness.py"
+              ;;
+            pr70-missed-curve-evidence)
+              SOURCE_REF="gpt/add-missed-curve-pit-outcome-producer-20261220"
+              EXPECTED_SHA="e5aa1fe86671eaa78fa9985c499b7b2d9649f34b"
+              FOCUSED_PATTERN="test_missed_curve_outcomes.py"
+              ;;
+            pr38-run-ledger-redaction)
+              SOURCE_REF="gpt/run-due-claim-lease-rebased-20261220"
+              EXPECTED_SHA="2dad1314c8a74a9fd461896185d7f6d45cf470d5"
+              FOCUSED_PATTERN="test_runtime_retry_idempotency.py"
+              ;;
+            *)
+              echo "Rejected unknown source case"
+              exit 1
+              ;;
+          esac
+          {
+            echo "source_ref=$SOURCE_REF"
+            echo "expected_sha=$EXPECTED_SHA"
+            echo "focused_pattern=$FOCUSED_PATTERN"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Configure existing read-only private-repository key
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing existing read-only source key"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Checkout exact private source read-only
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "${{ steps.source.outputs.source_ref }}" git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          ACTUAL_SHA="$(git -C private-source rev-parse HEAD)"
+          echo "PRIVATE_SOURCE_SHA=$ACTUAL_SHA" >> "$GITHUB_ENV"
+          test "$ACTUAL_SHA" = "${{ steps.source.outputs.expected_sha }}"
+          {
+            echo "### Exact private source"
+            echo "- Case: ${{ inputs.source_case }}"
+            echo "- Ref: ${{ steps.source.outputs.source_ref }}"
+            echo "- Expected SHA: ${{ steps.source.outputs.expected_sha }}"
+            echo "- Checked-out SHA: $ACTUAL_SHA"
+            echo "- Runner workflow SHA: $GITHUB_SHA"
+            echo "- Run ID: $GITHUB_RUN_ID"
+            echo "- Mode: validation-only"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: private-source/requirements.txt
+
+      - name: Install source dependencies
+        working-directory: private-source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Run focused regression file
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p "${{ steps.source.outputs.focused_pattern }}" -v 2>&1 | tee focused.log
+          grep -E "^Ran [0-9]+ tests|^OK$|^FAILED" focused.log | tail -5 >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run full deterministic test suite
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -W error::ResourceWarning -m unittest discover -s tests -v 2>&1 | tee full-suite.log
+          grep -E "^Ran [0-9]+ tests|^OK$|^FAILED" full-suite.log | tail -5 >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run supported deterministic diagnostics
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          CLI_HELP="$(python -m ashare.cli --help 2>&1)"
+          for command in recovery-preflight unit-check self-check; do
+            if grep -Fq "$command" <<< "$CLI_HELP"; then
+              python -m ashare.cli "$command"
+            else
+              echo "- $command: not exposed by this exact source revision; skipped." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+
+      - name: Upload validation logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpt-exact-source-${{ inputs.source_case }}-${{ github.run_id }}
+          path: |
+            private-source/focused.log
+            private-source/full-suite.log
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Remove SSH material
+        if: always()
+        shell: bash
+        run: rm -f ~/.ssh/id_ed25519
