@@ -94,4 +94,5 @@ This PR repairs the code path but is not yet a live deployment. The Git task que
 - A genuinely missing local `tasks/`, `done/`, or `failed/` directory is reported as an empty count (0).
 - A permission or I/O error produces a null count, `queue_counts_available=false`, `queue_counts_scope=local_git_queue`, and sanitized `last_error_code=queue_count_unavailable`.
 - The Worker accepts null queue values only when the explicit availability flag and error code agree. Legacy clients with integer counts remain compatible.
+- The preferred Cloud Vault D1 publisher now preserves these explicit null counts and the availability/scope flags inside the authenticated heartbeat `detail` JSON. It rejects unmarked nulls and inconsistent availability metadata before sending; this keeps the D1 path consistent with the standalone collector schema.
 - This prevents unreadable directories from being misreported as an empty queue.
