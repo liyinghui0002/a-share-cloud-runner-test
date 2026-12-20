@@ -13,7 +13,7 @@ on:
       expected_source_sha:
         description: Exact private Cloud Vault source SHA to validate
         required: true
-        default: 5720bb96afe8bf629dc5d472cf53d97bc63c7a6f
+        default: c1207c197d218c2f41ce35e5dbf8f9721c74554c
 permissions:
   contents: read
 concurrency:
@@ -78,6 +78,7 @@ jobs:
         run: |
           set -euo pipefail
           node --check src/index.js
+          node --check src/mcp.js
           node --check src/task-queue.js
           node --check client/agent-bootstrap.mjs
       - name: Run complete Cloud Vault Worker, task queue and client tests
