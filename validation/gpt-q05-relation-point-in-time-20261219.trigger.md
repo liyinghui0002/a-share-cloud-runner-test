@@ -16,3 +16,7 @@
 # Retry: add V2 point-in-time provenance to business-cycle, scanner, adversarial and unit-check fixtures.
 
 # Retry: remaining scanner fixtures now carry V2 provenance; relation metadata uses relation_* keys to avoid generic observation availability mismatch.
+
+
+## 2026-12-20 validation request
+Run the existing exact-ref Q05 relation point-in-time validation now. Required source ref: `gpt/q05-relation-point-in-time-contract-20261219`; expected SHA: `28f02b2570b8fb226c988d8a9e8518cfb16215d9`. Validation-only, fixture/deterministic tests, no live market calls or production side effects.
