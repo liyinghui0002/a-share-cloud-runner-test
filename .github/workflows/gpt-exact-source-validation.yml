@@ -19,6 +19,7 @@ on:
           - pr38-run-ledger-redaction
           - pr69-universe-parser-lineage
           - pr71-candidate-t-timezone
+          - pr72-multi-horizon-t-engine
 
 permissions:
   contents: read
@@ -74,6 +75,11 @@ jobs:
               SOURCE_REF="gpt/integrate-candidate-t-offset-guard-20261220"
               EXPECTED_SHA="8b2ca0a035377cddf6b27c6e4d60a4a5f9d0a3a8"
               FOCUSED_PATTERN="test_candidate_t_outcomes.py"
+              ;;
+            pr72-multi-horizon-t-engine)
+              SOURCE_REF="gpt/integrate-multi-horizon-t-engine-20261220"
+              EXPECTED_SHA="e7719ab8c10151332f66eaa2bd21c0b8d3ddbf8e"
+              FOCUSED_PATTERN="test_multi_horizon_t_engine.py"
               ;;
             *)
               echo "Rejected unknown source case"
