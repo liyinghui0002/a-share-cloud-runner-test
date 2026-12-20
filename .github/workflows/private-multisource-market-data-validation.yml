@@ -38,8 +38,8 @@ jobs:
       - name: Fetch and verify exact private source SHA
         shell: bash
         env:
-          EXPECTED_PRIVATE_SHA: 677a467143620a11332c97b3f5415da3717af34f
-          SOURCE_REF: gpt/multisource-bounded-concurrency-timestamp-guard-v3-20261220
+          EXPECTED_PRIVATE_SHA: d85d4e04448acf678f8aa1f66d31cd7a6578ada1
+          SOURCE_REF: gpt/multisource-family-capacity-isolation-20261220
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
