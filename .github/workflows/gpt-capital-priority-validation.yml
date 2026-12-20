@@ -16,7 +16,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
       SOURCE_REF: gpt/restore-capital-priority-weights-20261220
-      EXPECTED_SOURCE_SHA: ed38a261f90b1f7181d449f9b032cdca6febd461
+      EXPECTED_SOURCE_SHA: e37ea0e3e6f610a382ff21e6dab594d1387d042c
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public validation workflow
