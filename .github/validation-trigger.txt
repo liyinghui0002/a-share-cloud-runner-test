@@ -1,2 +1,2 @@
 pr76-session-worker-t-only
-# Validate private PR76 source SHA 7c07a5dacdf80e0bcc1232c0a989579c446a2d1e; read-only checkout, focused session-worker regression, full deterministic suite and diagnostics; no live provider smoke.
+# Retry exact private source SHA 4becd6ff2d4ddd253a97631081069650ce713243 after adding the missing unittest.mock.patch import; prior failure Run 50600441305 preserved.
