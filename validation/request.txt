@@ -1,4 +1,3 @@
-gpt/harden-multiline-claims-20261219
-PR-57-EXACT-HEAD
-b5390caff5d1d7c30090fe6a1ceda1100fa9fc83
-retry=3
+gpt/dual-vault-coordination-20261220
+PR-86-EXACT-HEAD
+064af64cb1816d5ba724dbf804dda685e6ae580a
