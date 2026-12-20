@@ -44,3 +44,5 @@ Latest source includes OAuth securitySchemes, mcp/www_authenticate challenges an
 Corrected exact source for OAuth metadata and auth challenge response tests: 9bdaec6b9f1766e5619730c243d265a0211f32b4
 
 Latest full source after OAuth metadata, Access error challenge and custom issuer-domain fixes: 8fcb28872c5cdab53f0fd90882bb4f74e4cdc26b
+
+Correct expected source pin after branch-head reconciliation: 8fcb28872c5cdab53f0fd90882bb4f74e4cdc26b
