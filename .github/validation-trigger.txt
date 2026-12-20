@@ -1,2 +1,2 @@
-pr34-observation-isolation
-# validate PR34 exact current head 9f4589126c15aea69e076640f9ee2971984cca3b; validation-only, read-only source checkout
+market-days-calendar-gate
+# validate exact source SHA ce0e6ca604ae03da8033011633b785b65f22772a; validation-only, read-only checkout
