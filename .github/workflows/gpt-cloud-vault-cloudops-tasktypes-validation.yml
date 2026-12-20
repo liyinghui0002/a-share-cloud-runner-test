@@ -1,38 +1,48 @@
 name: gpt-cloud-vault-cloudops-tasktypes-validation
+
 on:
-  push:
-    branches: [main]
-    paths:
-      - validation/gpt-cloud-vault-cloudops-tasktypes-20261219.trigger.md
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Exact private CloudOps branch to validate
+        required: true
+        default: gpt/cloudops-heartbeat-process-identity-20261220
+      expected_source_sha:
+        description: Exact private CloudOps source commit SHA
+        required: true
+        default: 70ef09c74f16dc6a2b14a33f2cb99953bcf16e73
+
 permissions:
   contents: read
+
 concurrency:
   group: gpt-cloud-vault-cloudops-tasktypes-validation
   cancel-in-progress: false
+
 jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       SOURCE_REPO: liyinghui0002/cloudops-control
-      SOURCE_REF: gpt/cloudops-heartbeat-process-identity-20261220
-      EXPECTED_SOURCE_SHA: 70ef09c74f16dc6a2b14a33f2cb99953bcf16e73
+      SOURCE_REF: ${{ inputs.source_ref }}
+      EXPECTED_SOURCE_SHA: ${{ inputs.expected_source_sha }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Configure existing read-only source key
+      - name: Configure CloudOps-specific read-only source key
         env:
-          DEPLOY_KEY: ${{ secrets.GPT_CLOUD_VAULT_DEPLOY_KEY }}
+          DEPLOY_KEY: ${{ secrets.CLOUDOPS_CONTROL_READONLY_KEY }}
         run: |
           set -euo pipefail
-          test -n "$DEPLOY_KEY" || { echo "Missing existing read-only CloudOps source key"; exit 1; }
+          test -n "$DEPLOY_KEY" || { echo "Missing CLOUDOPS_CONTROL_READONLY_KEY; direct private checkout is optional, public mirror validation is already available."; exit 1; }
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
           chmod 600 ~/.ssh/known_hosts
-      - name: Checkout exact private CloudOps PR source read-only
+      - name: Checkout exact private CloudOps source read-only
         env:
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
@@ -41,7 +51,6 @@ jobs:
           SHA="$(git -C private-source rev-parse HEAD)"
           echo "PRIVATE_SOURCE_SHA=$SHA" >> "$GITHUB_ENV"
           test "$SHA" = "$EXPECTED_SOURCE_SHA"
-          echo "Exact private CloudOps source checkout verified: $SHA"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -76,11 +85,13 @@ jobs:
       - name: Record exact source receipt
         run: |
           {
-            echo "- Private source SHA: $PRIVATE_SOURCE_SHA"
-            echo "- Runtime: Node.js 22 + Python 3"
-            echo "- Scope: Runner, HMAC Cloud Vault heartbeat publisher, read-only task poller, isolated heartbeat Worker"
+            echo "- Private CloudOps source SHA: $PRIVATE_SOURCE_SHA"
             echo "- Mode: read-only private checkout; no Cloudflare deployment, no secret mutation, no production task dispatch"
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Remove SSH material
         if: always()
         run: rm -f ~/.ssh/id_ed25519
+
+# This workflow is manual-only. The normal validation path is the pinned,
+# isolated public mirror workflow; do not broaden or reuse the Cloud Vault
+# deploy key for the CloudOps repository.
