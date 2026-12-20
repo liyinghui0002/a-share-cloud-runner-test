@@ -38,7 +38,7 @@ jobs:
       - name: Fetch and verify exact private source SHA
         shell: bash
         env:
-          EXPECTED_PRIVATE_SHA: 39e18a0412c46987033f1de4b599651389c650f4
+          EXPECTED_PRIVATE_SHA: 5bdbd1697015396cba0ad4fb842933a3174e0a76
           SOURCE_REF: gpt/multi-source-market-data-framework-20261220
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
@@ -99,7 +99,7 @@ jobs:
         run: |
           python -m ashare.cli self-check
           python -m ashare.cli recovery-preflight
-          python -m ashare.cli schedule-audit
+          python -m ashare.cli schedule-audit --workflow "$GITHUB_WORKSPACE/.github/workflows/private-system-check.yml"
 
       - name: Upload diagnostics
         if: always()
