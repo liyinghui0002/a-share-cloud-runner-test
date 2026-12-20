@@ -38,7 +38,7 @@ jobs:
       - name: Fetch and verify exact private source SHA
         shell: bash
         env:
-          EXPECTED_PRIVATE_SHA: fd8a1688adef4d7dab4305ea3a845a3165f6c14b
+          EXPECTED_PRIVATE_SHA: ca39ccebd4c418d9037f7b49801d70f004fa3602
           SOURCE_REF: gpt/multi-source-market-data-framework-20261220
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
