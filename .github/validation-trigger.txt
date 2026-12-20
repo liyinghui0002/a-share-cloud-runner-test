@@ -1,2 +1,2 @@
-pr71-candidate-t-timezone
-# retry after correcting syntax in exact private source
+pr72-multi-horizon-t-engine
+# validate isolated daily weekly monthly T assessment engine on exact private source SHA
