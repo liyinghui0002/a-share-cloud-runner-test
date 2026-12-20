@@ -144,7 +144,8 @@ PY
 # The child only writes heartbeat/outbox state; it never touches the task queue.
 run_task_with_heartbeat() {
   local task_file="$1" log_file="$2"
-  "$REPO/execute-task.sh" "$task_file" "$REPO" >>"$log_file" 2>&1 &
+  # Invoke through bash so GitHub Contents API mirrors with mode 100644 remain runnable.
+  bash "$REPO/execute-task.sh" "$task_file" "$REPO" >>"$log_file" 2>&1 &
   local task_pid=$!
   (
     while kill -0 "$task_pid" 2>/dev/null; do
