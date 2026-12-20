@@ -22,3 +22,5 @@ Final MCP source including stable authenticated profile tool: 7210947a5a18f69550
 Latest exact source after syncing current PR64/PR65 progress-board evidence: cc5a4e062404376d4dc1efab1d1784894164d828
 
 Latest exact source after latest PR65 focused-validation board sync: ff3833af0054e18f3f70180f3a334825aa0ff1e8
+
+Final source includes Cloudflare Access Managed OAuth JWT verification and subject identity mapping: e4663c11387f59f458b323882318ada71763b171
