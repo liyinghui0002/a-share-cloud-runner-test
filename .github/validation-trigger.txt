@@ -1,2 +1,2 @@
-pr70-missed-curve-evidence
-# parallel validation after PR34 focused suite passed
+pr38-run-ledger-redaction
+# parallel validation of exception-object redaction
