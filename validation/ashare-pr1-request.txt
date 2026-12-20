@@ -1,3 +1,3 @@
-gpt/candidate-t-pool-fairness-20261220
-dd1142816de76296b9062d1610f65e9592f903d5
-attempt=16
+gpt/missed-curve-provenance-binding-20261220
+e862168e417728a2bece52107daacba5724e2dab
+attempt=17
