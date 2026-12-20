@@ -26,3 +26,5 @@ Latest exact source after latest PR65 focused-validation board sync: ff3833af005
 Final source includes Cloudflare Access Managed OAuth JWT verification and subject identity mapping: e4663c11387f59f458b323882318ada71763b171
 
 Latest exact source after syncing main's cloud identity and XiaoYi P0 handoff board updates: cee892b13f3123b4886de19f393e2e31158f1de4
+
+Latest source after syncing PR65 full-test/advisory schedule receipts: 8a23252106acfc1ec49b0dc2ada68df1808f34d2
