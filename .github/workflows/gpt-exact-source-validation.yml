@@ -24,6 +24,7 @@ on:
           - pr76-session-worker-t-only
           - pr96-parser-and-missed-curve-lineage
           - independent-units-candidate-t-feedback
+          - standalone-unit-runner-entrypoint
 
 permissions:
   contents: read
@@ -104,6 +105,11 @@ jobs:
               SOURCE_REF="gpt/independent-units-candidate-t-feedback-20261221"
               EXPECTED_SHA="3c376e39929c02d8909108bce4f3707dd8c775eb"
               FOCUSED_PATTERN="test_candidate_t_selection_feedback.py"
+              ;;
+            standalone-unit-runner-entrypoint)
+              SOURCE_REF="gpt/standalone-unit-runner-entrypoint-20261221"
+              EXPECTED_SHA="a31ba8f5625738180ac8440b01230d24544e1b49"
+              FOCUSED_PATTERN="test_runtime_unit_run.py"
               ;;
             *)
               echo "Rejected unknown source case"
