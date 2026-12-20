@@ -15,8 +15,8 @@ jobs:
     timeout-minutes: 20
     env:
       SOURCE_REPO: liyinghui0002/cloudops-control
-      SOURCE_REF: gpt/runner-v21-cloudvault-rebased-20261219
-      EXPECTED_SOURCE_SHA: d7093791f25cd2a94624af3a0b9405fbcfa7d66f
+      SOURCE_REF: gpt/cloudops-heartbeat-process-identity-20261220
+      EXPECTED_SOURCE_SHA: 70ef09c74f16dc6a2b14a33f2cb99953bcf16e73
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,13 +26,13 @@ jobs:
           DEPLOY_KEY: ${{ secrets.GPT_CLOUD_VAULT_DEPLOY_KEY }}
         run: |
           set -euo pipefail
-          test -n "$DEPLOY_KEY" || { echo "Missing existing read-only Cloud Vault source key"; exit 1; }
+          test -n "$DEPLOY_KEY" || { echo "Missing existing read-only CloudOps source key"; exit 1; }
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
           chmod 600 ~/.ssh/known_hosts
-      - name: Checkout exact private source
+      - name: Checkout exact private CloudOps PR source read-only
         env:
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
@@ -41,31 +41,46 @@ jobs:
           SHA="$(git -C private-source rev-parse HEAD)"
           echo "PRIVATE_SOURCE_SHA=$SHA" >> "$GITHUB_ENV"
           test "$SHA" = "$EXPECTED_SOURCE_SHA"
+          echo "Exact private CloudOps source checkout verified: $SHA"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Run Cloud Vault Worker, queue, client and read-only CloudOps task tests
-        working-directory: private-source/cloud-vault
-        run: node --test tests/*.test.mjs
-      - name: Run Runner v2.1 shell and Python contract tests
+      - name: Bash syntax and Python compilation
         working-directory: private-source
         run: |
           set -euo pipefail
           bash -n runner.sh
+          bash -n execute-task.sh
           bash -n scripts/publish-heartbeat.sh
+          bash -n tests/publisher.test.sh
+          bash -n tests/runner-heartbeat.test.sh
           python3 -m py_compile scripts/publish-cloud-vault-heartbeat.py scripts/cloud-vault-poller.py tests/test_cloud_vault_heartbeat.py tests/test_cloud_vault_poller.py
-          bash tests/publisher.test.sh
-          bash tests/runner-heartbeat.test.sh
-          python3 tests/test_cloud_vault_heartbeat.py
-          python3 tests/test_cloud_vault_poller.py
-      - name: Run central governance tests
+      - name: Single-instance lock regression
         working-directory: private-source
-        run: node --test governance/tests/*.test.mjs
+        run: bash tests/runner-single-instance.test.sh
+      - name: Publisher transport contract
+        working-directory: private-source
+        run: bash tests/publisher.test.sh
+      - name: Durable heartbeat outbox
+        working-directory: private-source
+        run: bash tests/runner-heartbeat.test.sh
+      - name: Standalone heartbeat Worker tests
+        working-directory: private-source
+        run: node --test tests/heartbeat-worker.test.mjs
+      - name: Cloud Vault heartbeat publisher tests
+        working-directory: private-source
+        run: python3 tests/test_cloud_vault_heartbeat.py
+      - name: Cloud Vault read-only task poller tests
+        working-directory: private-source
+        run: python3 tests/test_cloud_vault_poller.py
       - name: Record exact source receipt
         run: |
-          echo "- Private source SHA: $PRIVATE_SOURCE_SHA" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Scope: CloudOps read-only task types and scope/target-agent isolation" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Mode: validation-only; no Cloudflare deployment" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "- Private source SHA: $PRIVATE_SOURCE_SHA"
+            echo "- Runtime: Node.js 22 + Python 3"
+            echo "- Scope: Runner, HMAC Cloud Vault heartbeat publisher, read-only task poller, isolated heartbeat Worker"
+            echo "- Mode: read-only private checkout; no Cloudflare deployment, no secret mutation, no production task dispatch"
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Remove SSH material
         if: always()
         run: rm -f ~/.ssh/id_ed25519
