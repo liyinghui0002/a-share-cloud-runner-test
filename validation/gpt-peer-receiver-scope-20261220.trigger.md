@@ -10,4 +10,4 @@ peer_credentials: not provisioned
 notifications: disabled
 brokerage: forbidden
 
-retry_revision: 1
+retry_revision: 2
