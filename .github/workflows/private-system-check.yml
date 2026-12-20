@@ -97,6 +97,8 @@ on:
         options:
           - work/strategy-feature-framework-20261216
           - main
+          - gpt/run-due-fixture-replay-bridge-20261219
+          - gpt/official-exchange-universe-ingestion-contract-20261219
       run_provider_smoke:
         description: "Run bounded live-source connectivity smoke test"
         required: false
@@ -150,14 +152,25 @@ jobs:
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
+          EXPECTED_PRIVATE_SHA=""
           case "$SOURCE_REF" in
             main|work/strategy-feature-framework-20261216) ;;
+            gpt/run-due-fixture-replay-bridge-20261219)
+              EXPECTED_PRIVATE_SHA="2de4b01578ce10ed37da80ae8a1ecc1093ee432c"
+              ;;
+            gpt/official-exchange-universe-ingestion-contract-20261219)
+              EXPECTED_PRIVATE_SHA="4ede61651fd420d1795ce65a2faa38e8d57a8d7e"
+              ;;
             *) echo "Rejected unapproved private source ref"; exit 1 ;;
           esac
           git clone --depth 1 --branch "$SOURCE_REF" git@github.com:liyinghui0002/a-share-independent-system.git private-source
           test -f private-source/README.md
           test -f private-source/requirements.txt
           PRIVATE_SHA="$(git -C private-source rev-parse HEAD)"
+          if [ -n "$EXPECTED_PRIVATE_SHA" ] && [ "$PRIVATE_SHA" != "$EXPECTED_PRIVATE_SHA" ]; then
+            echo "Rejected private source SHA: expected $EXPECTED_PRIVATE_SHA, got $PRIVATE_SHA"
+            exit 1
+          fi
           echo "Private repository clone succeeded."
           echo "Private source ref: $SOURCE_REF"
           echo "Private source commit: $PRIVATE_SHA"
