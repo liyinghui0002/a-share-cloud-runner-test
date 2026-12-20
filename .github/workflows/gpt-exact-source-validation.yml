@@ -45,12 +45,12 @@ jobs:
           set -euo pipefail
           SOURCE_CASE="${{ inputs.source_case }}"
           if [ "$GITHUB_EVENT_NAME" = "push" ]; then
-            SOURCE_CASE="$(cat .github/validation-trigger.txt)"
+            SOURCE_CASE="$(head -n1 .github/validation-trigger.txt)"
           fi
           case "$SOURCE_CASE" in
             pr34-observation-isolation)
               SOURCE_REF="gpt/ashare-full-mainline-integration-20261219"
-              EXPECTED_SHA="f64ad9c1a86879e108897c6ac9da5b15201a949c"
+              EXPECTED_SHA="e2b69981c151c9496516be6176853316e7a53a7b"
               FOCUSED_PATTERN="test_strategy_pipeline_freshness.py"
               ;;
             pr70-missed-curve-evidence)
