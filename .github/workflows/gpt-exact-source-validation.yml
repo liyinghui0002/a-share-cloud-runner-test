@@ -23,6 +23,7 @@ on:
           - market-days-calendar-gate
           - pr76-session-worker-t-only
           - pr96-parser-and-missed-curve-lineage
+          - independent-units-candidate-t-feedback
 
 permissions:
   contents: read
@@ -98,6 +99,11 @@ jobs:
               SOURCE_REF="gpt/official-universe-parser-receipt-on-missed-curve-stack-20261220"
               EXPECTED_SHA="ce47fe78707bfd09587c5cd2ce00e77bec20b1dc"
               FOCUSED_PATTERN="test_missed_curve*.py"
+              ;;
+            independent-units-candidate-t-feedback)
+              SOURCE_REF="gpt/independent-units-candidate-t-feedback-20261221"
+              EXPECTED_SHA="688bb4c15af9f99215150559c3d9beea05e2993f"
+              FOCUSED_PATTERN="test_candidate_t_selection_feedback.py"
               ;;
             *)
               echo "Rejected unknown source case"
