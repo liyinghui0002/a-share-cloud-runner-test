@@ -9,11 +9,11 @@ on:
       source_ref:
         description: Private Cloud Vault source branch
         required: true
-        default: feat/cloud-vault-task-runtime-20261219
+        default: gpt/dual-vault-coordination-20261220
       expected_source_sha:
         description: Exact private Cloud Vault source SHA to validate
         required: true
-        default: c3bd14c029e91f07dafecde5c5c6ab57b8ea043b
+        default: a827d5482ea4f48d921ef0be03f38cc16fea7671
 permissions:
   contents: read
 concurrency:
@@ -25,8 +25,8 @@ jobs:
     timeout-minutes: 20
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
-      SOURCE_REF: ${{ github.event_name == 'push' && 'feat/cloud-vault-task-runtime-20261219' || inputs.source_ref }}
-      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && 'c3bd14c029e91f07dafecde5c5c6ab57b8ea043b' || inputs.expected_source_sha }}
+      SOURCE_REF: ${{ github.event_name == 'push' && 'gpt/dual-vault-coordination-20261220' || inputs.source_ref }}
+      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && 'a827d5482ea4f48d921ef0be03f38cc16fea7671' || inputs.expected_source_sha }}
     steps:
       - name: Checkout public validation workflow
         uses: actions/checkout@v4
