@@ -97,6 +97,7 @@ on:
         options:
           - work/strategy-feature-framework-20261216
           - main
+          - gpt/composite-capital-factor-coverage-20261220
       run_provider_smoke:
         description: "Run bounded live-source connectivity smoke test"
         required: false
