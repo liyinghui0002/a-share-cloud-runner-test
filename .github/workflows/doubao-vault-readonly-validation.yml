@@ -1,0 +1,120 @@
+name: doubao-vault-readonly-validation
+
+on:
+  push:
+    branches:
+      - gpt/doubao-vault-readonly-validation-20261220
+    paths:
+      - .github/workflows/doubao-vault-readonly-validation.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: doubao-vault-readonly-validation
+  cancel-in-progress: false
+
+jobs:
+  source-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout public runner workflow source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Checkout private Cloud Vault source at exact feature ref
+        uses: actions/checkout@v4
+        with:
+          repository: liyinghui0002/ai-cloud-workstation
+          ref: gpt/complete-doubao-vault-onboarding-20261220
+          path: private-source
+          ssh-key: ${{ secrets.GPT_CLOUD_VAULT_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Record exact source SHA
+        working-directory: private-source
+        run: echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate key registry script syntax and tests
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/secrets/collect_agent_keys.py
+          python -m unittest discover -s scripts/tests -p 'test_collector.py' -v
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run existing Cloud Vault Worker/client regression suite
+        working-directory: private-source/cloud-vault
+        run: npm test
+
+  cloudflare-readonly-inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+    steps:
+      - name: Verify token scope and list Cloudflare resources using GET only
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${CF_API_TOKEN:-}" || -z "${CF_ACCOUNT_ID:-}" ]]; then
+            echo "Cloudflare read-only inventory: CF_API_TOKEN or CF_ACCOUNT_ID secret is missing from this runner repository." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [[ ! "$CF_ACCOUNT_ID" =~ ^[a-fA-F0-9]{32}$ ]]; then
+            echo "Cloudflare account ID format invalid; no API request made." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          verify_code="$(curl --silent --show-error --output /tmp/cf-verify.json --write-out '%{http_code}' \
+            --request GET 'https://api.cloudflare.com/client/v4/user/tokens/verify' \
+            --header "Authorization: Bearer $CF_API_TOKEN" --header 'Content-Type: application/json')"
+          if [[ "$verify_code" != "200" ]] || ! jq -e '.success == true and .result.status == "active"' /tmp/cf-verify.json >/dev/null; then
+            echo "Cloudflare token verification unavailable/failed; HTTP $verify_code. Response body suppressed." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          scopes="$(jq -r '[.result.policies[]?.permission_groups[]?.name] | unique | join(", ")' /tmp/cf-verify.json)"
+          workers_code="$(curl --silent --show-error --output /tmp/cf-workers.json --write-out '%{http_code}' \
+            --request GET "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/workers/scripts?per_page=100" \
+            --header "Authorization: Bearer $CF_API_TOKEN")"
+          d1_code="$(curl --silent --show-error --output /tmp/cf-d1.json --write-out '%{http_code}' \
+            --request GET "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/d1/database?per_page=100" \
+            --header "Authorization: Bearer $CF_API_TOKEN")"
+          {
+            echo '## Cloudflare read-only inventory (GET only)'
+            echo '- Token verification: active'
+            echo "- Token permission groups: ${scopes:-not returned}"
+            echo "- Workers endpoint HTTP: $workers_code"
+            echo "- D1 endpoint HTTP: $d1_code"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$workers_code" == "200" ]] && jq -e '.success == true and (.result | type == "array")' /tmp/cf-workers.json >/dev/null; then
+            worker_count="$(jq '.result | length' /tmp/cf-workers.json)"
+            worker_names="$(jq -r '[.result[]? | (.id // .name // empty)] | join(", ")' /tmp/cf-workers.json)"
+            echo "- Worker count: $worker_count; names: ${worker_names:-none}" >> "$GITHUB_STEP_SUMMARY"
+            if jq -e '[.result[]? | select((.id // .name // "") == "gpt-cloud-vault")] | length > 0' /tmp/cf-workers.json >/dev/null; then
+              settings_code="$(curl --silent --show-error --output /tmp/cf-worker-settings.json --write-out '%{http_code}' \
+                --request GET "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/workers/scripts/gpt-cloud-vault/settings" \
+                --header "Authorization: Bearer $CF_API_TOKEN")"
+              echo "- gpt-cloud-vault settings endpoint HTTP: $settings_code" >> "$GITHUB_STEP_SUMMARY"
+              if [[ "$settings_code" == "200" ]]; then
+                jq -r '.result.bindings[]? | select(.type == "secret_text") | "- Worker secret binding name: " + .name' /tmp/cf-worker-settings.json >> "$GITHUB_STEP_SUMMARY" || true
+              fi
+            else
+              echo '- gpt-cloud-vault Worker: not listed' >> "$GITHUB_STEP_SUMMARY"
+            fi
+          else
+            echo '- Worker inventory: unavailable through this token' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [[ "$d1_code" == "200" ]] && jq -e '.success == true and (.result | type == "array")' /tmp/cf-d1.json >/dev/null; then
+            jq -r '.result[]? | select(.name == "gpt-cloud-vault") | "- D1 database found: " + .name' /tmp/cf-d1.json >> "$GITHUB_STEP_SUMMARY"
+            echo "- D1 database count: $(jq '.result | length' /tmp/cf-d1.json)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo '- D1 inventory: unavailable through this token' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo '- No Cloudflare resources or secrets were created, modified, or deleted.' >> "$GITHUB_STEP_SUMMARY"
