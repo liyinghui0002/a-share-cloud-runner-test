@@ -3,7 +3,7 @@ name: private-multisource-market-data-validation
 on:
   push:
     branches:
-      - gpt/validate-multisource-bounded-20261220
+      - gpt/validate-multisource-family-capacity-20261220
 
 permissions:
   contents: read
