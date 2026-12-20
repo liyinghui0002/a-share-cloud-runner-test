@@ -1,2 +1,2 @@
-pr34-observation-isolation
-# retry after untrusted sources demoted to leads without verification
+pr71-candidate-t-timezone
+# validate Candidate-T UTC-offset point-in-time labeling on exact private source SHA
