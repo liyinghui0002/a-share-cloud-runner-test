@@ -9,48 +9,54 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: isolated/runner-v21
     steps:
       - uses: actions/checkout@v4
-      - name: Verify pinned private source
+      - name: Verify pinned private source and exact mirror blobs
         run: |
+          set -euo pipefail
           grep -Fx "source_repository=liyinghui0002/cloudops-control" SOURCE_PIN.txt
           grep -Fx "source_branch=gpt/cloudops-heartbeat-process-identity-20261220" SOURCE_PIN.txt
-          grep -Fx "source_commit=83197105dd245aabec44d15ee60acb85ed32487c" SOURCE_PIN.txt
+          grep -Fx "source_commit=70ef09c74f16dc6a2b14a33f2cb99953bcf16e73" SOURCE_PIN.txt
           grep -Fx "runner_sh_blob=64697dff93eac19771cba2b8318f83a3e6c003aa" SOURCE_PIN.txt
           grep -Fx "cloud_vault_poller_blob=308ccce9d634948c3fd7bf7ede3484edcff7cd53" SOURCE_PIN.txt
           grep -Fx "publish_heartbeat_blob=45dd93de06fc52333a409b1b97c8f658ef3d5c21" SOURCE_PIN.txt
+          grep -Fx "publish_cloud_vault_heartbeat_blob=445ebef30956f3c89ccf0a385a06a2b647c8ab68" SOURCE_PIN.txt
           grep -Fx "cloud_vault_poller_test_blob=fa7a4df58d0fdcbc3e7b422df3b955050f5e5ddc" SOURCE_PIN.txt
+          grep -Fx "cloud_vault_heartbeat_test_blob=6f54e18fe598aebc32fe8791a4facdf0fce96734" SOURCE_PIN.txt
           grep -Fx "runner_heartbeat_test_blob=7132ad93ba015b8c9bb30182cad9d122ac061508" SOURCE_PIN.txt
+          grep -Fx "runner_single_instance_test_blob=2c17b0fd480d045b20174b2074f2d09da72b79a1" SOURCE_PIN.txt
+          grep -Fx "publisher_test_blob=146fbad4e89f2e1acbe37e4fb8c21595e92601b4" SOURCE_PIN.txt
           grep -Fx "heartbeat_worker_blob=fd47b99ee47fc370b8862ce18cf3851904ba00e9" SOURCE_PIN.txt
           grep -Fx "heartbeat_worker_test_blob=b2e0557318518e8bfda10720af6cea74428e9d0d" SOURCE_PIN.txt
-          grep -Fx "heartbeat_docs_blob=2a427c03f4df3b534ce0948e293965ff06023206" SOURCE_PIN.txt
-          test "$(git hash-object cloudflare/heartbeat-worker.mjs)" = "fd47b99ee47fc370b8862ce18cf3851904ba00e9"
-          test "$(git hash-object tests/heartbeat-worker.test.mjs)" = "b2e0557318518e8bfda10720af6cea74428e9d0d"
-          test "$(git hash-object docs/RUNNER_V2_1_INDEPENDENT_HEARTBEAT.md)" = "2a427c03f4df3b534ce0948e293965ff06023206"
-          set -euo pipefail
-          for file in runner.sh scripts/cloud-vault-poller.py scripts/publish-heartbeat.sh tests/test_cloud_vault_poller.py tests/runner-heartbeat.test.sh; do
-            printf '%s=' "$file"
-            git hash-object "$file"
-          done
+          grep -Fx "heartbeat_docs_blob=8b88fc64a09781cc34a84bc566ddc16436148992" SOURCE_PIN.txt
           test "$(git hash-object runner.sh)" = "64697dff93eac19771cba2b8318f83a3e6c003aa"
           test "$(git hash-object scripts/cloud-vault-poller.py)" = "308ccce9d634948c3fd7bf7ede3484edcff7cd53"
           test "$(git hash-object scripts/publish-heartbeat.sh)" = "45dd93de06fc52333a409b1b97c8f658ef3d5c21"
+          test "$(git hash-object scripts/publish-cloud-vault-heartbeat.py)" = "445ebef30956f3c89ccf0a385a06a2b647c8ab68"
           test "$(git hash-object tests/test_cloud_vault_poller.py)" = "fa7a4df58d0fdcbc3e7b422df3b955050f5e5ddc"
+          test "$(git hash-object tests/test_cloud_vault_heartbeat.py)" = "6f54e18fe598aebc32fe8791a4facdf0fce96734"
           test "$(git hash-object tests/runner-heartbeat.test.sh)" = "7132ad93ba015b8c9bb30182cad9d122ac061508"
+          test "$(git hash-object tests/runner-single-instance.test.sh)" = "2c17b0fd480d045b20174b2074f2d09da72b79a1"
+          test "$(git hash-object tests/publisher.test.sh)" = "146fbad4e89f2e1acbe37e4fb8c21595e92601b4"
+          test "$(git hash-object cloudflare/heartbeat-worker.mjs)" = "fd47b99ee47fc370b8862ce18cf3851904ba00e9"
+          test "$(git hash-object tests/heartbeat-worker.test.mjs)" = "b2e0557318518e8bfda10720af6cea74428e9d0d"
+          test "$(git hash-object docs/RUNNER_V2_1_INDEPENDENT_HEARTBEAT.md)" = "8b88fc64a09781cc34a84bc566ddc16436148992"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Bash syntax
+      - name: Bash syntax and Python compilation
         run: |
+          set -euo pipefail
           bash -n runner.sh
           bash -n scripts/publish-heartbeat.sh
           bash -n tests/publisher.test.sh
           bash -n tests/runner-heartbeat.test.sh
           bash -n tests/runner-single-instance.test.sh
-          python -m py_compile scripts/cloud-vault-poller.py
+          python -m py_compile scripts/cloud-vault-poller.py scripts/publish-cloud-vault-heartbeat.py tests/test_cloud_vault_poller.py tests/test_cloud_vault_heartbeat.py
       - name: Single-instance lock regression
         run: bash tests/runner-single-instance.test.sh
       - name: Publisher contract
@@ -59,5 +65,16 @@ jobs:
         run: bash tests/runner-heartbeat.test.sh
       - name: Cloud Vault poller unit tests
         run: python -m unittest discover -s tests -p 'test_cloud_vault_poller.py' -v
+      - name: Cloud Vault heartbeat publisher tests
+        run: python -m unittest discover -s tests -p 'test_cloud_vault_heartbeat.py' -v
       - name: Worker unit tests
         run: node --test tests/heartbeat-worker.test.mjs
+      - name: Record exact source receipt
+        run: |
+          {
+            echo "- Private source repository: liyinghui0002/cloudops-control"
+            echo "- Private source branch: gpt/cloudops-heartbeat-process-identity-20261220"
+            echo "- Private source SHA: 70ef09c74f16dc6a2b14a33f2cb99953bcf16e73"
+            echo "- Scope: Runner, Cloud Vault heartbeat publisher, read-only poller, standalone Worker, exact mirrored blob pins"
+            echo "- Mode: isolated mirror validation only; no Cloudflare deployment, no secret mutation, no production task dispatch"
+          } >> "$GITHUB_STEP_SUMMARY"
