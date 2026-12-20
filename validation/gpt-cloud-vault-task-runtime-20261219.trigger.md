@@ -4,3 +4,5 @@ Private source ref: gpt/dual-vault-coordination-20261220
 Expected exact private source SHA: c1207c197d218c2f41ce35e5dbf8f9721c74554c
 Scope: Cloud Vault Worker, MCP facade, task queue, client and governance tests; validate deployment workflow YAML and embedded shell syntax.
 Mode: read-only private checkout; no Cloudflare deployment, no secret mutation, no production task dispatch.
+
+Retry after correcting the workflow's push-event expected-source pin. Exact private SHA: c1207c197d218c2f41ce35e5dbf8f9721c74554c
