@@ -61,7 +61,8 @@ jobs:
             workflow = YAML.load_file(".github/workflows/deploy-cloud-vault.yml")
             job = workflow.fetch("jobs").fetch("deploy")
             abort "deployment job must have an explicit protected environment" unless job["environment"] == "cloudflare-production"
-            abort "deployment workflow must remain manual-only" unless workflow[true].is_a?(Hash) && workflow[true].key?("workflow_dispatch")
+            triggers = workflow["on"] || workflow[true]
+            abort "deployment workflow must remain manual-only" unless triggers.is_a?(Hash) && triggers.key?("workflow_dispatch")
             job.fetch("steps").each_with_index do |step, index|
               next unless step["run"]
               File.write("/tmp/cloud-vault-deploy-step-#{index}.sh", step["run"])
