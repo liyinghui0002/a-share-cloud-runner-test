@@ -25,7 +25,7 @@ jobs:
           persist-credentials: false
       - name: Configure existing read-only source key
         env:
-          DEPLOY_KEY: ${{ secrets.GPT_ASHARE_DEPLOY_KEY }}
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
         run: |
           set -euo pipefail
           test -n "$DEPLOY_KEY" || { echo "Missing existing read-only source key"; exit 1; }
