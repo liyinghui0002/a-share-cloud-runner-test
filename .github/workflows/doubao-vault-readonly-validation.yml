@@ -91,8 +91,17 @@ jobs:
             token_detail_code="$(curl --silent --show-error --output /tmp/cf-token-detail.json --write-out '%{http_code}' --request GET "https://api.cloudflare.com/client/v4/user/tokens/$token_id" --header "Authorization: Bearer $CF_API_TOKEN")"
             echo "Cloudflare token detail endpoint HTTP: $token_detail_code"
             if [[ "$token_detail_code" == "200" ]] && jq -e '.success == true' /tmp/cf-token-detail.json >/dev/null; then
-              detail_scopes="$(jq -r '[.result.policies[]?.permission_groups[]?.name] | unique | join(", ")' /tmp/cf-token-detail.json)"
-              echo "Cloudflare token detail permission groups: ${detail_scopes:-not returned}"
+              policy_count="$(jq '[.result.policies[]?] | length' /tmp/cf-token-detail.json)"
+              allow_count="$(jq '[.result.policies[]? | select(.effect == "allow")] | length' /tmp/cf-token-detail.json)"
+              deny_count="$(jq '[.result.policies[]? | select(.effect == "deny")] | length' /tmp/cf-token-detail.json)"
+              group_count="$(jq '[.result.policies[]?.permission_groups[]?.name] | unique | length' /tmp/cf-token-detail.json)"
+              relevant_scopes="$(jq -r '[.result.policies[]?.permission_groups[]?.name | select(. == "Workers Admin" or . == "Workers Scripts Read" or . == "Workers Scripts Write" or . == "D1 Read" or . == "D1 Write" or . == "Account API Tokens Write" or . == "API Tokens Read" or . == "Secrets Store Read" or . == "Secrets Store Write")] | unique | join(", ")' /tmp/cf-token-detail.json)"
+              resource_scopes="$(jq -r '[.result.policies[]?.resources // {} | keys[]? | if startswith("com.cloudflare.api.account.") then "account-scoped" elif startswith("com.cloudflare.api.user.") then "user-scoped" else "other-scope" end] | unique | join(", ")' /tmp/cf-token-detail.json)"
+              wildcard_count="$(jq '[.result.policies[]?.resources // {} | to_entries[]? | select(.value == "*")] | length' /tmp/cf-token-detail.json)"
+              echo "Cloudflare token policy count: $policy_count; allow=$allow_count; deny=$deny_count"
+              echo "Cloudflare token unique permission groups: $group_count"
+              echo "Cloudflare token relevant permissions: ${relevant_scopes:-none returned}"
+              echo "Cloudflare token resource scopes: ${resource_scopes:-not returned}; wildcard resources=$wildcard_count"
             fi
           else
             echo "Cloudflare token verify response did not include a token ID; no broader token listing attempted."
