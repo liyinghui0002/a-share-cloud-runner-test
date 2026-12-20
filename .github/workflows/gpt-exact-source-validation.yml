@@ -90,7 +90,7 @@ jobs:
               ;;
             pr76-session-worker-t-only)
               SOURCE_REF="gpt/isolate-session-worker-t-only-dispatch-20261220"
-              EXPECTED_SHA="7c07a5dacdf80e0bcc1232c0a989579c446a2d1e"
+              EXPECTED_SHA="4becd6ff2d4ddd253a97631081069650ce713243"
               FOCUSED_PATTERN="test_session_worker_loop.py"
               ;;
             *)
