@@ -72,7 +72,7 @@ jobs:
               ;;
             pr71-candidate-t-timezone)
               SOURCE_REF="gpt/integrate-candidate-t-offset-guard-20261220"
-              EXPECTED_SHA="5530efbbfce8d99ba35a6fc5daab5f6bb7b64a7f"
+              EXPECTED_SHA="8b2ca0a035377cddf6b27c6e4d60a4a5f9d0a3a8"
               FOCUSED_PATTERN="test_candidate_t_outcomes.py"
               ;;
             *)
