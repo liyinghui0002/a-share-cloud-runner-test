@@ -18,3 +18,5 @@ Latest exact source after syncing two additional main progress-board commits: eb
 Latest exact source after syncing current main multi-horizon T validation board commits: d09fe022585a5b030abfed62c73fd5d6312bc1bd
 
 Final MCP source including stable authenticated profile tool: 7210947a5a18f695502999c26d792ecb718589eb
+
+Latest exact source after syncing current PR64/PR65 progress-board evidence: cc5a4e062404376d4dc1efab1d1784894164d828
