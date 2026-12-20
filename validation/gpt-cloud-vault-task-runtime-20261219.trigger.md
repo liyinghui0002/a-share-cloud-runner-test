@@ -32,3 +32,5 @@ Latest source after syncing PR65 full-test/advisory schedule receipts: 8a2325210
 Retry after correcting both expected SHA references; exact private source is 8a23252106acfc1ec49b0dc2ada68df1808f34d2.
 
 Latest exact source after synchronizing current PR65 validation-progress board: 8b03f7bef5e7ee2bc6b5a38d5d4951f6631defb7
+
+Latest exact source after syncing PR65 T-isolation and PR66 campaign board updates: 8e5f788960085f57afc0e63111acb220758af054
