@@ -38,8 +38,8 @@ jobs:
       - name: Fetch and verify exact private source SHA
         shell: bash
         env:
-          EXPECTED_PRIVATE_SHA: 6d214d7e9d95313e6307816a6a9c8923f3cf15e7
-          SOURCE_REF: gpt/multi-source-market-data-framework-20261220
+          EXPECTED_PRIVATE_SHA: 5580fea81da063f57cb5d1c65d600e7c7eaaaaaf
+          SOURCE_REF: gpt/multisource-review-fix-20261220
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
@@ -77,7 +77,9 @@ jobs:
 
       - name: Run focused multi-source tests
         working-directory: private-source
-        run: python -m unittest discover -s tests -p "test_multi_source_market_data.py" -v
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests -p "test_multi_source_market_data.py" -v 2>&1 | tee private-source/unittest.log
 
       - name: Run focused discovery and capture gateway tests
         working-directory: private-source
