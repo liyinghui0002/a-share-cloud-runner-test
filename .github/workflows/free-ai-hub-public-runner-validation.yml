@@ -1,0 +1,78 @@
+name: free-ai-hub-public-runner-validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - validation/free-ai-hub-public-runner.trigger.md
+      - .github/workflows/free-ai-hub-public-runner-validation.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: free-ai-hub-public-runner-validation
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    outputs:
+      key_available: ${{ steps.check.outputs.key_available }}
+    steps:
+      - id: check
+        name: Check whether the private source read-only key is configured
+        env:
+          SOURCE_KEY: ${{ secrets.FREE_AI_HUB_READONLY_KEY }}
+        run: |
+          if [ -n "$SOURCE_KEY" ]; then
+            echo "key_available=true" >> "$GITHUB_OUTPUT"
+            echo "Private source credential is present (value not displayed)."
+          else
+            echo "key_available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::FREE_AI_HUB_READONLY_KEY is not configured; private-source tests are not started."
+          fi
+
+  offline-validation:
+    needs: preflight
+    if: needs.preflight.outputs.key_available == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout public validation runner
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Checkout private model hub source read-only
+        uses: actions/checkout@v4
+        with:
+          repository: liyinghui0002/free-ai-resource-hub
+          ref: main
+          path: free-ai-hub
+          ssh-key: ${{ secrets.FREE_AI_HUB_READONLY_KEY }}
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile router and run offline tests
+        run: |
+          python -m py_compile free-ai-hub/hub.py
+          if [ -d free-ai-hub/tests ]; then
+            python -m unittest discover -s free-ai-hub/tests -v
+          else
+            echo "No unit-test directory in source snapshot."
+          fi
+          python free-ai-hub/hub.py policy
+          python free-ai-hub/hub.py list --profile development_test
+
+  awaiting-source-access:
+    needs: preflight
+    if: needs.preflight.outputs.key_available != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record explicit non-run state
+        run: |
+          echo "## FREE AI HUB VALIDATION: WAITING_FOR_PRIVATE_SOURCE_KEY" >> "$GITHUB_STEP_SUMMARY"
+          echo "The public runner is available. No private source was checked out and no tests were claimed as passed." >> "$GITHUB_STEP_SUMMARY"
