@@ -16,3 +16,5 @@ After conflict-free sync of main's four latest A-share governance board commits,
 Latest exact source after syncing two additional main progress-board commits: eb13929ad6a4e9ae11619761547e9a51a9a29b1d
 
 Latest exact source after syncing current main multi-horizon T validation board commits: d09fe022585a5b030abfed62c73fd5d6312bc1bd
+
+Final MCP source including stable authenticated profile tool: 7210947a5a18f695502999c26d792ecb718589eb
