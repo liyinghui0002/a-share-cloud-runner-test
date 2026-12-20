@@ -38,3 +38,5 @@ Latest exact source after syncing PR65 T-isolation and PR66 campaign board updat
 Final source includes fail-closed enforcement when Cloudflare Access OAuth mode is configured: a6138963347186589bc681802cf66d487f57ce6f
 
 Latest source includes coordinator-only vault_agent_status, stable subject role mapping and cross-agent hash verification: 15e0b263abd579cf5c09ac611c06f3da4276cada
+
+Latest source includes OAuth securitySchemes, mcp/www_authenticate challenges and public protected-resource metadata: 99d1fc1209a979506bedd46e8de1f9dce15cce74
