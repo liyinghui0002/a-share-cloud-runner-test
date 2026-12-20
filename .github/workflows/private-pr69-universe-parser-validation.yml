@@ -38,7 +38,7 @@ jobs:
       - name: Fetch and verify exact PR69 source SHA
         shell: bash
         env:
-          EXPECTED_PRIVATE_SHA: ac34ce4def9e5697748db5af2998c36fa6984244
+          EXPECTED_PRIVATE_SHA: d6c4dfd0d38e28e7ec9afe2595f0eb8952c6484f
           SOURCE_REF: gpt/add-universe-parser-lineage-receipt-20261220
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
