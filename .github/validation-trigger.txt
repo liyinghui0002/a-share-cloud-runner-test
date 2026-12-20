@@ -1,2 +1,2 @@
-pr69-universe-parser-lineage
-# parallel validation of exchange parser lineage receipts
+pr34-observation-isolation
+# retry after untrusted sources demoted to leads without verification
