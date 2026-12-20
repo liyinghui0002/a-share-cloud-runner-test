@@ -1,0 +1,61 @@
+name: pushplus-channel-smoke-test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/pushplus-channel-smoke-test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  pushplus-smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check configured PushPlus secret without exposing it
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          PUSHPLUSTOKEN: ${{ secrets.PUSHPLUSTOKEN }}
+        run: |
+          set +x
+          TOKEN="${PUSHPLUS_TOKEN:-${PUSHPLUSTOKEN:-}}"
+          if [ -z "$TOKEN" ]; then
+            echo "PUSHPLUS_SECRET_PRESENT=false"
+            exit 3
+          fi
+          echo "PUSHPLUS_SECRET_PRESENT=true"
+          export PUSHPLUS_SMOKE_TOKEN="$TOKEN"
+          python3 - <<'PY'
+          import json, os, sys, urllib.request
+          payload = {
+              "token": os.environ["PUSHPLUS_SMOKE_TOKEN"],
+              "title": "A股系统微信通道测试",
+              "content": "A股系统微信推送通道测试，非交易信号。此消息仅用于验证通知链路。",
+              "template": "txt",
+              "channel": "wechat"
+          }
+          req = urllib.request.Request(
+              "https://www.pushplus.plus/send",
+              data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+              headers={"Content-Type": "application/json"},
+              method="POST"
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=20) as response:
+                  raw = response.read(4096).decode("utf-8", "replace")
+              result = json.loads(raw)
+              print("PUSHPLUS_HTTP_STATUS=200")
+              print("PUSHPLUS_API_CODE=" + str(result.get("code", "unknown")))
+              print("PUSHPLUS_API_MESSAGE=" + str(result.get("msg", "no-message"))[:120])
+              data = result.get("data")
+              if isinstance(data, dict) and data.get("shortCode"):
+                  print("PUSHPLUS_RECEIPT_ID=" + str(data["shortCode"]))
+              if str(result.get("code")) != "200":
+                  sys.exit(4)
+          except Exception as exc:
+              # Never print request headers, payload, or token.
+              print("PUSHPLUS_REQUEST_ERROR=" + type(exc).__name__)
+              sys.exit(5)
+          PY
