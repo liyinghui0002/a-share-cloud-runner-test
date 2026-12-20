@@ -20,6 +20,7 @@ on:
           - pr69-universe-parser-lineage
           - pr71-candidate-t-timezone
           - pr72-multi-horizon-t-engine
+          - market-days-calendar-gate
 
 permissions:
   contents: read
@@ -80,6 +81,11 @@ jobs:
               SOURCE_REF="gpt/integrate-multi-horizon-t-engine-20261220"
               EXPECTED_SHA="e7719ab8c10151332f66eaa2bd21c0b8d3ddbf8e"
               FOCUSED_PATTERN="test_multi_horizon_t_engine.py"
+              ;;
+            market-days-calendar-gate)
+              SOURCE_REF="gpt/fix-market-days-calendar-gate-20261220"
+              EXPECTED_SHA="ce0e6ca604ae03da8033011633b785b65f22772a"
+              FOCUSED_PATTERN="test_runtime_calendar.py"
               ;;
             *)
               echo "Rejected unknown source case"
