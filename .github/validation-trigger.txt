@@ -1,2 +1,2 @@
 pr71-candidate-t-timezone
-# validate Candidate-T UTC-offset point-in-time labeling on exact private source SHA
+# retry after correcting syntax in exact private source
