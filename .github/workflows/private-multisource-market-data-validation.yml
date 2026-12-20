@@ -1,4 +1,4 @@
-name: private-multisource-market-data-validation
+name: private-multisource-market-data-validation-pr52-latest
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: private-multisource-market-data-validation
+  group: private-multisource-market-data-validation-pr52-latest
   cancel-in-progress: false
 
 jobs:
