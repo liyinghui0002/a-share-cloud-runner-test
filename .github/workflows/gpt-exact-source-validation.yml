@@ -22,6 +22,7 @@ on:
           - pr72-multi-horizon-t-engine
           - market-days-calendar-gate
           - pr76-session-worker-t-only
+          - pr96-parser-and-missed-curve-lineage
 
 permissions:
   contents: read
@@ -92,6 +93,11 @@ jobs:
               SOURCE_REF="gpt/isolate-session-worker-t-only-dispatch-20261220"
               EXPECTED_SHA="4becd6ff2d4ddd253a97631081069650ce713243"
               FOCUSED_PATTERN="test_session_worker_loop.py"
+              ;;
+            pr96-parser-and-missed-curve-lineage)
+              SOURCE_REF="gpt/official-universe-parser-receipt-on-missed-curve-stack-20261220"
+              EXPECTED_SHA="ce47fe78707bfd09587c5cd2ce00e77bec20b1dc"
+              FOCUSED_PATTERN="test_missed_curve*.py"
               ;;
             *)
               echo "Rejected unknown source case"
