@@ -8,3 +8,5 @@ Mode: read-only private checkout; no Cloudflare deployment, no secret mutation, 
 Retry after correcting the workflow's push-event expected-source pin. Exact private SHA: c1207c197d218c2f41ce35e5dbf8f9721c74554c
 
 Final MCP hardening source pin: b065e6cd43d78a98f795c5f97c6727c4338aaa37
+
+Corrected MCP unsupported-version test fixture; exact source SHA: 54011f6cbcafadc50c64a4ad94fcb6d184f80380
