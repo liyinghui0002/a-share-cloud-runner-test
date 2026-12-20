@@ -20,7 +20,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
       SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'push' && 'gpt/universal-opt-in-peer-network-20261220') || 'feat/gpt-cloud-vault-heartbeat-20261217' }}
-      SOURCE_SHA: 6dc739f5c09039e46ac82fda0ff9fb6f5802bf78
+      SOURCE_SHA: 55aa3be73246cd60708d0bda3627c67dd9784d82
     steps:
       - name: Checkout public runner workflow
         uses: actions/checkout@v4
