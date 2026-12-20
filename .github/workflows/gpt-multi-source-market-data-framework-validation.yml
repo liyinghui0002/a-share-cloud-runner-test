@@ -20,7 +20,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
       SOURCE_REF: gpt/multi-source-market-data-framework-20261220
-      EXPECTED_SOURCE_SHA: 501a96d945dc832f18fc358621a0ffc3e849f028
+      EXPECTED_SOURCE_SHA: 1e6fd9557e05c6b432e237d46c77b80936a24b8e
       ASHARE_RUN_MODE: validation
       MARKET_DATA_PROVIDER: disabled
     steps:
