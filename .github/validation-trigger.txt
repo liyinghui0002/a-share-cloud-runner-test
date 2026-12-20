@@ -1,2 +1,2 @@
-pr72-multi-horizon-t-engine
-# validate isolated daily weekly monthly T assessment engine on exact private source SHA
+pr34-observation-isolation
+# validate PR34 exact current head 9f4589126c15aea69e076640f9ee2971984cca3b; validation-only, read-only source checkout
