@@ -13,7 +13,7 @@ on:
       expected_source_sha:
         description: Exact private Cloud Vault source SHA to validate
         required: true
-        default: 7a9f5dcb1386ef6b8bfeaa5d117b378e43499e0a
+        default: a62db2096a9a1803846762f5dc0f6baa0cc90863
 permissions:
   contents: read
 concurrency:
@@ -26,7 +26,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
       SOURCE_REF: ${{ github.event_name == 'push' && 'gpt/dual-vault-coordination-20261220' || inputs.source_ref }}
-      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && '7a9f5dcb1386ef6b8bfeaa5d117b378e43499e0a' || inputs.expected_source_sha }}
+      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && 'a62db2096a9a1803846762f5dc0f6baa0cc90863' || inputs.expected_source_sha }}
     steps:
       - name: Checkout public validation workflow
         uses: actions/checkout@v4
