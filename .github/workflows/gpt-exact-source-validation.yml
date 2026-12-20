@@ -102,7 +102,7 @@ jobs:
               ;;
             independent-units-candidate-t-feedback)
               SOURCE_REF="gpt/independent-units-candidate-t-feedback-20261221"
-              EXPECTED_SHA="688bb4c15af9f99215150559c3d9beea05e2993f"
+              EXPECTED_SHA="3c376e39929c02d8909108bce4f3707dd8c775eb"
               FOCUSED_PATTERN="test_candidate_t_selection_feedback.py"
               ;;
             *)
