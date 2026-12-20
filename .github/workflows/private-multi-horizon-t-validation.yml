@@ -98,6 +98,7 @@ jobs:
           from pathlib import Path
           report = json.loads(Path("schedule-audit.json").read_text())
           status = report.get("status")
+          schedule_rc = int(__import__("os").environ.get("schedule_rc", "0"))
           if status not in {"passed", "failed"}:
               raise SystemExit("schedule-audit returned no recognized structured status")
           missing = report.get("missing_job_triggers", [])
