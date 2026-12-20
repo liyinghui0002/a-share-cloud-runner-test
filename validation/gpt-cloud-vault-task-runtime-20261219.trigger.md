@@ -34,3 +34,5 @@ Retry after correcting both expected SHA references; exact private source is 8a2
 Latest exact source after synchronizing current PR65 validation-progress board: 8b03f7bef5e7ee2bc6b5a38d5d4951f6631defb7
 
 Latest exact source after syncing PR65 T-isolation and PR66 campaign board updates: 8e5f788960085f57afc0e63111acb220758af054
+
+Final source includes fail-closed enforcement when Cloudflare Access OAuth mode is configured: a6138963347186589bc681802cf66d487f57ce6f
