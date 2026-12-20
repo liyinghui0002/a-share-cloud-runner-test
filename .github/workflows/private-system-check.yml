@@ -151,14 +151,22 @@ jobs:
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
+          EXPECTED_PRIVATE_SHA=""
           case "$SOURCE_REF" in
             main|work/strategy-feature-framework-20261216) ;;
+            gpt/composite-capital-factor-coverage-20261220)
+              EXPECTED_PRIVATE_SHA="51ba30c64c0bb26b68172d8c381c39ba19b79e83"
+              ;;
             *) echo "Rejected unapproved private source ref"; exit 1 ;;
           esac
           git clone --depth 1 --branch "$SOURCE_REF" git@github.com:liyinghui0002/a-share-independent-system.git private-source
           test -f private-source/README.md
           test -f private-source/requirements.txt
           PRIVATE_SHA="$(git -C private-source rev-parse HEAD)"
+          if [ -n "$EXPECTED_PRIVATE_SHA" ] && [ "$PRIVATE_SHA" != "$EXPECTED_PRIVATE_SHA" ]; then
+            echo "Rejected private source SHA: expected $EXPECTED_PRIVATE_SHA, got $PRIVATE_SHA"
+            exit 1
+          fi
           echo "Private repository clone succeeded."
           echo "Private source ref: $SOURCE_REF"
           echo "Private source commit: $PRIVATE_SHA"
