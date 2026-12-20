@@ -12,3 +12,7 @@
 # Final exact-HEAD run includes timezone-aware retry ordering test.
 
 # Exact private source HEAD includes timezone-aware instant ordering regression: 3f116543eef46bdc84db19e8e4c4bff197946f5d.
+
+
+## 2026-12-20 validation request
+Run the existing exact-ref Q06 bounded company-history retry validation now. Required source ref: `gpt/q06-bounded-retry-queue-20261219`; expected SHA: `3f116543eef46bdc84db19e8e4c4bff197946f5d`. Validation-only, fixture/deterministic tests, no live market calls or production side effects.
