@@ -21,6 +21,7 @@ on:
           - pr71-candidate-t-timezone
           - pr72-multi-horizon-t-engine
           - market-days-calendar-gate
+          - pr76-session-worker-t-only
 
 permissions:
   contents: read
@@ -86,6 +87,11 @@ jobs:
               SOURCE_REF="gpt/fix-market-days-calendar-gate-20261220"
               EXPECTED_SHA="ce0e6ca604ae03da8033011633b785b65f22772a"
               FOCUSED_PATTERN="test_runtime_calendar.py"
+              ;;
+            pr76-session-worker-t-only)
+              SOURCE_REF="gpt/isolate-session-worker-t-only-dispatch-20261220"
+              EXPECTED_SHA="7c07a5dacdf80e0bcc1232c0a989579c446a2d1e"
+              FOCUSED_PATTERN="test_session_worker_loop.py"
               ;;
             *)
               echo "Rejected unknown source case"
