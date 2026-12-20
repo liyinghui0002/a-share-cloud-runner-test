@@ -10,23 +10,39 @@ permissions:
   contents: read
 
 jobs:
-  pushplus-smoke-test:
+  detect:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    outputs:
+      configured: ${{ steps.check.outputs.configured }}
     steps:
-      - name: Check configured PushPlus secret without exposing it
+      - id: check
+        name: Check configured PushPlus secret without exposing it
         env:
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
           PUSHPLUSTOKEN: ${{ secrets.PUSHPLUSTOKEN }}
         run: |
           set +x
-          TOKEN="${PUSHPLUS_TOKEN:-${PUSHPLUSTOKEN:-}}"
-          if [ -z "$TOKEN" ]; then
-            echo "PUSHPLUS_SECRET_PRESENT=false"
-            exit 3
+          if [ -n "${PUSHPLUS_TOKEN:-}" ] || [ -n "${PUSHPLUSTOKEN:-}" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+            echo "PUSHPLUS_SECRET_PRESENT=true" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "PUSHPLUS_SECRET_PRESENT=false" >> "$GITHUB_STEP_SUMMARY"
           fi
-          echo "PUSHPLUS_SECRET_PRESENT=true"
-          export PUSHPLUS_SMOKE_TOKEN="$TOKEN"
+
+  send:
+    needs: detect
+    if: needs.detect.outputs.configured == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Send one isolated WeChat channel test
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          PUSHPLUSTOKEN: ${{ secrets.PUSHPLUSTOKEN }}
+        run: |
+          set +x
+          export PUSHPLUS_SMOKE_TOKEN="${PUSHPLUS_TOKEN:-${PUSHPLUSTOKEN:-}}"
           python3 - <<'PY'
           import json, os, sys, urllib.request
           payload = {
@@ -46,16 +62,23 @@ jobs:
               with urllib.request.urlopen(req, timeout=20) as response:
                   raw = response.read(4096).decode("utf-8", "replace")
               result = json.loads(raw)
-              print("PUSHPLUS_HTTP_STATUS=200")
-              print("PUSHPLUS_API_CODE=" + str(result.get("code", "unknown")))
-              print("PUSHPLUS_API_MESSAGE=" + str(result.get("msg", "no-message"))[:120])
+              code = str(result.get("code", "unknown"))
+              msg = str(result.get("msg", "no-message"))[:120]
+              print("PUSHPLUS_API_CODE=" + code)
+              print("PUSHPLUS_API_MESSAGE=" + msg)
               data = result.get("data")
               if isinstance(data, dict) and data.get("shortCode"):
                   print("PUSHPLUS_RECEIPT_ID=" + str(data["shortCode"]))
-              if str(result.get("code")) != "200":
+              if code != "200":
                   sys.exit(4)
           except Exception as exc:
-              # Never print request headers, payload, or token.
               print("PUSHPLUS_REQUEST_ERROR=" + type(exc).__name__)
               sys.exit(5)
           PY
+
+  secret-missing:
+    needs: detect
+    if: needs.detect.outputs.configured == 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "No PushPlus GitHub Actions secret is configured; no message was sent."
