@@ -1,2 +1,2 @@
-pr96-parser-and-missed-curve-lineage
-# Exact source: private PR #96 HEAD ce47fe78707bfd09587c5cd2ce00e77bec20b1dc; validation-only, no production runtime.
+independent-units-candidate-t-feedback
+# Exact source: private branch gpt/independent-units-candidate-t-feedback-20261221; SHA 688bb4c15af9f99215150559c3d9beea05e2993f; validation-only, no production runtime.
