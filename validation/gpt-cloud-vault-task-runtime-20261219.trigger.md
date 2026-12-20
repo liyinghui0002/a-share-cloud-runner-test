@@ -12,3 +12,5 @@ Final MCP hardening source pin: b065e6cd43d78a98f795c5f97c6727c4338aaa37
 Corrected MCP unsupported-version test fixture; exact source SHA: 54011f6cbcafadc50c64a4ad94fcb6d184f80380
 
 After conflict-free sync of main's four latest A-share governance board commits, validate exact dual-vault merge commit: aaa919bb651932a7b90ad2f749863b59ab94e947
+
+Latest exact source after syncing two additional main progress-board commits: eb13929ad6a4e9ae11619761547e9a51a9a29b1d
