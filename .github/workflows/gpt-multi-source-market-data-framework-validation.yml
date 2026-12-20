@@ -20,7 +20,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
       SOURCE_REF: gpt/multi-source-market-data-framework-20261220
-      EXPECTED_SOURCE_SHA: b1214c7a6c018fe6798a24b6418001d1182a0c94
+      EXPECTED_SOURCE_SHA: 6d214d7e9d95313e6307816a6a9c8923f3cf15e7
       ASHARE_RUN_MODE: validation
       MARKET_DATA_PROVIDER: disabled
     steps:
@@ -85,7 +85,8 @@ jobs:
           python -m ashare.cli recovery-preflight
           python -m ashare.cli unit-check
           python -m ashare.cli self-check
-          python -m ashare.cli schedule-audit
+          test -f ../.github/workflows/ashare-runtime.yml
+          python -m ashare.cli schedule-audit --workflow ../.github/workflows/ashare-runtime.yml
       - name: Upload diagnostics
         if: always()
         uses: actions/upload-artifact@v4
