@@ -3,6 +3,6 @@
 # Source branch: gpt/multi-source-market-data-framework-20261220
 # Expected private source SHA: ca03e93952fce17908452e0c58bd933e1eb58497
 # Checkout mode: fetch exact immutable commit SHA; do not rely on moving branch tip.
-# Scope: exact SHA ca03e93952fce17908452e0c58bd933e1eb58497; compile all three modules; focused multi-source, discovery and capture-gateway tests; full deterministic suite and offline diagnostics. Schedule audit remains separately reported and non-blocking.
+# Scope: compile; focused multi-source, discovery and capture-gateway tests; full deterministic suite; recovery/unit/self checks.
 # Actual public runner schedule audit is archived as a non-blocking diagnostic; known T cadence gap is not masked.
 # Mode: validation-only. No live market fetch, notifications, holdings writes, production schedule, broker or trading actions.
