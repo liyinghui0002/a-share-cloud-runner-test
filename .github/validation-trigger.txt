@@ -1,2 +1,2 @@
 standalone-unit-runner-entrypoint
-# Exact source: private branch gpt/standalone-unit-runner-entrypoint-20261221; SHA a31ba8f5625738180ac8440b01230d24544e1b49; validation-only, no production runtime.
+# Exact source: private branch gpt/standalone-unit-runner-entrypoint-20261221; SHA 89a17f700e0b782841dd4c3be410b75626887c1d; validation-only, no production runtime.
