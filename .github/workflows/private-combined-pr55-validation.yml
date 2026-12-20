@@ -56,6 +56,16 @@ jobs:
           echo "- Source ref: $SOURCE_REF" >> "$GITHUB_STEP_SUMMARY"
           echo "- Exact SHA: $ACTUAL_SHA" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Verify runtime-only ledgers remain ignored
+        working-directory: private-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          for path in data/run_ledger.jsonl data/run_ledger.claims.jsonl data/notification_ledger.jsonl; do
+            git check-ignore -q "$path"
+            git check-ignore -v "$path"
+          done
+
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
