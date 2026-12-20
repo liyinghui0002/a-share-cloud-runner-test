@@ -108,7 +108,7 @@ jobs:
               ;;
             standalone-unit-runner-entrypoint)
               SOURCE_REF="gpt/standalone-unit-runner-entrypoint-20261221"
-              EXPECTED_SHA="a31ba8f5625738180ac8440b01230d24544e1b49"
+              EXPECTED_SHA="89a17f700e0b782841dd4c3be410b75626887c1d"
               FOCUSED_PATTERN="test_runtime_unit_run.py"
               ;;
             *)
