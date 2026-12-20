@@ -1,6 +1,11 @@
 name: GPT exact-source validation for PR34 PR70 PR38
 
 on:
+  push:
+    branches:
+      - gpt/add-exact-sha-validation-pr34-70-38-20261220
+    paths:
+      - .github/validation-trigger.txt
   workflow_dispatch:
     inputs:
       source_case:
@@ -17,12 +22,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: gpt-exact-source-validation-${{ inputs.source_case }}
+  group: gpt-exact-source-validation-${{ github.event_name == 'push' && github.sha || inputs.source_case }}
   cancel-in-progress: false
 
 jobs:
   validate:
-    if: github.ref == 'refs/heads/main' && github.actor == 'liyinghui0002'
+    if: github.actor == 'liyinghui0002' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/gpt/add-exact-sha-validation-pr34-70-38-20261220')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -38,7 +43,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          case "${{ inputs.source_case }}" in
+          SOURCE_CASE="${{ inputs.source_case }}"
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            SOURCE_CASE="$(cat .github/validation-trigger.txt)"
+          fi
+          case "$SOURCE_CASE" in
             pr34-observation-isolation)
               SOURCE_REF="gpt/ashare-full-mainline-integration-20261219"
               EXPECTED_SHA="f64ad9c1a86879e108897c6ac9da5b15201a949c"
@@ -60,6 +69,7 @@ jobs:
               ;;
           esac
           {
+            echo "source_case=$SOURCE_CASE"
             echo "source_ref=$SOURCE_REF"
             echo "expected_sha=$EXPECTED_SHA"
             echo "focused_pattern=$FOCUSED_PATTERN"
@@ -90,7 +100,7 @@ jobs:
           test "$ACTUAL_SHA" = "${{ steps.source.outputs.expected_sha }}"
           {
             echo "### Exact private source"
-            echo "- Case: ${{ inputs.source_case }}"
+            echo "- Case: ${{ steps.source.outputs.source_case }}"
             echo "- Ref: ${{ steps.source.outputs.source_ref }}"
             echo "- Expected SHA: ${{ steps.source.outputs.expected_sha }}"
             echo "- Checked-out SHA: $ACTUAL_SHA"
@@ -144,7 +154,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gpt-exact-source-${{ inputs.source_case }}-${{ github.run_id }}
+          name: gpt-exact-source-${{ steps.source.outputs.source_case }}-${{ github.run_id }}
           path: |
             private-source/focused.log
             private-source/full-suite.log
