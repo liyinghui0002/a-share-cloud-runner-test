@@ -1,0 +1,39 @@
+name: public-cloudops-queue-validation
+
+on:
+  pull_request:
+    paths:
+      - "runner.sh"
+      - "execute-task.sh"
+      - "task-types/**"
+      - "tasks/**"
+      - "tests/public-queue-runner.test.sh"
+      - ".github/workflows/public-cloudops-queue-validation.yml"
+  push:
+    branches:
+      - "gpt/cloudops-public-queue-runtime-20261220"
+    paths:
+      - "runner.sh"
+      - "execute-task.sh"
+      - "task-types/**"
+      - "tasks/**"
+      - "tests/public-queue-runner.test.sh"
+      - ".github/workflows/public-cloudops-queue-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax validation
+        run: |
+          bash -n runner.sh
+          bash -n execute-task.sh
+          for file in task-types/*.sh tests/public-queue-runner.test.sh; do bash -n "$file"; done
+          python3 -m py_compile scripts/cloud-vault-poller.py scripts/publish-cloud-vault-heartbeat.py
+      - name: Public task schema and executor regression
+        run: bash tests/public-queue-runner.test.sh
