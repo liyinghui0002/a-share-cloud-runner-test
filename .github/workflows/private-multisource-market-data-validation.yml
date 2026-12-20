@@ -3,7 +3,7 @@ name: private-multisource-market-data-validation
 on:
   push:
     branches:
-      - gpt/validate-multisource-family-capacity-20261220
+      - gpt/validate-provider-family-key-guard-20261220
 
 permissions:
   contents: read
@@ -38,7 +38,7 @@ jobs:
       - name: Fetch and verify exact private source SHA
         shell: bash
         env:
-          EXPECTED_PRIVATE_SHA: d85d4e04448acf678f8aa1f66d31cd7a6578ada1
+          EXPECTED_PRIVATE_SHA: ecc7de27995c882396a97a34aa9e488c2f50bca9
           SOURCE_REF: gpt/multisource-family-capacity-isolation-20261220
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
