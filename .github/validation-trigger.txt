@@ -1,1 +1,2 @@
 pr34-observation-isolation
+# retry after correcting non-empty malformed-kind fixture
