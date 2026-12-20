@@ -1,0 +1,67 @@
+name: CloudOps deployment hardening static validation
+
+on:
+  push:
+    branches:
+      - gpt/cloudops-deploy-hardening-validation-20261220
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: liyinghui0002/cloudops-control
+          ref: gpt/cloudops-heartbeat-deploy-preflight-20261220
+          path: private-source
+          ssh-key: ${{ secrets.CLOUDOPS_CONTROL_READONLY_KEY }}
+          persist-credentials: false
+      - name: Verify exact private source SHA
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          actual="$(git rev-parse HEAD)"
+          expected="b6489a148d15fb97a3b562f87d68008494974bc3"
+          test "$actual" = "$expected"
+          echo "Exact private source SHA verified."
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: YAML workflow syntax
+        working-directory: private-source
+        run: |
+          ruby -e 'require "yaml"; ARGV.each { |f| YAML.load_file(f) }' .github/workflows/deploy-heartbeat-collector.yml .github/workflows/cloudflare-credential-preflight.yml
+      - name: Bash and Python syntax
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          bash -n runner.sh
+          bash -n scripts/publish-heartbeat.sh
+          python3 -m py_compile scripts/publish-cloud-vault-heartbeat.py scripts/cloud-vault-poller.py
+      - name: Worker and Runner regressions
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          node --test tests/heartbeat-worker.test.mjs
+          python3 -m unittest discover -s tests -p 'test_cloud_vault_poller.py' -v
+          python3 -m unittest discover -s tests -p 'test_cloud_vault_heartbeat.py' -v
+          bash tests/publisher.test.sh
+          bash tests/runner-heartbeat.test.sh
+          bash tests/runner-single-instance.test.sh
+      - name: Deployment safety assertions
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          grep -q 'CF_API_TOKEN_ROTATED' .github/workflows/deploy-heartbeat-collector.yml
+          grep -q 'environment: cloudflare-production' .github/workflows/deploy-heartbeat-collector.yml
+          grep -q 'confirm_production_deploy' .github/workflows/deploy-heartbeat-collector.yml
+          grep -q 'PREFLIGHT=PASS; no deployment attempted.' .github/workflows/cloudflare-credential-preflight.yml
+          ! grep -q 'CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}' .github/workflows/deploy-heartbeat-collector.yml
+          echo "Deployment guard and rotated-token assertions passed."
