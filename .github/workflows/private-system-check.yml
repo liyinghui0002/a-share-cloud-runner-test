@@ -96,6 +96,7 @@ on:
         type: choice
         options:
           - work/strategy-feature-framework-20261216
+          - gpt/fix-multihorizon-untrusted-leads-20261220
           - main
       run_provider_smoke:
         description: "Run bounded live-source connectivity smoke test"
@@ -151,7 +152,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$SOURCE_REF" in
-            main|work/strategy-feature-framework-20261216) ;;
+            main|work/strategy-feature-framework-20261216|gpt/fix-multihorizon-untrusted-leads-20261220) ;;
             *) echo "Rejected unapproved private source ref"; exit 1 ;;
           esac
           git clone --depth 1 --branch "$SOURCE_REF" git@github.com:liyinghui0002/a-share-independent-system.git private-source
