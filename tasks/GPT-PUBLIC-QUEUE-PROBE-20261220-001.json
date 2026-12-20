@@ -1,0 +1,8 @@
+{
+  "task_id": "GPT-PUBLIC-QUEUE-PROBE-20261220-001",
+  "task_type": "public_queue_probe",
+  "params": {},
+  "timeout_seconds": 30,
+  "created_at": "2026-12-20T10:05:00Z",
+  "idempotency_key": "gpt-public-queue-probe-20261220-001"
+}
