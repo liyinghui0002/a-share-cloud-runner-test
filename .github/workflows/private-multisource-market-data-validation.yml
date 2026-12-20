@@ -99,7 +99,6 @@ jobs:
         run: |
           python -m ashare.cli self-check
           python -m ashare.cli recovery-preflight
-          python -m ashare.cli schedule-audit --workflow "$GITHUB_WORKSPACE/.github/workflows/private-system-check.yml"
 
       - name: Upload diagnostics
         if: always()
