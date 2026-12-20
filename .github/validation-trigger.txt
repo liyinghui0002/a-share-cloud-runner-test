@@ -1,2 +1,2 @@
-pr76-session-worker-t-only
-# Retry exact private source SHA 4becd6ff2d4ddd253a97631081069650ce713243 after adding the missing unittest.mock.patch import; prior failure Run 50600441305 preserved.
+pr96-parser-and-missed-curve-lineage
+# Exact source: private PR #96 HEAD ce47fe78707bfd09587c5cd2ce00e77bec20b1dc; validation-only, no production runtime.
