@@ -103,7 +103,7 @@ jobs:
           missing = report.get("missing_job_triggers", [])
           print(f"schedule-audit advisory status={status}; missing_job_triggers={len(missing)}")
           with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a") as summary:
-              summary.write(f"\n- Schedule audit advisory status: {status}; missing job triggers: {len(missing)}; command exit: {schedule_rc}. This does not gate the multi-horizon T code slice.\n")
+              command_rc = int(__import__("os").environ["schedule_rc"])\n              summary.write(f"\n- Schedule audit advisory status: {status}; missing job triggers: {len(missing)}; command exit: {command_rc}. This does not gate the multi-horizon T code slice.\n")
           PY
           cat schedule-audit.json >> "$GITHUB_STEP_SUMMARY"
 
