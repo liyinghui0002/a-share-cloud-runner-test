@@ -1,0 +1,107 @@
+name: private-combined-pr55-validation
+
+on:
+  push:
+    branches:
+      - gpt/validate-combined-pr55-20261220
+
+permissions:
+  contents: read
+
+concurrency:
+  group: private-combined-pr55-validation
+  cancel-in-progress: false
+
+jobs:
+  exact-source-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout runner workflow source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure read-only private repository access
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing read-only private deploy key"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Fetch and verify exact combined source SHA
+        shell: bash
+        env:
+          EXPECTED_PRIVATE_SHA: 5521b5d660cfe31ac3d6b9879184c207bb79a01a
+          SOURCE_REF: gpt/combined-pr48-pr51-integration-20261220
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git init private-source
+          git -C private-source remote add origin git@github.com:liyinghui0002/a-share-independent-system.git
+          git -C private-source fetch --no-tags --depth=1 origin "$EXPECTED_PRIVATE_SHA"
+          git -C private-source checkout --detach "$EXPECTED_PRIVATE_SHA"
+          ACTUAL_SHA="$(git -C private-source rev-parse HEAD)"
+          test "$ACTUAL_SHA" = "$EXPECTED_PRIVATE_SHA"
+          test -f private-source/README.md
+          test -f private-source/requirements.txt
+          echo "PRIVATE_SOURCE_SHA=$ACTUAL_SHA" >> "$GITHUB_ENV"
+          echo "### Exact combined private source" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Source ref: $SOURCE_REF" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Exact SHA: $ACTUAL_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: private-source/requirements.txt
+
+      - name: Install dependencies
+        working-directory: private-source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Compile integrated modules
+        working-directory: private-source
+        run: |
+          python -m py_compile ashare/composite_review.py ashare/runtime.py
+          python -m py_compile ashare/strategies.py ashare/business_handoff.py
+
+      - name: Run focused composite review tests
+        working-directory: private-source
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests -p "test_composite_review.py" -v 2>&1 | tee unittest.log
+
+      - name: Run focused Candidate-T malformed-record and lifecycle tests
+        working-directory: private-source
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests -p "test_t_observation_runtime.py" -v 2>&1 | tee -a unittest.log
+
+      - name: Run full deterministic suite
+        working-directory: private-source
+        run: |
+          set -o pipefail
+          python -W error::ResourceWarning -m unittest discover -s tests -v 2>&1 | tee -a unittest.log
+
+      - name: Run offline self-check, recovery preflight and schedule audit
+        working-directory: private-source
+        run: |
+          python -m ashare.cli self-check
+          python -m ashare.cli recovery-preflight
+          python -m ashare.cli schedule-audit --workflow "$GITHUB_WORKSPACE/.github/workflows/private-system-check.yml"
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: combined-pr55-validation
+          path: private-source/unittest.log
+          if-no-files-found: warn
