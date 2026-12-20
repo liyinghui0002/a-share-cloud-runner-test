@@ -155,7 +155,7 @@ jobs:
           case "$SOURCE_REF" in
             main|work/strategy-feature-framework-20261216) ;;
             gpt/composite-capital-factor-coverage-20261220)
-              EXPECTED_PRIVATE_SHA="51ba30c64c0bb26b68172d8c381c39ba19b79e83"
+              EXPECTED_PRIVATE_SHA="a0942b09cbdcf7e483e3b2482d67f22502de67b2"
               ;;
             *) echo "Rejected unapproved private source ref"; exit 1 ;;
           esac
