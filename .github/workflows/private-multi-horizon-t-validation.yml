@@ -88,7 +88,7 @@ jobs:
           python -m ashare.cli recovery-preflight
           python -m ashare.cli unit-check
           python -m ashare.cli self-check
-          python -m ashare.cli schedule-audit
+          python -m ashare.cli schedule-audit --workflow ../.github/workflows/ashare-runtime.yml
 
       - name: Remove SSH material
         if: always()
