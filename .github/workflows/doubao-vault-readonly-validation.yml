@@ -1,4 +1,5 @@
 name: doubao-vault-readonly-validation
+# Revalidate the latest private-source Worker-map preparation and token metadata GET checks.
 
 on:
   push:
