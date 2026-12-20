@@ -38,7 +38,7 @@ jobs:
       - name: Fetch and verify exact PR70 source SHA
         shell: bash
         env:
-          EXPECTED_PRIVATE_SHA: 2fc05145382f9516a14ad6e81adeab6fd705a66e
+          EXPECTED_PRIVATE_SHA: 36acfa2d1cd15e69eb979e9c3e84cf467eaf69d6
           SOURCE_REF: gpt/add-missed-curve-pit-outcome-producer-20261220
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
