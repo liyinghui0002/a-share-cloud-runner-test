@@ -84,7 +84,18 @@ jobs:
           fi
           scopes="$(jq -r '[.result.policies[]?.permission_groups[]?.name] | unique | join(", ")' /tmp/cf-verify.json)"
           echo "Cloudflare token verification: active"
-          echo "Cloudflare token permission groups: $scopes"
+          echo "Cloudflare token permission groups from verify response: ${scopes:-not returned}"
+          token_id="$(jq -r '.result.id // empty' /tmp/cf-verify.json)"
+          if [[ -n "$token_id" ]]; then
+            token_detail_code="$(curl --silent --show-error --output /tmp/cf-token-detail.json --write-out '%{http_code}' --request GET "https://api.cloudflare.com/client/v4/user/tokens/$token_id" --header "Authorization: Bearer $CF_API_TOKEN")"
+            echo "Cloudflare token detail endpoint HTTP: $token_detail_code"
+            if [[ "$token_detail_code" == "200" ]] && jq -e '.success == true' /tmp/cf-token-detail.json >/dev/null; then
+              detail_scopes="$(jq -r '[.result.policies[]?.permission_groups[]?.name] | unique | join(", ")' /tmp/cf-token-detail.json)"
+              echo "Cloudflare token detail permission groups: ${detail_scopes:-not returned}"
+            fi
+          else
+            echo "Cloudflare token verify response did not include a token ID; no broader token listing attempted."
+          fi
           workers_code="$(curl --silent --show-error --output /tmp/cf-workers.json --write-out '%{http_code}' \
             --request GET "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/workers/scripts?per_page=100" \
             --header "Authorization: Bearer $CF_API_TOKEN")"
