@@ -92,6 +92,7 @@ jobs:
           python -m ashare.cli schedule-audit --workflow ../.github/workflows/ashare-runtime.yml > schedule-audit.json 2>&1
           schedule_rc=$?
           set -e
+          export schedule_rc
           python - <<'PY'
           import json
           from pathlib import Path
