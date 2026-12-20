@@ -61,6 +61,10 @@ fi
 
 INSTANCE_ID="$(printf '%s-%s-%s' "$(hostname)" "$$" "$(date +%s)" | sha256sum | cut -c1-12)"
 PROCESS_STARTED_AT="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+# Child Cloud Vault pollers must publish the parent Runner process identity,
+# not invent a fresh process start timestamp for every short-lived poll.
+export CLOUDOPS_RUNNER_INSTANCE_ID="$INSTANCE_ID"
+export CLOUDOPS_RUNNER_PROCESS_STARTED_AT="$PROCESS_STARTED_AT"
 LAST_ERROR_CODE="none"
 CURRENT_TASK_ID="none"
 LAST_POLL_AT="never"
@@ -140,7 +144,7 @@ PY
 # The child only writes heartbeat/outbox state; it never touches the task queue.
 run_task_with_heartbeat() {
   local task_file="$1" log_file="$2"
-  bash "$REPO/execute-task.sh" "$task_file" "$REPO" >>"$log_file" 2>&1 &
+  "$REPO/execute-task.sh" "$task_file" "$REPO" >>"$log_file" 2>&1 &
   local task_pid=$!
   (
     while kill -0 "$task_pid" 2>/dev/null; do
