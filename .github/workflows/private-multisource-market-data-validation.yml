@@ -79,7 +79,7 @@ jobs:
         working-directory: private-source
         run: |
           set -o pipefail
-          python -m unittest discover -s tests -p "test_multi_source_market_data.py" -v 2>&1 | tee private-source/unittest.log
+          python -m unittest discover -s tests -p "test_multi_source_market_data.py" -v 2>&1 | tee unittest.log
 
       - name: Run focused discovery and capture gateway tests
         working-directory: private-source
