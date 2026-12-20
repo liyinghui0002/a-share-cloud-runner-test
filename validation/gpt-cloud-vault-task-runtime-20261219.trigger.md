@@ -48,3 +48,5 @@ Latest full source after OAuth metadata, Access error challenge and custom issue
 Correct expected source pin after branch-head reconciliation: 8fcb28872c5cdab53f0fd90882bb4f74e4cdc26b
 
 OAuth challenge helper fix exact source: 0b2ae0a32a6cd7288c2f7472fff9b86f3288eeb5
+
+Latest source corrects OAuth challenge test to use tools/call and the actual vault.test fixture origin: 2af5181cd8189065c7fc0cca7f8158dd6f0b3d35
