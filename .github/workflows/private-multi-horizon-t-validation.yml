@@ -37,7 +37,7 @@ jobs:
 
       - name: Fetch and verify exact private source
         env:
-          EXPECTED_PRIVATE_SHA: e9702a8b837a8172c257a53552a95b9cfe424c17
+          EXPECTED_PRIVATE_SHA: 6c6a2bc29cb51c5ac27ec185d8eb6ca2b9426833
           SOURCE_REF: gpt/multi-horizon-t-ideas-1d-1w-1m-20261220
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         shell: bash
