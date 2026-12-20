@@ -36,20 +36,41 @@ def build_payload(event: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("heartbeat_timezone_missing")
     if not isinstance(queue, dict):
         raise ValueError("queue_invalid")
+    queue_counts_available = event.get("queue_counts_available", True)
+    if not isinstance(queue_counts_available, bool):
+        raise ValueError("queue_counts_availability_invalid")
     counts = {}
+    has_unavailable_count = False
     for key in ("pending", "done", "failed"):
         value = queue.get(key)
+        if value is None:
+            if queue_counts_available:
+                raise ValueError("queue_count_invalid")
+            has_unavailable_count = True
+            counts[key] = None
+            continue
         if isinstance(value, bool) or not isinstance(value, int) or value < 0:
             raise ValueError("queue_count_invalid")
         counts[key] = value
     current_task = event.get("current_task_id", "none")
     last_error = event.get("last_error_code", "none")
+    if not isinstance(last_error, str) or len(last_error) > 64:
+        raise ValueError("last_error_code_invalid")
+    queue_scope = event.get("queue_counts_scope", "local_git_queue")
+    if queue_scope != "local_git_queue":
+        raise ValueError("queue_counts_scope_invalid")
+    if not queue_counts_available and (
+        not has_unavailable_count or last_error != "queue_count_unavailable"
+    ):
+        raise ValueError("queue_count_unavailable_marker_invalid")
     status = "working" if current_task != "none" else ("idle" if last_error == "none" else "online")
     detail = compact_json({
         "instance_id": instance_id,
         "queue": counts,
+        "queue_counts_available": queue_counts_available,
+        "queue_counts_scope": queue_scope,
         "current_task_id": str(current_task)[:128],
-        "last_error_code": str(last_error)[:64],
+        "last_error_code": last_error,
         "last_poll_at": str(event.get("last_poll_at", ""))[:40],
         "process_started_at": str(event.get("process_started_at", ""))[:40],
     }).decode("utf-8")
