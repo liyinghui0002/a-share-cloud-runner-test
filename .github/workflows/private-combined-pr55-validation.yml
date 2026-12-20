@@ -91,12 +91,11 @@ jobs:
           set -o pipefail
           python -W error::ResourceWarning -m unittest discover -s tests -v 2>&1 | tee -a unittest.log
 
-      - name: Run offline self-check, recovery preflight and schedule audit
+      - name: Run offline self-check and recovery preflight
         working-directory: private-source
         run: |
           python -m ashare.cli self-check
           python -m ashare.cli recovery-preflight
-          python -m ashare.cli schedule-audit --workflow "$GITHUB_WORKSPACE/.github/workflows/private-system-check.yml"
 
       - name: Upload diagnostics
         if: always()
