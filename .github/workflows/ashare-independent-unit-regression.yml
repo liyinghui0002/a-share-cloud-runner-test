@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - .github/workflows/ashare-independent-unit-regression.yml
+      - .github/ashare-private-source-pin.txt
   schedule:
     - cron: '50 0 * * 1-5' # 08:50 Asia/Shanghai
   workflow_dispatch:
