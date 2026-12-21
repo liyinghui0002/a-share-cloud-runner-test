@@ -192,6 +192,7 @@ jobs:
             private-source/data/evidence_bus.jsonl
             private-source/data/company_history_heartbeat.jsonl
             private-source/data/monthly_review_archive.jsonl
+            private-source/data/snapshots
           key: ashare-run-ledger-
           restore-keys: ashare-run-ledger-
       - name: Install dependencies and run remaining configured schedule units
@@ -213,7 +214,7 @@ jobs:
           done
           exit "$failed"
       - name: Save shared research and task ledgers
-        if: always() && hashFiles('private-source/data/run_ledger.jsonl') != ''
+        if: always() && hashFiles('private-source/data/run_ledger.jsonl', 'private-source/data/snapshots/**/*.json') != ''
         uses: actions/cache/save@v4
         with:
           path: |
@@ -222,6 +223,7 @@ jobs:
             private-source/data/evidence_bus.jsonl
             private-source/data/company_history_heartbeat.jsonl
             private-source/data/monthly_review_archive.jsonl
+            private-source/data/snapshots
           key: ashare-run-ledger-manual-${{ github.run_id }}
       - if: always()
         run: rm -f ~/.ssh/id_ed25519
