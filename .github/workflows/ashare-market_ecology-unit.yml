@@ -1,10 +1,6 @@
 name: A-share market_ecology independent unit
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - .github/workflows/ashare-market_ecology-unit.yml
   schedule:
     - cron: '7 2 * * 1-5'
     - cron: '23 6 * * 1-5'
