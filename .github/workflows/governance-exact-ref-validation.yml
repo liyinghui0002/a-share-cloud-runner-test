@@ -110,6 +110,28 @@ jobs:
         working-directory: private-source
         run: python -m unittest discover -s tests -p "test_gpt_learning_archive.py" -v
 
+      - name: Run global GPT periodic review and append-only archive tests
+        if: always() && steps.source.outcome == 'success' && steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96'
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_review.py" -v
+
+      - name: Validate manual-only global GPT review archive workflow
+        if: always() && steps.source.outcome == 'success' && steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96'
+        working-directory: private-source
+        run: |
+          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/gpt-learning-review-archive.yml"); puts "GLOBAL_REVIEW_WORKFLOW_YAML=PASS"'
+          python - <<'PY'
+          from pathlib import Path
+          source=Path(".github/workflows/gpt-learning-review-archive.yml").read_text(encoding="utf-8")
+          assert "workflow_dispatch:" in source
+          assert "contents: write" in source
+          assert "git push origin HEAD:main" in source
+          assert "GLOBAL_REVIEW_REMOTE_READBACK=PASS" in source
+          assert "  schedule:" not in source
+          assert "retention-days: 90" in source
+          print("GLOBAL_REVIEW_MANUAL_ARCHIVE_CONTRACT=PASS")
+          PY
+
       - name: Record exact-ref validation receipt
         if: always() && steps.source.outcome == 'success'
         env:
