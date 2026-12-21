@@ -55,6 +55,7 @@ jobs:
           node --check client/agent-bootstrap.mjs
           node --check client/universal-node.mjs
           node --check client/poll-loop.mjs
+          node --check client/lease-renewal-loop.mjs
       - name: Run all Cloud Vault tests
         working-directory: private-source/cloud-vault
         run: |
