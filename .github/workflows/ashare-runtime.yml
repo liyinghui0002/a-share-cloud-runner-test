@@ -26,16 +26,15 @@ on:
         default: false
         type: boolean
   schedule:
-    - cron: '24,26,30,31,38,45 1 * * 1-5'
-    - cron: '5,15,23,30,45 2 * * 1-5'
+    - cron: '24,26,30,38,45 1 * * 1-5'
+    - cron: '15,23,30,45 2 * * 1-5'
     - cron: '0,15 3 * * 1-5'
     - cron: '0 5 * * 1-5'
     - cron: '30 5 * * 1-5'
-    - cron: '0,15,35,45 6 * * 1-5'
+    - cron: '0,15,45 6 * * 1-5'
     - cron: '0 8 * * *'
     - cron: '10 8 * * *'
     - cron: '0 9 * * 5'
-    - cron: '30 9 * * 1-5'
     - cron: '30 23 * * 0'
     - cron: '35 7 * * 5'
     # 08:00 Asia/Shanghai, first calendar day monthly review
