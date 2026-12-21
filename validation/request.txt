@@ -1,4 +1,4 @@
 gpt/global-self-learning-final-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR99
-b35374e5c9eb813ab0edf470a6ddf4287cee1e90
-latest-PR99-head-doc-only-receipt
+d5888f418481c5b43b4ef653c89986c49ecd7a92
+25-cases-25-controls-independent-review-ledger
