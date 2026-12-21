@@ -1,4 +1,4 @@
 gpt/global-self-learning-final-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR99
-45c009bd369a1b0e350084f4b66c886d33f3e95a
-case-review-ledger-first-independent-review-needs-more-evidence
+27c7c2a2f80520a7d4844b5a684e6f0b140235e9
+25-cases-25-controls-review-ledger-real-entry-validation
