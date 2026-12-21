@@ -39,7 +39,7 @@ jobs:
           set -euo pipefail
           git clone --depth 1 --branch gpt/standalone-unit-runner-entrypoint-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
           actual="$(git -C private-source rev-parse HEAD)"
-          expected="c673b37fa62a4d2a1176350ab5192e724cc2c721"
+          expected="4eb30c107ef70f3cefd0c04dfcad14a2c0605523"
           test "$actual" = "$expected" || { echo "Unexpected private source SHA: $actual"; exit 1; }
           echo "PRIVATE_SOURCE_SHA=$actual" >> "$GITHUB_ENV"
           echo "Private source SHA: $actual" >> "$GITHUB_STEP_SUMMARY"
