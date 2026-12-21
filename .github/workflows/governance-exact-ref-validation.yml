@@ -202,6 +202,39 @@ jobs:
           print(f"GLOBAL_MONTH_REVIEW_CASE_COUNT={meta['case_count']}")
           PY
 
+      - name: Create sanitized review artifact smoke manifest
+        id: gpt_artifact_smoke_manifest
+        if: success() && steps.source.outcome == 'success' && steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105'
+        env:
+          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
+        run: |
+          mkdir -p /tmp/gpt-review-artifact-smoke
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          payload = {
+              "kind": "sanitized_gpt_review_artifact_smoke",
+              "source_sha": os.environ["SOURCE_SHA"],
+              "validated_periods": ["week", "month"],
+              "artifact_upload_only": True,
+              "automatic_promotion": False,
+              "contains_case_data": False,
+          }
+          Path("/tmp/gpt-review-artifact-smoke/manifest.json").write_text(
+              json.dumps(payload, sort_keys=True) + "\\n", encoding="utf-8"
+          )
+          print("SANITIZED_REVIEW_ARTIFACT_MANIFEST=PASS")
+          PY
+
+      - name: Upload sanitized review artifact smoke
+        if: success() && steps.gpt_artifact_smoke_manifest.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpt-review-artifact-smoke-${{ github.run_id }}
+          path: /tmp/gpt-review-artifact-smoke/manifest.json
+          retention-days: 1
+          if-no-files-found: error
+
       - name: Record exact-ref validation receipt
         if: always() && steps.source.outcome == 'success'
         env:
