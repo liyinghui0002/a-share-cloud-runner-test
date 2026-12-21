@@ -122,15 +122,16 @@ jobs:
           from pathlib import Path
           rows = [json.loads(line) for line in Path("data/learning_cases.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
           ids = [row["case_id"] for row in rows]
-          assert len(ids) == len(set(ids)) == 27, f"expected 27 unique cases, got {len(ids)} / {len(set(ids))}"
+          assert len(ids) == len(set(ids)) == 28, f"expected 28 unique cases, got {len(ids)} / {len(set(ids))}"
           assert "learn-20261221-gpt-stale-pr-branch-reconciliation" in set(ids)
           assert "learn-20261221-gpt-recurrence-registry-enum-drift" in set(ids)
           assert "learn-20261221-gpt-validation-ref-allowlist-misgrouped" in set(ids)
+          assert "learn-20261221-gpt-private-ci-prestep-unknown-fallback" in set(ids)
           external = [row for row in rows if row.get("source_agent_id")]
           assert len(external) == 6, f"expected six source-attributed external cases, got {len(external)}"
           identities = {row["source_agent_id"] for row in external}
           assert identities == {"doubao-cloud", "xiaoyi-work", "xiaoyi-work-drift-sentinel"}, identities
-          print("LEARNING_CASE_COUNT=27")
+          print("LEARNING_CASE_COUNT=28")
           print("LEARNING_CASE_IDS_UNIQUE=PASS")
           print("NEW_GPT_RECURRENCE_CASE=PASS")
           print("EXTERNAL_SOURCE_CASES=6")
