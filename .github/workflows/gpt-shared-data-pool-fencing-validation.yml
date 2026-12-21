@@ -16,7 +16,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
       SOURCE_REF: gpt/shared-market-data-pool-design-20261221
-      EXPECTED_SOURCE_SHA: d3d010eabe05f4c5157499fcef0c35dd5900e21e
+      EXPECTED_SOURCE_SHA: 0c71317485f80230d2742caf22ccfa847238cd18
       ASHARE_RUN_MODE: validation
       MARKET_DATA_PROVIDER: disabled
     steps:
