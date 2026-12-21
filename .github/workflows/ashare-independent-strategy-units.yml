@@ -1,22 +1,16 @@
-name: A-share independent strategy units
+name: A-share startup bootstrap capture
 
 on:
   push:
     branches: [main]
     paths:
       - .github/workflows/ashare-independent-strategy-units.yml
-  schedule:
-    - cron: '7 2 * * 1-5'   # 10:07 Asia/Shanghai - morning selection (avoid GitHub top-of-hour schedule drops)
-    - cron: '23 6 * * 1-5'  # 14:23 Asia/Shanghai - dynamic market scan
-    - cron: '30 6 * * 1-5'  # 14:30 Asia/Shanghai - closing selection
-    - cron: '10 7 * * 1-5' # 15:10 Asia/Shanghai - close review
 
 permissions:
   contents: read
 
 jobs:
   bootstrap-unit:
-    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
@@ -54,126 +48,28 @@ jobs:
           python-version: '3.11'
           cache: pip
           cache-dependency-path: private-source/requirements.txt
-      - name: Restore legacy history or this unit's isolated state
+      - name: Restore bootstrap state
         uses: actions/cache/restore@v4
         with:
           path: private-source/data
-          key: ashare-unit-bootstrap-309f8a5-${{ github.run_id }}
+          key: ashare-bootstrap-state-${{ github.run_id }}
           restore-keys: |
-            ashare-unit-bootstrap-309f8a5-
-            ashare-run-ledger-
+            ashare-bootstrap-state-
       - name: Install dependencies
         working-directory: private-source
         run: python -m pip install --disable-pip-version-check -r requirements.txt
-      - name: Run independent startup data-capture unit
+      - name: Run only startup bootstrap capture
         working-directory: private-source
         env:
           MARKET_DATA_PROVIDER: akshare
           ASHARE_RUN_MODE: production_shadow
-        run: |
-          set -euo pipefail
-          python -m ashare.cli unit-run --task-id startup_bootstrap_capture --force
-      - name: Save bootstrap unit state
+        run: python -m ashare.cli unit-run --task-id startup_bootstrap_capture --force
+      - name: Save bootstrap state
         if: always() && hashFiles('private-source/data/run_ledger.jsonl') != ''
         uses: actions/cache/save@v4
         with:
           path: private-source/data
-          key: ashare-unit-bootstrap-309f8a5-${{ github.run_id }}
-      - name: Remove SSH material
-        if: always()
-        run: rm -f ~/.ssh/id_ed25519
-
-  strategy-unit:
-    if: github.event_name == 'schedule'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        strategy_id:
-          - leader
-          - catch_up
-          - legacy_leader_revival
-          - latent_setup
-          - market_ecology
-    concurrency:
-      group: ashare-strategy-${{ matrix.strategy_id }}
-      cancel-in-progress: false
-    steps:
-      - name: Checkout runner workflow
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Configure read-only private source access
-        env:
-          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
-        run: |
-          set -euo pipefail
-          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
-          install -m 700 -d ~/.ssh
-          printf '%s\\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
-          chmod 600 ~/.ssh/known_hosts
-      - name: Checkout exact tested private source
-        env:
-          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
-        run: |
-          set -euo pipefail
-          git clone --depth 1 --branch gpt/standalone-unit-runner-entrypoint-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
-          actual="$(git -C private-source rev-parse HEAD)"
-          expected="5db380ed3a084b86db76e355f08890f44f271778"
-          test "$actual" = "$expected" || { echo "Unexpected private source SHA: $actual"; exit 1; }
-          echo "PRIVATE_SOURCE_SHA=$actual" >> "$GITHUB_ENV"
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-          cache: pip
-          cache-dependency-path: private-source/requirements.txt
-      - name: Restore this strategy's isolated history
-        uses: actions/cache/restore@v4
-        with:
-          path: private-source/data
-          key: ashare-unit-${{ matrix.strategy_id }}-309f8a5-${{ github.run_id }}
-          restore-keys: |
-            ashare-unit-${{ matrix.strategy_id }}-309f8a5-
-            ashare-run-ledger-
-      - name: Install dependencies
-        working-directory: private-source
-        run: python -m pip install --disable-pip-version-check -r requirements.txt
-      - name: Resolve this schedule's single task
-        id: task
-        env:
-          SCHEDULE_CRON: ${{ github.event.schedule }}
-        run: |
-          set -euo pipefail
-          case "$SCHEDULE_CRON" in
-            '7 2 * * 1-5') task_id=morning_stock_selection ;;
-            '23 6 * * 1-5') task_id=dynamic_market_scan ;;
-            '30 6 * * 1-5') task_id=closing_candidate_selection ;;
-            '10 7 * * 1-5') task_id=close_review_and_signal_archive ;;
-            *) echo "Unknown schedule event: $SCHEDULE_CRON"; exit 1 ;;
-          esac
-          echo "task_id=$task_id" >> "$GITHUB_OUTPUT"
-          echo "Independent strategy: ${{ matrix.strategy_id }}"
-          echo "Single task: $task_id"
-      - name: Run exactly one strategy unit
-        working-directory: private-source
-        env:
-          MARKET_DATA_PROVIDER: akshare
-          ASHARE_RUN_MODE: production_shadow
-          STRATEGY_ID: ${{ matrix.strategy_id }}
-          TASK_ID: ${{ steps.task.outputs.task_id }}
-        run: |
-          set -euo pipefail
-          python -m ashare.cli unit-run --task-id "$TASK_ID" --strategy-id "$STRATEGY_ID" --force
-      - name: Save only this strategy's state
-        if: always() && hashFiles('private-source/data/run_ledger.jsonl') != ''
-        uses: actions/cache/save@v4
-        with:
-          path: private-source/data
-          key: ashare-unit-${{ matrix.strategy_id }}-309f8a5-${{ github.run_id }}
+          key: ashare-bootstrap-state-${{ github.run_id }}
       - name: Remove SSH material
         if: always()
         run: rm -f ~/.ssh/id_ed25519
