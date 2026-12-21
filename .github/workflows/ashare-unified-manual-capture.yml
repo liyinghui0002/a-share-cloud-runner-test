@@ -149,6 +149,163 @@ jobs:
       - if: always()
         run: rm -f ~/.ssh/id_ed25519
 
+
+  model-provider-healthcheck:
+    if: inputs.confirm_run == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure read-only private source access
+        env:
+          DEPLOY_KEY: \${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout advisory-enabled source revision
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch gpt/enable-free-llm-advisory-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          actual="$(git -C private-source rev-parse HEAD)"
+          expected="af26b43eb9db05c82eb804f5b47790c49c05945e"
+          test "$actual" = "$expected"
+          echo "PRIVATE_SOURCE_SHA=$actual"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install source dependencies
+        working-directory: private-source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Check SiliconFlow secret presence and make one bounded free healthcheck
+        working-directory: private-source
+        env:
+          SILICONFLOW_API_KEY: \${{ secrets.SILICONFLOW_API_KEY }}
+          SF_BASE_URL: https://api.siliconflow.cn/v1
+          SF_MODEL: THUDM/GLM-Z1-9B-0414
+        run: |
+          set +e
+          python -m ashare.cli llm-healthcheck --provider siliconflow > /tmp/llm-health.json
+          rc=$?
+          set -e
+          python - <<'PY'
+          import json, os
+          try:
+              r=json.load(open("/tmp/llm-health.json",encoding="utf-8"))
+          except Exception:
+              print("PROVIDER_STATUS=healthcheck_output_unavailable")
+              raise SystemExit(0)
+          print("PROVIDER=siliconflow")
+          print("SECRET_PRESENT="+str(bool(os.getenv("SILICONFLOW_API_KEY"))).lower())
+          print("STATUS="+str(r.get("status")))
+          print("HTTP_STATUS="+str(r.get("http_status")))
+          print("MODEL="+str(r.get("model")))
+          print("LATENCY_MS="+str(r.get("latency_ms")))
+          print("HEALTHCHECK="+str(r.get("healthcheck")))
+          PY
+          echo "Healthcheck exit code=$rc (this job is observational and does not gate selection/T jobs)."
+      - if: always()
+        run: rm -f ~/.ssh/id_ed25519
+
+  model-advisory-shadow:
+    if: inputs.confirm_run == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        strategy_id: [leader, catch_up, legacy_leader_revival, latent_setup, market_ecology]
+    concurrency:
+      group: ashare-model-advisory-\${{ matrix.strategy_id }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure read-only private source access
+        env:
+          DEPLOY_KEY: \${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout advisory-enabled source revision
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch gpt/enable-free-llm-advisory-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          actual="$(git -C private-source rev-parse HEAD)"
+          expected="af26b43eb9db05c82eb804f5b47790c49c05945e"
+          test "$actual" = "$expected"
+          echo "PRIVATE_SOURCE_SHA=$actual"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install source dependencies
+        working-directory: private-source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Run this strategy with a non-blocking SiliconFlow advisory
+        working-directory: private-source
+        env:
+          MARKET_DATA_PROVIDER: akshare
+          ASHARE_RUN_MODE: production_shadow
+          ASHARE_LLM_ADVISORY_ENABLED: "true"
+          ASHARE_LLM_ADVISORY_PROVIDER: siliconflow
+          SILICONFLOW_API_KEY: \${{ secrets.SILICONFLOW_API_KEY }}
+          SF_BASE_URL: https://api.siliconflow.cn/v1
+          SF_MODEL: THUDM/GLM-Z1-9B-0414
+          STRATEGY_ID: \${{ matrix.strategy_id }}
+        run: |
+          set +e
+          python -m ashare.cli unit-run --task-id morning_stock_selection --strategy-id "$STRATEGY_ID" --force > /tmp/strategy-result.json 2>&1
+          rc=$?
+          set -e
+          python - <<'PY'
+          import json, os
+          try:
+              root=json.load(open("/tmp/strategy-result.json",encoding="utf-8"))
+          except Exception:
+              print("STRATEGY_ID="+str(os.getenv("STRATEGY_ID")))
+              print("ADVISORY_STATUS=unit_result_unavailable")
+              raise SystemExit(0)
+          found=[]
+          def walk(x):
+              if isinstance(x,dict):
+                  if isinstance(x.get("llm_research_advisory"),dict):
+                      found.append(x["llm_research_advisory"])
+                  for v in x.values(): walk(v)
+              elif isinstance(x,list):
+                  for v in x: walk(v)
+          walk(root)
+          print("STRATEGY_ID="+str(os.getenv("STRATEGY_ID")))
+          print("SECRET_PRESENT="+str(bool(os.getenv("SILICONFLOW_API_KEY"))).lower())
+          print("ADVISORY_RECORDS="+str(len(found)))
+          for r in found:
+              print("ADVISORY_STATUS="+str(r.get("status")))
+              print("ADVISORY_PROVIDER="+str(r.get("provider")))
+              print("ADVISORY_MODEL="+str(r.get("model")))
+              print("ADVISORY_LATENCY_MS="+str(r.get("latency_ms")))
+              print("ADVISORY_INPUT_SYMBOLS="+str(len(r.get("input_symbols") or [])))
+              print("ADVISORY_SCORE_MUTATION="+str(r.get("strategy_score_mutation")))
+          PY
+          exit "$rc"
+      - if: always()
+        run: rm -f ~/.ssh/id_ed25519
+
+
   other-scheduled-units:
     if: inputs.confirm_run == true
     runs-on: ubuntu-latest
