@@ -1,0 +1,71 @@
+name: A-share run-artifact identity isolation validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/ashare-artifact-identity-isolation.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-exact-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout public validation runner
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure read-only private source access
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Checkout exact isolated private source
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch gpt/run-artifact-identity-isolation-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          actual="$(git -C private-source rev-parse HEAD)"
+          expected="c629337d3aef2be4a18da97c9532aa42b27b2414"
+          test "$actual" = "$expected" || { echo "Unexpected private source SHA: $actual"; exit 1; }
+          echo "Private source SHA: $actual" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        working-directory: private-source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Run focused artifact identity regression
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p 'test_run_artifact_identity.py' -v
+
+      - name: Run full deterministic suite
+        working-directory: private-source
+        run: python -m unittest discover -s tests -v
+
+      - name: Verify CLI and independent-unit contract
+        working-directory: private-source
+        run: |
+          python -m ashare.cli self-check
+          python -m ashare.cli unit-check
+
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
