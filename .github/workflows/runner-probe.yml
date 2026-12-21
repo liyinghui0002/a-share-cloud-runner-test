@@ -54,7 +54,7 @@ jobs:
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
-          git clone --depth 1 --branch gpt/learning-sandbox-iterative-problem-solving-20261220 git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          git clone --depth 1 --branch gpt/learning-doubao-iterative-problem-solving-20261220 git@github.com:liyinghui0002/a-share-independent-system.git private-source
           actual="$(git -C private-source rev-parse HEAD)"
           echo "PRIVATE_SOURCE_SHA=$actual"
           test "$actual" = "d1cc7a11a35c055d322a2da83d3b650f948865a8"
