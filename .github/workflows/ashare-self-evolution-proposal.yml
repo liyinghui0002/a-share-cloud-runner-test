@@ -6,12 +6,33 @@ on:
     # Historical self-evolution-specific time was not recovered; review before merge.
     - cron: '50 7 * * 5'
   workflow_dispatch:
+  push:
+    branches: [gpt/ashare-self-evolution-independent-unit-20261221]
 
 permissions:
   contents: read
 
 jobs:
+  workflow-static-validation:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse workflow YAML and assert critical contract
+        run: |
+          set -euo pipefail
+          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/ashare-self-evolution-proposal.yml"); puts "YAML_PARSE=PASS"'
+          grep -Fq "cron: '50 7 * * 5'" .github/workflows/ashare-self-evolution-proposal.yml
+          grep -Fq 'python -m ashare.cli evolution-propose' .github/workflows/ashare-self-evolution-proposal.yml
+          grep -Fq 'ashare-state-self-evolution-' .github/workflows/ashare-self-evolution-proposal.yml
+          if grep -Fq '\\${{' .github/workflows/ashare-self-evolution-proposal.yml; then
+            echo 'ESCAPED_GITHUB_EXPRESSION=FAIL'
+            exit 1
+          fi
+          echo 'CRITICAL_WORKFLOW_CONTRACT=PASS'
+
   self-evolution-proposal:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
