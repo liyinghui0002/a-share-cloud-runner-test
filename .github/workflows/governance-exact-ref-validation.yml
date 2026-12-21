@@ -139,6 +139,12 @@ jobs:
           print("GLOBAL_REVIEW_MANUAL_ARCHIVE_CONTRACT=PASS")
           PY
 
+      - name: Run independent GPT case-review ledger tests
+        id: gpt_case_review_tests
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99')
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_case_reviews.py" -v
+
       - name: Record exact-ref validation receipt
         if: always() && steps.source.outcome == 'success'
         env:
@@ -151,6 +157,7 @@ jobs:
           GPT_RECURRENCE_OUTCOME: ${{ steps.gpt_recurrence_tests.outcome }}
           GPT_ARCHIVE_OUTCOME: ${{ steps.gpt_archive_tests.outcome }}
           GPT_REVIEW_OUTCOME: ${{ steps.gpt_review_tests.outcome }}
+          GPT_CASE_REVIEW_OUTCOME: ${{ steps.gpt_case_review_tests.outcome }}
         run: |
           {
             echo "## Exact-ref governance and Cloud Vault validation"
@@ -164,6 +171,7 @@ jobs:
             echo "- GPT recurrence-control tests: $GPT_RECURRENCE_OUTCOME"
             echo "- GPT global archive boundary tests: $GPT_ARCHIVE_OUTCOME"
             echo "- GPT periodic review tests: $GPT_REVIEW_OUTCOME"
+            echo "- GPT independent case-review ledger tests: $GPT_CASE_REVIEW_OUTCOME"
             echo "- Private checkout used the existing read-only deploy key."
             echo "- No source write, merge, deployment, or business workflow execution."
           } >> "$GITHUB_STEP_SUMMARY"
