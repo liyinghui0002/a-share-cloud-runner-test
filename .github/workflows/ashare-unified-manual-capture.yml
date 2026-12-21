@@ -131,7 +131,7 @@ jobs:
           set -u
           python -m pip install --disable-pip-version-check -r requirements.txt || exit 1
           failed=0
-          for task in morning_stock_selection dynamic_market_scan closing_candidate_selection close_review_and_signal_archive; do
+          for task in morning_stock_selection dynamic_market_scan closing_candidate_selection; do
             echo "=== strategy=$STRATEGY_ID task=$task ==="
             if ! python -m ashare.cli unit-run --task-id "$task" --strategy-id "$STRATEGY_ID" --force; then
               echo "UNIT_FAILED strategy=$STRATEGY_ID task=$task" | tee -a "$GITHUB_STEP_SUMMARY"
