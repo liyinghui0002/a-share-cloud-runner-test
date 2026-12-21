@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     concurrency:
-      group: ashare-demon-radar-v2
+      group: ashare-demon-radar-v3
       cancel-in-progress: false
     steps:
       - name: Checkout public runner
@@ -42,7 +42,7 @@ jobs:
           set -euo pipefail
           git clone --depth 1 --branch gpt/standalone-unit-runner-entrypoint-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
           actual="$(git -C private-source rev-parse HEAD)"
-          expected="a17195908bef9b2cbdd282c55c6a105fd1527b30"
+          expected="4e754866d649900d99cb450c2bd8b747fb028f13"
           test "$actual" = "$expected" || { echo "Unexpected private source SHA: $actual"; exit 1; }
           echo "PRIVATE_SOURCE_SHA=$actual" >> "$GITHUB_ENV"
       - name: Set up Python
