@@ -1,4 +1,4 @@
 gpt/global-self-learning-final-20261221
-GPT-SELF-LEARNING-RECURRENCE-PR96
-524838ca736c2126ce04de740039573792dd88eb
-final-current-main-pr99
+GPT-SELF-LEARNING-RECURRENCE-PR99
+bc7ef1487679018ec44dc18143ab88ee23e37314
+pr99-current-main-rebased-exact-head
