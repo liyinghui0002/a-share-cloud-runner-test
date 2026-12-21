@@ -1,7 +1,7 @@
 # Exact-source validation trigger
 # Source: liyinghui0002/ai-cloud-workstation
 # Ref: gpt/peer-network-rebase-lifecycle-20261221
-# Expected SHA: dcfd48803543f41ab580b825a671bd4fd8ee7162
+# Expected SHA: 6be276ebdbe80a6a9592cf6d91ac113bc22a3784
 # Validation-only: no Cloudflare deployment, resource creation, or production API calls.
 # Revalidation requested: 2026-12-21T18:39:00+08:00
 
