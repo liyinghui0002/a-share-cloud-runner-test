@@ -130,7 +130,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: learning-weekly-review-${{ github.run_id }}
-          path: |\n            /tmp/learning_reviews.jsonl\n            /tmp/learning_review_manifest.txt\n          if-no-files-found: error
+          path: |
+            /tmp/learning_reviews.jsonl
+            /tmp/learning_review_manifest.txt
+          if-no-files-found: error
           retention-days: 90
       - name: Remove SSH material
         if: always()
