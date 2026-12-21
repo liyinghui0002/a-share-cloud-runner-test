@@ -53,6 +53,128 @@ jobs:
           key: ashare-state-company-history-daily-heartbeat-${{ github.run_id }}
           restore-keys: |
             ashare-state-company-history-daily-heartbeat-
+      - name: Preserve this unit's state before importing strategy history
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          tar -czf /tmp/company-history-own-data.tgz -C private-source data
+          mkdir -p /tmp/company-history-handoffs
+      - name: Clear prior journal before restoring leader history
+        working-directory: private-source
+        run: rm -f data/research_journal.jsonl
+      - name: Restore leader strategy cache
+        uses: actions/cache/restore@v4
+        with:
+          path: private-source/data
+          key: ashare-state-leader-${{ github.run_id }}-history
+          restore-keys: |
+            ashare-state-leader-
+      - name: Preserve leader history journal
+        working-directory: private-source
+        run: |
+          if [ -f data/research_journal.jsonl ]; then
+            cp data/research_journal.jsonl /tmp/company-history-handoffs/leader.jsonl
+          fi
+      - name: Clear prior journal before restoring catch_up history
+        working-directory: private-source
+        run: rm -f data/research_journal.jsonl
+      - name: Restore catch_up strategy cache
+        uses: actions/cache/restore@v4
+        with:
+          path: private-source/data
+          key: ashare-state-catch_up-${{ github.run_id }}-history
+          restore-keys: |
+            ashare-state-catch_up-
+      - name: Preserve catch_up history journal
+        working-directory: private-source
+        run: |
+          if [ -f data/research_journal.jsonl ]; then
+            cp data/research_journal.jsonl /tmp/company-history-handoffs/catch_up.jsonl
+          fi
+      - name: Clear prior journal before restoring legacy_leader_revival history
+        working-directory: private-source
+        run: rm -f data/research_journal.jsonl
+      - name: Restore legacy_leader_revival strategy cache
+        uses: actions/cache/restore@v4
+        with:
+          path: private-source/data
+          key: ashare-state-legacy_leader_revival-${{ github.run_id }}-history
+          restore-keys: |
+            ashare-state-legacy_leader_revival-
+      - name: Preserve legacy_leader_revival history journal
+        working-directory: private-source
+        run: |
+          if [ -f data/research_journal.jsonl ]; then
+            cp data/research_journal.jsonl /tmp/company-history-handoffs/legacy_leader_revival.jsonl
+          fi
+      - name: Clear prior journal before restoring latent_setup history
+        working-directory: private-source
+        run: rm -f data/research_journal.jsonl
+      - name: Restore latent_setup strategy cache
+        uses: actions/cache/restore@v4
+        with:
+          path: private-source/data
+          key: ashare-state-latent_setup-${{ github.run_id }}-history
+          restore-keys: |
+            ashare-state-latent_setup-
+      - name: Preserve latent_setup history journal
+        working-directory: private-source
+        run: |
+          if [ -f data/research_journal.jsonl ]; then
+            cp data/research_journal.jsonl /tmp/company-history-handoffs/latent_setup.jsonl
+          fi
+      - name: Clear prior journal before restoring market_ecology history
+        working-directory: private-source
+        run: rm -f data/research_journal.jsonl
+      - name: Restore market_ecology strategy cache
+        uses: actions/cache/restore@v4
+        with:
+          path: private-source/data
+          key: ashare-state-market_ecology-${{ github.run_id }}-history
+          restore-keys: |
+            ashare-state-market_ecology-
+      - name: Preserve market_ecology history journal
+        working-directory: private-source
+        run: |
+          if [ -f data/research_journal.jsonl ]; then
+            cp data/research_journal.jsonl /tmp/company-history-handoffs/market_ecology.jsonl
+          fi
+      - name: Restore own state and merge append-only strategy history
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          rm -rf data
+          tar -xzf /tmp/company-history-own-data.tgz -C private-source
+          mkdir -p data/strategy_handoffs
+          cp /tmp/company-history-handoffs/*.jsonl data/strategy_handoffs/ 2>/dev/null || true
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("data")
+          sources = [root / "research_journal.jsonl"] + sorted(
+              (root / "strategy_handoffs").glob("*.jsonl")
+          )
+          merged = {}
+          for source in sources:
+              if not source.exists():
+                  continue
+              for line in source.read_text(encoding="utf-8").splitlines():
+                  row = json.loads(line)
+                  record_id = row.get("record_id")
+                  if not record_id:
+                      continue
+                  previous = merged.get(record_id)
+                  if previous is not None and previous != row:
+                      raise ValueError("conflicting_company_history_record:" + record_id)
+                  merged[record_id] = row
+          target = root / "company_history_research_journal.jsonl"
+          target.write_text(
+              "".join(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\\n"
+                      for row in merged.values()),
+              encoding="utf-8",
+          )
+          print("Company-history source records merged:", len(merged))
+          PY
       - name: Install dependencies
         working-directory: private-source
         run: python -m pip install --disable-pip-version-check -r requirements.txt
@@ -61,6 +183,7 @@ jobs:
         env:
           MARKET_DATA_PROVIDER: akshare
           ASHARE_RUN_MODE: production_shadow
+          ASHARE_RESEARCH_JOURNAL_PATH: data/company_history_research_journal.jsonl
         run: python -m ashare.cli unit-run --task-id company_history_daily_heartbeat --force
       - name: Save only this unit's state
         if: always() && hashFiles('private-source/data/run_ledger.jsonl') != ''
