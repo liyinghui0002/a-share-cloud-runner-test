@@ -25,10 +25,14 @@ jobs:
           grep -Fq "cron: '50 7 * * 5'" .github/workflows/ashare-self-evolution-proposal.yml
           grep -Fq 'python -m ashare.cli evolution-propose' .github/workflows/ashare-self-evolution-proposal.yml
           grep -Fq 'ashare-state-self-evolution-' .github/workflows/ashare-self-evolution-proposal.yml
-          if grep -Fq '\\${{' .github/workflows/ashare-self-evolution-proposal.yml; then
-            echo 'ESCAPED_GITHUB_EXPRESSION=FAIL'
-            exit 1
-          fi
+          python - <<'PY'
+          from pathlib import Path
+          source = Path(".github/workflows/ashare-self-evolution-proposal.yml").read_text(encoding="utf-8")
+          escaped = chr(92) + chr(36) + "{{"
+          if escaped in source:
+              raise SystemExit("ESCAPED_GITHUB_EXPRESSION=FAIL")
+          print("GITHUB_EXPRESSIONS=PASS")
+          PY
           echo 'CRITICAL_WORKFLOW_CONTRACT=PASS'
 
   self-evolution-proposal:
