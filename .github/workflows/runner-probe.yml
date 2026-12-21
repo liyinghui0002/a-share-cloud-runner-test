@@ -60,7 +60,7 @@ jobs:
           git clone --depth 1 --branch gpt/learning-doubao-rebase-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
           actual="$(git -C private-source rev-parse HEAD)"
           echo "PRIVATE_SOURCE_SHA=$actual"
-          test "$actual" = "29a20e94d5139cbfa6b81432812aa2798828139b"
+          test "$actual" = "36fbc119cae97bf65089399c0de0db8ef3fab670"
       - name: Set up source dependencies
         uses: actions/setup-python@v5
         with:
@@ -83,22 +83,29 @@ jobs:
           python - <<'PY'
           import json
           rows=[json.loads(line) for line in open("data/learning_cases.jsonl",encoding="utf-8") if line.strip()]
-          assert len(rows)==21, f"expected 21 learning cases, got {len(rows)}"
-          assert len({row.get("case_id") for row in rows})==21, "learning case IDs are not unique"
+          assert len(rows)==24, f"expected 24 learning cases, got {len(rows)}"
+          assert len({row.get("case_id") for row in rows})==24, "learning case IDs are not unique"
           doubao=[row for row in rows if row.get("source_agent_id")=="doubao-cloud"]
           xiaoyi=[row for row in rows if row.get("source_agent_id")=="xiaoyi-work"]
+          drift=[row for row in rows if row.get("source_agent_id")=="xiaoyi-work-drift-sentinel"]
           assert len(doubao)==1 and doubao[0].get("source_provider")=="Doubao" and doubao[0].get("source_artifact_shas")
           assert len(xiaoyi)==2 and {row.get("source_provider") for row in xiaoyi}=={"Xiaoyi"}
+          assert len(drift)==3 and {row.get("source_provider") for row in drift}=={"Xiaoyi"}
+          assert {row.get("source_model_id") for row in drift}=={"not_recorded"}
           expected={
-            "learn-20261221-xiaoyi-q08-run-due-replay":"6dc93d198d4ab44929fb991c630ad7a6bd7ae1a8",
-            "learn-20261221-xiaoyi-risk-vault-constructor-isolation":"72876ea8ad67240c3f49a72ace8dc018691c92f1",
+            "learn-20261221-xiaoyi-q08-run-due-replay":("xiaoyi-work","6dc93d198d4ab44929fb991c630ad7a6bd7ae1a8"),
+            "learn-20261221-xiaoyi-risk-vault-constructor-isolation":("xiaoyi-work","72876ea8ad67240c3f49a72ace8dc018691c92f1"),
+            "learn-20261221-xiaoyi-drift-sentinel-ths-numeric-parser":("xiaoyi-work-drift-sentinel","4269fd70e508aca84f0206aebf1866de0cbb6fd4"),
+            "learn-20261221-xiaoyi-drift-sentinel-tencent-endpoint-retirement":("xiaoyi-work-drift-sentinel","4269fd70e508aca84f0206aebf1866de0cbb6fd4"),
+            "learn-20261221-xiaoyi-drift-sentinel-smtp465-implicit-tls":("xiaoyi-work-drift-sentinel","db0775c8fdf7a415fb3b1c63267d1a74ee8ccc30"),
           }
-          for case_id, sha in expected.items():
-            match=[row for row in xiaoyi if row.get("case_id")==case_id]
-            assert len(match)==1 and sha in match[0].get("source_artifact_shas",[]), f"missing exact Xiaoyi source for {case_id}"
+          for case_id, (agent_id, sha) in expected.items():
+            match=[row for row in rows if row.get("case_id")==case_id]
+            assert len(match)==1 and match[0].get("source_agent_id")==agent_id and sha in match[0].get("source_artifact_shas",[]), f"missing exact source provenance for {case_id}"
           print("DOUBAO_CASE_PROVENANCE=PASS")
-          print("XIAOYI_CASE_PROVENANCE=PASS")
-          print("LEARNING_CASE_COUNT=21")
+          print("XIAOYI_WORK_CASE_PROVENANCE=PASS")
+          print("XIAOYI_DRIFT_SENTINEL_PROVENANCE=PASS")
+          print("LEARNING_CASE_COUNT=24")
           PY
       - name: Generate isolated weekly review
         working-directory: private-source
