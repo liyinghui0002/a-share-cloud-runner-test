@@ -1,0 +1,80 @@
+name: gpt-peer-network-rebased-lifecycle-validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - validation/gpt-peer-network-rebased-lifecycle-20261221.trigger.md
+permissions:
+  contents: read
+concurrency:
+  group: gpt-peer-network-rebased-lifecycle-validation
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SOURCE_REPO: liyinghui0002/ai-cloud-workstation
+      SOURCE_REF: gpt/peer-network-rebase-lifecycle-20261221
+      EXPECTED_SOURCE_SHA: d8f1d5eefbf306fe91823df703315334a6db579e
+    steps:
+      - name: Checkout public validation workflow
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure existing read-only source key
+        env:
+          DEPLOY_KEY: ${{ secrets.GPT_CLOUD_VAULT_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing existing read-only Cloud Vault source key"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout exact private source read-only
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$SOURCE_REF" "git@github.com:$SOURCE_REPO.git" private-source
+          SHA="$(git -C private-source rev-parse HEAD)"
+          echo "PRIVATE_SOURCE_SHA=$SHA" >> "$GITHUB_ENV"
+          test "$SHA" = "$EXPECTED_SOURCE_SHA"
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax-check Worker and node clients
+        working-directory: private-source/cloud-vault
+        run: |
+          set -euo pipefail
+          node --check src/index.js
+          node --check src/task-queue.js
+          node --check client/agent-bootstrap.mjs
+          node --check client/universal-node.mjs
+          node --check client/poll-loop.mjs
+      - name: Run all Cloud Vault tests
+        working-directory: private-source/cloud-vault
+        run: |
+          set -euo pipefail
+          node --test tests/*.test.mjs 2>&1 | tee cloud-vault-tests.log
+      - name: Run governance tests
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          node --test governance/tests/*.test.mjs 2>&1 | tee governance-tests.log
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: peer-network-rebased-lifecycle-diagnostics
+          path: |
+            private-source/cloud-vault/cloud-vault-tests.log
+            private-source/governance-tests.log
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
