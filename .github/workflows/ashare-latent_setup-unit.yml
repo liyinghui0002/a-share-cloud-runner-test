@@ -76,6 +76,8 @@ jobs:
           fi
           echo "task_id=$task_id" >> "$GITHUB_OUTPUT"
           echo "Independent unit: latent_setup (潜伏策略)"
+      - name: Stagger this independent unit's provider calls
+        run: sleep 45
       - name: Run only this strategy engine
         working-directory: private-source
         env:
