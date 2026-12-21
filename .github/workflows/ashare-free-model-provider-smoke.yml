@@ -27,40 +27,70 @@ jobs:
           test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
           install -m 700 -d ~/.ssh
           python - <<'PY'
-          import base64, os
-          value = os.environ["DEPLOY_KEY"]
-          if value.startswith("base64:"):
-              value = base64.b64decode(value[7:]).decode("utf-8")
-          value = (value.replace("\\r\\n", "\n")
-                        .replace("\\n", "\n")
-                        .replace("\r\n", "\n")
-                        .replace("\r", "\n")
-                        .strip() + "\n")
-          with open(os.path.expanduser("~/.ssh/id_ed25519"), "w", encoding="utf-8") as f:
-              f.write(value)
-          print("SSH_KEY_NORMALIZED=true")
+          import base64, os, subprocess
+          raw=os.environ["DEPLOY_KEY"].strip()
+          token_prefixes=("github_pat_","ghp_","gho_","ghu_","ghs_")
+          kind="token" if raw.startswith(token_prefixes) else ""
+          if not kind:
+              candidates=[raw]
+              if raw.startswith("base64:"):
+                  try: candidates.insert(0,base64.b64decode(raw[7:]).decode("utf-8"))
+                  except Exception: pass
+              elif not raw.lstrip().startswith("-----BEGIN"):
+                  try:
+                      decoded=base64.b64decode(raw,validate=True).decode("utf-8")
+                      if "-----BEGIN" in decoded: candidates.insert(0,decoded)
+                  except Exception: pass
+              for candidate in candidates:
+                  value=candidate.strip().strip('"').strip("'")
+                  for _ in range(3):
+                      value=value.replace("\\r\\n","\n").replace("\\n","\n")
+                  value=value.replace("\r\n","\n").replace("\r","\n")
+                  value=value.replace("\\"+"\n","\n").strip()+"\n"
+                  key_path=os.path.expanduser("~/.ssh/id_ed25519")
+                  with open(key_path,"w",encoding="utf-8") as f: f.write(value)
+                  os.chmod(key_path,0o600)
+                  check=subprocess.run(["ssh-keygen","-y","-f",key_path],
+                                       stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+                  if check.returncode==0:
+                      kind="ssh"
+                      break
+          if not kind:
+              print("PRIVATE_SOURCE_CREDENTIAL_FORMAT=unrecognized_or_invalid")
+              raise SystemExit(1)
+          with open(os.environ["GITHUB_ENV"],"a",encoding="utf-8") as f:
+              f.write("SOURCE_AUTH_KIND="+kind+"\n")
+          print("PRIVATE_SOURCE_CREDENTIAL_KIND="+kind)
           PY
-          chmod 600 ~/.ssh/id_ed25519
-          if ! ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null 2>/tmp/ssh-key-parse.err; then
-            echo "SSH_PRIVATE_KEY_PARSE_FAILED"
-            cat /tmp/ssh-key-parse.err
-            exit 1
+          if [ "$SOURCE_AUTH_KIND" = "ssh" ]; then
+            ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+            chmod 600 ~/.ssh/known_hosts
           fi
-          echo "SSH_PRIVATE_KEY_PARSE=passed"
-          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
-          chmod 600 ~/.ssh/known_hosts
-
       - name: Checkout exact advisory-enabled source
         env:
+          DEPLOY_KEY: \${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
-          git clone --depth 1 --branch gpt/enable-free-llm-advisory-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          if [ "$SOURCE_AUTH_KIND" = "token" ]; then
+            cat > "$RUNNER_TEMP/git-askpass.sh" <<'SH'
+          #!/bin/sh
+          case "$1" in
+            *Username*) printf '%s\n' "x-access-token" ;;
+            *Password*) printf '%s\n' "$DEPLOY_TOKEN" ;;
+            *) exit 1 ;;
+          esac
+          SH
+            chmod 700 "$RUNNER_TEMP/git-askpass.sh"
+            DEPLOY_TOKEN="$DEPLOY_KEY" GIT_ASKPASS="$RUNNER_TEMP/git-askpass.sh" GIT_TERMINAL_PROMPT=0 \
+              git clone --depth 1 --branch gpt/enable-free-llm-advisory-20261221 https://github.com/liyinghui0002/a-share-independent-system.git private-source
+          else
+            GIT_SSH_COMMAND="$GIT_SSH_COMMAND" git clone --depth 1 --branch gpt/enable-free-llm-advisory-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          fi
           actual="$(git -C private-source rev-parse HEAD)"
           expected="af26b43eb9db05c82eb804f5b47790c49c05945e"
           test "$actual" = "$expected"
           echo "PRIVATE_SOURCE_SHA=$actual"
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
