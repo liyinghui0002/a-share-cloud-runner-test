@@ -17,7 +17,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
       SOURCE_REF: gpt/learning-doubao-iterative-problem-solving-20261220
-      EXPECTED_SOURCE_SHA: b13dcea2920a368dc9885e6a35cf28cded9f600a
+      EXPECTED_SOURCE_SHA: 658b91ac148150ffe648f9066b6fca3f7b207d8e
     steps:
       - name: Checkout public validation workflow
         uses: actions/checkout@v4
