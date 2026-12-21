@@ -60,7 +60,7 @@ jobs:
           git clone --depth 1 --branch gpt/learning-doubao-rebase-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
           actual="$(git -C private-source rev-parse HEAD)"
           echo "PRIVATE_SOURCE_SHA=$actual"
-          test "$actual" = "5090ec533ab98825280dc060927ec2b6a599d5f7"
+          test "$actual" = "04f78c090f7a1bf8612154b0553bb4536115c754"
       - name: Set up source dependencies
         uses: actions/setup-python@v5
         with:
@@ -76,9 +76,23 @@ jobs:
       - name: Validate learning archive index
         working-directory: private-source
         run: python -m ashare.cli learning-index-sync --box data/solution_boxes/ai_learning_core.jsonl
-      - name: List learning cases
+      - name: List and verify source-attributed Doubao case
         working-directory: private-source
-        run: python -m ashare.cli learning-list --store data/learning_cases.jsonl
+        run: |
+          python -m ashare.cli learning-list --store data/learning_cases.jsonl
+          python - <<'PY'
+          import json
+          rows=[json.loads(line) for line in open("data/learning_cases.jsonl",encoding="utf-8") if line.strip()]
+          assert len(rows)==19, f"expected 19 learning cases, got {len(rows)}"
+          matches=[row for row in rows if row.get("case_id")=="learn-20261221-doubao-staged-acceptance-success"]
+          assert len(matches)==1, f"expected one Doubao case, got {len(matches)}"
+          row=matches[0]
+          assert row.get("source_agent_id")=="doubao-cloud"
+          assert row.get("source_provider")=="Doubao"
+          assert row.get("source_artifact_shas")
+          print("DOUBAO_CASE_PROVENANCE=PASS")
+          print("LEARNING_CASE_COUNT=19")
+          PY
       - name: Generate isolated weekly review
         working-directory: private-source
         run: python -m ashare.cli learning-review --period week --start 2026-12-14 --end 2026-12-21 --store data/learning_cases.jsonl --promotions data/learning_promotions.jsonl --output /tmp/learning_reviews.jsonl
