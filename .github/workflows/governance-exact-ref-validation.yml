@@ -126,6 +126,34 @@ jobs:
         working-directory: private-source
         run: python -m unittest discover -s tests -p "test_gpt_learning_review.py" -v
 
+      - name: Validate manual-only global GPT review workflow contract
+        id: gpt_review_workflow_contract
+        if: always() && steps.source.outcome == 'success' && steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103'
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_review_workflow_contract.py" -v
+
+      - name: Build and verify isolated weekly review manifest
+        id: gpt_review_build_smoke
+        if: always() && steps.source.outcome == 'success' && steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103'
+        working-directory: private-source
+        run: |
+          python -m gpt_learning.review --period week > /tmp/gpt-review-run-metadata.json
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          meta = json.loads(Path("/tmp/gpt-review-run-metadata.json").read_text(encoding="utf-8"))
+          source = Path("data/gpt_learning_cases.jsonl").read_bytes()
+          output = Path(meta["archive_path"]).read_bytes()
+          assert hashlib.sha256(source).hexdigest() == meta["source_archive_sha256"]
+          assert hashlib.sha256(output).hexdigest() == meta["output_archive_sha256"]
+          assert meta["review_id"] and meta["case_count"] == len(meta["case_ids"])
+          assert meta["automatic_promotion"] is False
+          assert meta["status"] in {"appended", "duplicate_skipped"}
+          print("GLOBAL_REVIEW_CLI_BUILD=PASS")
+          print("GLOBAL_REVIEW_SOURCE_AND_OUTPUT_HASHES=PASS")
+          print("GLOBAL_REVIEW_AUTOMATIC_PROMOTION=FALSE")
+          PY
+
       - name: Validate manual-only global GPT review archive workflow
         if: always() && steps.source.outcome == 'success' && steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96'
         working-directory: private-source
@@ -161,6 +189,8 @@ jobs:
           GPT_RECURRENCE_OUTCOME: ${{ steps.gpt_recurrence_tests.outcome }}
           GPT_ARCHIVE_OUTCOME: ${{ steps.gpt_archive_tests.outcome }}
           GPT_REVIEW_OUTCOME: ${{ steps.gpt_review_tests.outcome }}
+          GPT_REVIEW_WORKFLOW_CONTRACT_OUTCOME: ${{ steps.gpt_review_workflow_contract.outcome }}
+          GPT_REVIEW_BUILD_SMOKE_OUTCOME: ${{ steps.gpt_review_build_smoke.outcome }}
           GPT_CASE_REVIEW_OUTCOME: ${{ steps.gpt_case_review_tests.outcome }}
         run: |
           {
@@ -175,6 +205,8 @@ jobs:
             echo "- GPT recurrence-control tests: $GPT_RECURRENCE_OUTCOME"
             echo "- GPT global archive boundary tests: $GPT_ARCHIVE_OUTCOME"
             echo "- GPT periodic review tests: $GPT_REVIEW_OUTCOME"
+            echo "- GPT review workflow contract tests: $GPT_REVIEW_WORKFLOW_CONTRACT_OUTCOME"
+            echo "- GPT review CLI build smoke: $GPT_REVIEW_BUILD_SMOKE_OUTCOME"
             echo "- GPT independent case-review ledger tests: $GPT_CASE_REVIEW_OUTCOME"
             echo "- Private checkout used the existing read-only deploy key."
             echo "- No source write, merge, deployment, or business workflow execution."
