@@ -12,36 +12,6 @@ permissions:
 
 jobs:
   provider-probe:
-
-  private-source-access-probe:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      SOURCE_REPOS_TOKEN: \${{ secrets.SOURCE_REPOS_TOKEN }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Test read-only token access to private source
-        run: |
-          set -euo pipefail
-          test -n "$SOURCE_REPOS_TOKEN" || { echo "SOURCE_REPOS_TOKEN_PRESENT=false"; exit 1; }
-          cat > "$RUNNER_TEMP/git-askpass.sh" <<'SH'
-          #!/bin/sh
-          case "$1" in
-            *Username*) printf '%s\n' "x-access-token" ;;
-            *Password*) printf '%s\n' "$SOURCE_REPOS_TOKEN" ;;
-            *) exit 1 ;;
-          esac
-          SH
-          chmod 700 "$RUNNER_TEMP/git-askpass.sh"
-          GIT_ASKPASS="$RUNNER_TEMP/git-askpass.sh" GIT_TERMINAL_PROMPT=0 \
-            git clone --depth 1 --branch gpt/enable-free-llm-advisory-20261221 \
-            https://github.com/liyinghui0002/a-share-independent-system.git private-source
-          actual="$(git -C private-source rev-parse HEAD)"
-          echo "PRIVATE_SOURCE_TOKEN_ACCESS=passed"
-          echo "PRIVATE_SOURCE_SHA=$actual"
-
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -107,3 +77,32 @@ jobs:
               print("SILICONFLOW_ERROR_CLASS="+type(e).__name__)
               raise SystemExit(1)
           PY
+
+  private-source-access-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SOURCE_REPOS_TOKEN: \${{ secrets.SOURCE_REPOS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test read-only token access to private source
+        run: |
+          set -euo pipefail
+          test -n "$SOURCE_REPOS_TOKEN" || { echo "SOURCE_REPOS_TOKEN_PRESENT=false"; exit 1; }
+          cat > "$RUNNER_TEMP/git-askpass.sh" <<'SH'
+          #!/bin/sh
+          case "$1" in
+            *Username*) printf '%s\n' "x-access-token" ;;
+            *Password*) printf '%s\n' "$SOURCE_REPOS_TOKEN" ;;
+            *) exit 1 ;;
+          esac
+          SH
+          chmod 700 "$RUNNER_TEMP/git-askpass.sh"
+          GIT_ASKPASS="$RUNNER_TEMP/git-askpass.sh" GIT_TERMINAL_PROMPT=0 \
+            git clone --depth 1 --branch gpt/enable-free-llm-advisory-20261221 \
+            https://github.com/liyinghui0002/a-share-independent-system.git private-source
+          actual="$(git -C private-source rev-parse HEAD)"
+          echo "PRIVATE_SOURCE_TOKEN_ACCESS=passed"
+          echo "PRIVATE_SOURCE_SHA=$actual"
