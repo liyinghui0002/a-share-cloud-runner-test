@@ -1,4 +1,4 @@
 gpt/self-learning-controls-rebased-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR96
-29ce3866728d538567051050d2eb46ed3dde7a28
-global-learning-boundary-21-countfix
+8f1844a7d003b096513a978f6ab31b0165fe9b6b
+global-learning-boundary-flexible-count
