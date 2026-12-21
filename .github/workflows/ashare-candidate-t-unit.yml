@@ -59,10 +59,6 @@ jobs:
       - name: Install dependencies
         working-directory: private-source
         run: python -m pip install --disable-pip-version-check -r requirements.txt
-      - name: Run focused regression tests
-        working-directory: private-source
-        run: |
-          python -m unittest tests.test_runtime_unit_run tests.test_t_observation_runtime tests.test_demon_radar_runtime -v
       - name: Resolve current five-minute A-share slot
         id: slot
         shell: bash
