@@ -26,8 +26,27 @@ jobs:
           set -euo pipefail
           test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          python - <<'PY'
+          import base64, os
+          value = os.environ["DEPLOY_KEY"]
+          if value.startswith("base64:"):
+              value = base64.b64decode(value[7:]).decode("utf-8")
+          value = (value.replace("\\r\\n", "\n")
+                        .replace("\\n", "\n")
+                        .replace("\r\n", "\n")
+                        .replace("\r", "\n")
+                        .strip() + "\n")
+          with open(os.path.expanduser("~/.ssh/id_ed25519"), "w", encoding="utf-8") as f:
+              f.write(value)
+          print("SSH_KEY_NORMALIZED=true")
+          PY
           chmod 600 ~/.ssh/id_ed25519
+          if ! ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null 2>/tmp/ssh-key-parse.err; then
+            echo "SSH_PRIVATE_KEY_PARSE_FAILED"
+            cat /tmp/ssh-key-parse.err
+            exit 1
+          fi
+          echo "SSH_PRIVATE_KEY_PARSE=passed"
           ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
           chmod 600 ~/.ssh/known_hosts
 
