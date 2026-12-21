@@ -1,1 +1,1 @@
-One-off validation trigger. Exact private source SHA is pinned in the isolated validation workflow. Provider calls are disabled; this run is tests-only.
+Baseline comparison trigger. Exact PR base SHA pinned in isolated validation workflow. Provider calls disabled; tests-only.
