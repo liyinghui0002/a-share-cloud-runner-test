@@ -92,7 +92,7 @@ jobs:
             GIT_SSH_COMMAND="$GIT_SSH_COMMAND" git clone --depth 1 --branch gpt/standalone-unit-runner-entrypoint-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
           fi
           actual="$(git -C private-source rev-parse HEAD)"
-          expected="309f8a5aa2f9a61e2016d281cf8909650011db98"
+          expected="5db380ed3a084b86db76e355f08890f44f271778"
           test "$actual" = "$expected"
           echo "PRIVATE_SOURCE_SHA=$actual" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
@@ -214,7 +214,7 @@ jobs:
             GIT_SSH_COMMAND="$GIT_SSH_COMMAND" git clone --depth 1 --branch gpt/standalone-unit-runner-entrypoint-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
           fi
           actual="$(git -C private-source rev-parse HEAD)"
-          expected="309f8a5aa2f9a61e2016d281cf8909650011db98"
+          expected="5db380ed3a084b86db76e355f08890f44f271778"
           test "$actual" = "$expected"
           echo "PRIVATE_SOURCE_SHA=$actual"
       - uses: actions/setup-python@v5
@@ -611,7 +611,7 @@ jobs:
             GIT_SSH_COMMAND="$GIT_SSH_COMMAND" git clone --depth 1 --branch gpt/standalone-unit-runner-entrypoint-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
           fi
           actual="$(git -C private-source rev-parse HEAD)"
-          expected="309f8a5aa2f9a61e2016d281cf8909650011db98"
+          expected="5db380ed3a084b86db76e355f08890f44f271778"
           test "$actual" = "$expected"
           echo "PRIVATE_SOURCE_SHA=$actual"
       - uses: actions/setup-python@v5
