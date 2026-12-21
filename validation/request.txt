@@ -1,4 +1,4 @@
-gpt/global-self-learning-reconciled-20261221
-GPT-SELF-LEARNING-RECURRENCE-PR103
-197d017655758ca511373ac885d280b5e3d7b3c4
-25-cases-5-effective-reviews-1-accepted-4-needs-more-evidence;workflow-contract-and-cli-smoke
+gpt/global-self-learning-mainline-integration-20261221
+GPT-SELF-LEARNING-RECURRENCE-PR105
+77d5d9bf85d60a2aaabcac30ecf2aec84b29163f
+20-files-mainline-based-integration-exact-sha-test
