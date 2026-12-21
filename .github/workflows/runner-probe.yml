@@ -26,3 +26,59 @@ jobs:
           python -c "import platform; print('PLATFORM=' + platform.platform())"
       - name: Run isolated tests
         run: python runner_probe.py
+      - name: Configure existing read-only private source key
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "PRIVATE_SOURCE_KEY_PRESENT=false"; exit 1; }
+          install -m 700 -d ~/.ssh
+          python - <<'PY'
+          import os
+          raw=os.environ["DEPLOY_KEY"].strip().strip('"').strip("'")
+          raw=raw.replace("\\r\\n","\n").replace("\\n","\n").replace("\\r","\n")
+          raw=raw.replace("\r\n","\n").replace("\r","\n").strip()+"\n"
+          path=os.path.expanduser("~/.ssh/id_ed25519")
+          with open(path,"w",encoding="utf-8") as f: f.write(raw)
+          os.chmod(path,0o600)
+          PY
+          if ! ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null 2>&1; then
+            echo "PRIVATE_SOURCE_KEY_PARSE=failed"
+            exit 1
+          fi
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+          echo "PRIVATE_SOURCE_KEY_PARSE=passed"
+      - name: Checkout exact private learning source
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch gpt/learning-sandbox-iterative-problem-solving-20261220 git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          actual="$(git -C private-source rev-parse HEAD)"
+          echo "PRIVATE_SOURCE_SHA=$actual"
+          test "$actual" = "d1cc7a11a35c055d322a2da83d3b650f948865a8"
+      - name: Set up source dependencies
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: private-source/requirements.txt
+      - name: Install source dependencies
+        working-directory: private-source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Run exact learning tests
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_learning_sandbox.py" -v
+      - name: Validate learning archive index
+        working-directory: private-source
+        run: python -m ashare.cli learning-index-sync --box data/solution_boxes/ai_learning_core.jsonl
+      - name: List learning cases
+        working-directory: private-source
+        run: python -m ashare.cli learning-list --store data/learning_cases.jsonl
+      - name: Generate isolated weekly review
+        working-directory: private-source
+        run: python -m ashare.cli learning-review --period week --start 2026-12-14 --end 2026-12-21 --store data/learning_cases.jsonl --promotions data/learning_promotions.jsonl --output /tmp/learning_reviews.jsonl
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
