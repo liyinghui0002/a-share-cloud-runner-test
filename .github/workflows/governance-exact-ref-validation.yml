@@ -177,6 +177,31 @@ jobs:
         working-directory: private-source
         run: python -m unittest discover -s tests -p "test_gpt_learning_case_reviews.py" -v
 
+      - name: Build and verify isolated monthly review manifest
+        id: gpt_month_review_build_smoke
+        if: always() && steps.source.outcome == 'success' && steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105'
+        working-directory: private-source
+        run: |
+          python -m gpt_learning.review --period month > /tmp/gpt-month-review-run-metadata.json
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          meta = json.loads(Path("/tmp/gpt-month-review-run-metadata.json").read_text(encoding="utf-8"))
+          source = Path("data/gpt_learning_cases.jsonl").read_bytes()
+          output = Path(meta["archive_path"]).read_bytes()
+          assert meta["period"] == "month"
+          assert hashlib.sha256(source).hexdigest() == meta["source_archive_sha256"]
+          assert hashlib.sha256(output).hexdigest() == meta["output_archive_sha256"]
+          assert meta["review_id"] and meta["case_count"] == len(meta["case_ids"])
+          assert meta["automatic_promotion"] is False
+          assert meta["status"] in {"appended", "duplicate_skipped"}
+          print("GLOBAL_MONTH_REVIEW_CLI_BUILD=PASS")
+          print("GLOBAL_MONTH_REVIEW_SOURCE_AND_OUTPUT_HASHES=PASS")
+          print("GLOBAL_MONTH_REVIEW_AUTOMATIC_PROMOTION=FALSE")
+          print(f"GLOBAL_MONTH_REVIEW_WINDOW={meta['start']}..{meta['end']}")
+          print(f"GLOBAL_MONTH_REVIEW_CASE_COUNT={meta['case_count']}")
+          PY
+
       - name: Record exact-ref validation receipt
         if: always() && steps.source.outcome == 'success'
         env:
