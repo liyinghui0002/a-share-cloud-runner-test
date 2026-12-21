@@ -35,6 +35,51 @@ jobs:
           PY
           echo 'CRITICAL_WORKFLOW_CONTRACT=PASS'
 
+  workflow-source-validation:
+    if: github.event_name == 'push'
+    needs: workflow-static-validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure read-only private source access
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout exact private source pin
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch gpt/standalone-unit-runner-entrypoint-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          actual="$(git -C private-source rev-parse HEAD)"
+          expected="$(cat .github/ashare-private-source-pin.txt)"
+          test "$actual" = "$expected"
+          echo "PRIVATE_SOURCE_SHA=$actual"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run isolated self-evolution regression tests
+        working-directory: private-source
+        env:
+          ASHARE_RUN_MODE: validation
+        run: |
+          python -m unittest discover -s tests -p 'test_self_evolution_loop.py'
+          python -m unittest discover -s tests -p 'test_evolution_propose_cli.py'
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
+
   self-evolution-proposal:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
