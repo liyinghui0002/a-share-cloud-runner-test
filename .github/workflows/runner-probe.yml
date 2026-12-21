@@ -60,7 +60,7 @@ jobs:
           git clone --depth 1 --branch gpt/learning-doubao-rebase-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
           actual="$(git -C private-source rev-parse HEAD)"
           echo "PRIVATE_SOURCE_SHA=$actual"
-          test "$actual" = "04f78c090f7a1bf8612154b0553bb4536115c754"
+          test "$actual" = "c1bbda38c7bdcf954f61977c321d86752f58b0dd"
       - name: Set up source dependencies
         uses: actions/setup-python@v5
         with:
@@ -83,15 +83,20 @@ jobs:
           python - <<'PY'
           import json
           rows=[json.loads(line) for line in open("data/learning_cases.jsonl",encoding="utf-8") if line.strip()]
-          assert len(rows)==19, f"expected 19 learning cases, got {len(rows)}"
+          assert len(rows)==21, f"expected 21 learning cases, got {len(rows)}"
           matches=[row for row in rows if row.get("case_id")=="learn-20261221-doubao-staged-acceptance-success"]
           assert len(matches)==1, f"expected one Doubao case, got {len(matches)}"
           row=matches[0]
           assert row.get("source_agent_id")=="doubao-cloud"
           assert row.get("source_provider")=="Doubao"
           assert row.get("source_artifact_shas")
+          xiaoyi=[row for row in rows if row.get("source_agent_id")=="xiaoyi-work"]
+          assert len(xiaoyi)==2, f"expected two Xiaoyi cases, got {len(xiaoyi)}"
+          assert {row.get("source_provider") for row in xiaoyi}=={"Xiaoyi"}
+          assert all(row.get("source_artifact_shas") for row in xiaoyi)
           print("DOUBAO_CASE_PROVENANCE=PASS")
-          print("LEARNING_CASE_COUNT=19")
+          print("XIAOYI_CASE_PROVENANCE=PASS")
+          print("LEARNING_CASE_COUNT=21")
           PY
       - name: Generate isolated weekly review
         working-directory: private-source
