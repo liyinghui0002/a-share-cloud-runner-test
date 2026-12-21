@@ -25,7 +25,7 @@ jobs:
 
       - name: Configure read-only private source access
         env:
-          DEPLOY_KEY: \${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
         run: |
           set -euo pipefail
           test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
@@ -58,7 +58,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: private-source/data
-          key: ashare-state-self-evolution-\${{ github.run_id }}
+          key: ashare-state-self-evolution-${{ github.run_id }}
           restore-keys: |
             ashare-state-self-evolution-
 
@@ -76,7 +76,7 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: private-source/data
-          key: ashare-state-leader-\${{ github.run_id }}-review
+          key: ashare-state-leader-${{ github.run_id }}-review
           restore-keys: |
             ashare-state-leader-
       - name: Preserve leader research journal
@@ -92,7 +92,7 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: private-source/data
-          key: ashare-state-catch_up-\${{ github.run_id }}-review
+          key: ashare-state-catch_up-${{ github.run_id }}-review
           restore-keys: |
             ashare-state-catch_up-
       - name: Preserve catch-up research journal
@@ -108,7 +108,7 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: private-source/data
-          key: ashare-state-legacy_leader_revival-\${{ github.run_id }}-review
+          key: ashare-state-legacy_leader_revival-${{ github.run_id }}-review
           restore-keys: |
             ashare-state-legacy_leader_revival-
       - name: Preserve legacy-leader-revival research journal
@@ -124,7 +124,7 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: private-source/data
-          key: ashare-state-latent_setup-\${{ github.run_id }}-review
+          key: ashare-state-latent_setup-${{ github.run_id }}-review
           restore-keys: |
             ashare-state-latent_setup-
       - name: Preserve latent-setup research journal
@@ -140,7 +140,7 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: private-source/data
-          key: ashare-state-market_ecology-\${{ github.run_id }}-review
+          key: ashare-state-market_ecology-${{ github.run_id }}-review
           restore-keys: |
             ashare-state-market_ecology-
       - name: Preserve market-ecology research journal
@@ -212,31 +212,36 @@ jobs:
             | tee /tmp/self-evolution-result.json
 
       - name: Append this unit's independent receipt
-        working-directory: private-source
+        if: always()
         env:
-          RUN_ID: \${{ github.run_id }}
-          RUN_ATTEMPT: \${{ github.run_attempt }}
-          PRIVATE_SOURCE_SHA: \${{ env.PRIVATE_SOURCE_SHA }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          PRIVATE_SOURCE_SHA: ${{ env.PRIVATE_SOURCE_SHA }}
+          JOB_STATUS: ${{ job.status }}
         run: |
           python - <<'PY'
           import json, os
           from datetime import datetime
           from pathlib import Path
           from zoneinfo import ZoneInfo
-          result = json.loads(Path("/tmp/self-evolution-result.json").read_text(encoding="utf-8"))
+          root = Path("private-source/data") if Path("private-source").exists() else Path("/tmp/self-evolution-receipts")
+          root.mkdir(parents=True, exist_ok=True)
+          result_path = Path("/tmp/self-evolution-result.json")
+          result = json.loads(result_path.read_text(encoding="utf-8")) if result_path.exists() else {}
           receipt = {
               "record_type": "self_evolution_run_receipt",
               "run_id": int(os.environ["RUN_ID"]),
               "run_attempt": int(os.environ["RUN_ATTEMPT"]),
-              "private_source_sha": os.environ["PRIVATE_SOURCE_SHA"],
+              "private_source_sha": os.environ.get("PRIVATE_SOURCE_SHA") or None,
               "occurred_at": datetime.now(ZoneInfo("Asia/Shanghai")).isoformat(),
-              "result_status": result.get("status"),
+              "job_status_at_receipt": os.environ["JOB_STATUS"],
+              "result_status": result.get("status", "workflow_failed_before_proposal_result"),
               "proposal_id": result.get("proposal_id"),
               "sample_count": (result.get("metric_snapshot") or result.get("snapshot") or {}).get("sample_count"),
               "advisory_only": result.get("advisory_only") is True,
               "apply_path": result.get("apply_path", "absent_by_design"),
           }
-          path = Path("data/self_evolution_receipts.jsonl")
+          path = root / "self_evolution_receipts.jsonl"
           with path.open("a", encoding="utf-8") as stream:
               stream.write(json.dumps(receipt, ensure_ascii=False, sort_keys=True) + "\n")
           print(json.dumps(receipt, ensure_ascii=False, sort_keys=True))
@@ -247,7 +252,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: private-source/data
-          key: ashare-state-self-evolution-\${{ github.run_id }}
+          key: ashare-state-self-evolution-${{ github.run_id }}
 
       - name: Remove SSH material
         if: always()
