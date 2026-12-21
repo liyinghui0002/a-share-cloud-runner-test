@@ -1,4 +1,4 @@
 gpt/global-self-learning-final-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR99
-ac24a8929868835e8c3b2c12d0025a4105669f52
-25-cases-25-controls-review-ledger-case-snapshot-and-idempotent-revalidation
+3e1d48115525d14e31ce77cda12c022ac7128638
+review-ledger-superseded-is-relation-not-decision-and-append-snapshot-regression
