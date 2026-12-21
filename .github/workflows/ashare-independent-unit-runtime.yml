@@ -69,7 +69,7 @@ jobs:
           test -n "$TASK_ID"
           git clone --depth 1 --branch "$SOURCE_REF" git@github.com:liyinghui0002/a-share-independent-system.git private-source
           PRIVATE_SHA="$(git -C private-source rev-parse HEAD)"
-          EXPECTED_SHA="$(tr -d '\\r\\n' < .github/ashare-private-source-pin.txt)"
+          EXPECTED_SHA="$(head -n 1 .github/ashare-private-source-pin.txt)"
           test "$PRIVATE_SHA" = "$EXPECTED_SHA" || { echo "Unexpected private source SHA: $PRIVATE_SHA"; exit 1; }
           echo "PRIVATE_SOURCE_SHA=$PRIVATE_SHA" >> "$GITHUB_ENV"
           echo "Private source SHA: $PRIVATE_SHA"
