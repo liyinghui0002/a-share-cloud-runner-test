@@ -1,4 +1,4 @@
 gpt/global-self-learning-final-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR99
-c4707210814cebe27e74352dd7ac4513a224126b
-review-id-integrity-and-invalid-decision-negative-tests
+6e384b28ee37dbf2f84f78e088b9ccb0dad79d40
+review-id-payload-integrity-and-superseded-decision-validation
