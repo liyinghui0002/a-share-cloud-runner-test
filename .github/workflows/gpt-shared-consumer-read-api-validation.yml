@@ -1,0 +1,63 @@
+name: isolated shared consumer read API validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - validation/shared-consumer-read-api-20261221.trigger.md
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SOURCE_REPO: liyinghui0002/a-share-independent-system
+      EXPECTED_SOURCE_SHA: 941a3b7b937685d9eae94b0a9f32a7d74dcb1f2d
+      MARKET_DATA_PROVIDER: disabled
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure existing read-only private source key
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY"
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout exact private source SHA
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git init private-source
+          git -C private-source remote add origin "git@github.com:$SOURCE_REPO.git"
+          git -C private-source fetch --no-tags --depth=1 origin "$EXPECTED_SOURCE_SHA"
+          git -C private-source checkout --detach FETCH_HEAD
+          test "$(git -C private-source rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile shared pool module
+        working-directory: private-source
+        run: python -m py_compile ashare/shared_market_data_pool.py
+      - name: Run shared pool focused tests
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_shared_market_data_pool.py" -v
+      - name: Run recovery preflight and unit checks
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          python -m ashare.cli recovery-preflight
+          python -m ashare.cli unit-check
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
