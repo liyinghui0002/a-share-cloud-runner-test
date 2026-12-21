@@ -340,7 +340,7 @@ jobs:
             GIT_SSH_COMMAND="$GIT_SSH_COMMAND" git clone --depth 1 --branch gpt/enable-free-llm-advisory-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
           fi
           actual="$(git -C private-source rev-parse HEAD)"
-          expected="af26b43eb9db05c82eb804f5b47790c49c05945e"
+          expected="c587406280d9730a9c6fe1398cf0cd2ecb04a79b"
           test "$actual" = "$expected"
           echo "PRIVATE_SOURCE_SHA=$actual"
       - uses: actions/setup-python@v5
@@ -468,7 +468,7 @@ jobs:
             GIT_SSH_COMMAND="$GIT_SSH_COMMAND" git clone --depth 1 --branch gpt/enable-free-llm-advisory-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
           fi
           actual="$(git -C private-source rev-parse HEAD)"
-          expected="af26b43eb9db05c82eb804f5b47790c49c05945e"
+          expected="c587406280d9730a9c6fe1398cf0cd2ecb04a79b"
           test "$actual" = "$expected"
           echo "PRIVATE_SOURCE_SHA=$actual"
       - uses: actions/setup-python@v5
