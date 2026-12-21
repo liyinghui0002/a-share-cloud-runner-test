@@ -1,6 +1,10 @@
 name: A-share independent-unit runtime regression
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/ashare-independent-unit-regression.yml
   schedule:
     - cron: '50 0 * * 1-5' # 08:50 Asia/Shanghai
   workflow_dispatch:
@@ -43,7 +47,10 @@ jobs:
       - name: Run focused runtime regression tests
         working-directory: private-source
         run: |
-          python -m unittest tests.test_runtime_unit_run tests.test_t_observation_runtime tests.test_demon_radar_runtime tests.test_demon_radar -v
+          python -m unittest discover -s tests -p 'test_runtime_unit_run.py' -v
+          python -m unittest discover -s tests -p 'test_t_observation_runtime.py' -v
+          python -m unittest discover -s tests -p 'test_demon_radar_runtime.py' -v
+          python -m unittest discover -s tests -p 'test_demon_radar.py' -v
       - name: Remove SSH material
         if: always()
         run: rm -f ~/.ssh/id_ed25519
