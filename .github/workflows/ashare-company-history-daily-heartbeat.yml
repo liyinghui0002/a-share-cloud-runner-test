@@ -57,6 +57,7 @@ jobs:
         working-directory: private-source
         run: |
           set -euo pipefail
+          mkdir -p data
           tar -czf /tmp/company-history-own-data.tgz -C . data
           mkdir -p /tmp/company-history-handoffs
       - name: Clear prior journal before restoring leader history
