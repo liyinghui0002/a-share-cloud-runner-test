@@ -1,4 +1,4 @@
 gpt/global-self-learning-reconciled-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR103
 197d017655758ca511373ac885d280b5e3d7b3c4
-25-cases-5-effective-reviews-1-accepted-4-needs-more-evidence
+25-cases-5-effective-reviews-1-accepted-4-needs-more-evidence;workflow-contract-and-cli-smoke
