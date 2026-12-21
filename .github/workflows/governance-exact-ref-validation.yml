@@ -221,7 +221,7 @@ jobs:
               "contains_case_data": False,
           }
           Path("/tmp/gpt-review-artifact-smoke/manifest.json").write_text(
-              json.dumps(payload, sort_keys=True) + "\\n", encoding="utf-8"
+              json.dumps(payload, sort_keys=True), encoding="utf-8"
           )
           print("SANITIZED_REVIEW_ARTIFACT_MANIFEST=PASS")
           PY
