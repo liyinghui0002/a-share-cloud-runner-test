@@ -1,0 +1,1 @@
+Focused validation trigger for exact shared-pool PR SHA; provider calls disabled.
