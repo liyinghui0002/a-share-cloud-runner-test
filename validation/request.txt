@@ -1,4 +1,4 @@
 gpt/global-self-learning-mainline-integration-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR105
-2d1d683b0761ed3d41ff52ff0aca94a772e2f2bd
-20-files-mainline-based-integration-month-cli-smoke-auth-fetch-fix
+f41253243dbff72729f25a5de36c0ff4c3ec98ee
+20-files-mainline-based-integration-month-cli-smoke-auth-fetch-fix-v2
