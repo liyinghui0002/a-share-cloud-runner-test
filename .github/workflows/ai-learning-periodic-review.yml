@@ -94,6 +94,26 @@ jobs:
         env:
           ASHARE_RUN_MODE: validation
         run: python -m unittest discover -s tests -p 'test_learning_sandbox.py' -v
+      - name: Validate exact candidate archive contents
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          rows = [json.loads(line) for line in Path("data/learning_cases.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+          ids = [row["case_id"] for row in rows]
+          assert len(ids) == len(set(ids)) == 25, f"expected 25 unique cases, got {len(ids)} / {len(set(ids))}"
+          assert "learn-20261221-gpt-stale-pr-branch-reconciliation" in set(ids)
+          external = [row for row in rows if row.get("source_agent_id")]
+          assert len(external) == 6, f"expected six source-attributed external cases, got {len(external)}"
+          identities = {row["source_agent_id"] for row in external}
+          assert identities == {"doubao-cloud", "xiaoyi-work", "xiaoyi-work-drift-sentinel"}, identities
+          print("LEARNING_CASE_COUNT=25")
+          print("LEARNING_CASE_IDS_UNIQUE=PASS")
+          print("NEW_GPT_RECURRENCE_CASE=PASS")
+          print("EXTERNAL_SOURCE_CASES=6")
+          print("EXTERNAL_RUNTIME_IDENTITIES=3")
+          PY
       - name: Remove SSH material
         if: always()
         run: rm -f ~/.ssh/id_ed25519
