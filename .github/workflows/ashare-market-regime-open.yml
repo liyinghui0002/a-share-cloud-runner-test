@@ -53,6 +53,33 @@ jobs:
           key: ashare-state-market-regime-open-${{ github.run_id }}
           restore-keys: |
             ashare-state-market-regime-open-
+      - name: Preserve own state before importing auction-snapshot snapshots
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          mkdir -p data
+          tar -czf /tmp/market-regime-open-own-data.tgz -C . data
+          rm -rf data/snapshots
+      - name: Restore latest auction-snapshot cache
+        uses: actions/cache/restore@v4
+        with:
+          path: private-source/data
+          key: ashare-state-auction-snapshot-${{ github.run_id }}-handoff
+          restore-keys: |
+            ashare-state-auction-snapshot-
+      - name: Preserve upstream snapshots and restore own state
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          if [ -d data/snapshots ]; then
+            cp -a data/snapshots /tmp/market-regime-open-upstream-snapshots
+          fi
+          rm -rf data
+          tar -xzf /tmp/market-regime-open-own-data.tgz -C .
+          mkdir -p data/snapshots
+          if [ -d /tmp/market-regime-open-upstream-snapshots ]; then
+            cp -a /tmp/market-regime-open-upstream-snapshots/. data/snapshots/
+          fi
       - name: Install dependencies
         working-directory: private-source
         run: python -m pip install --disable-pip-version-check -r requirements.txt
