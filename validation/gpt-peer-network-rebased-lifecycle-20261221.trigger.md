@@ -6,3 +6,5 @@
 # Revalidation requested: 2026-12-21T19:02:00+08:00
 
 # Revalidation sequence: final-head-6be276eb-03
+
+# Revalidation sequence: current-head-6be276eb-03
