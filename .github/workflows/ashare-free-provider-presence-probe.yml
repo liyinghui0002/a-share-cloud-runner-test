@@ -1,0 +1,79 @@
+name: A-share free provider presence and live probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/ashare-free-provider-presence-probe.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  provider-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SILICONFLOW_API_KEY: \${{ secrets.SILICONFLOW_API_KEY }}
+      SOURCE_REPOS_TOKEN: \${{ secrets.SOURCE_REPOS_TOKEN }}
+      ASHARE_PRIVATE_REPO_KEY: \${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+      NVIDIA_NIM_KEY: \${{ secrets.NVIDIA_NIM_KEY }}
+      MODELSCOPE_API_KEY: \${{ secrets.MODELSCOPE_API_KEY }}
+      ZHIPU_API_KEY: \${{ secrets.ZHIPU_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check secret presence safely and call eligible free model once
+        env:
+          SF_BASE_URL: https://api.siliconflow.cn/v1
+          SF_MODEL: THUDM/GLM-Z1-9B-0414
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, time, urllib.request, urllib.error
+          names=["SILICONFLOW_API_KEY","SOURCE_REPOS_TOKEN","ASHARE_PRIVATE_REPO_KEY",
+                 "NVIDIA_NIM_KEY","MODELSCOPE_API_KEY","ZHIPU_API_KEY"]
+          for name in names:
+              print(name+"_PRESENT="+str(bool(os.getenv(name))).lower())
+          token=os.getenv("SILICONFLOW_API_KEY","")
+          if not token:
+              print("SILICONFLOW_STATUS=not_configured_no_request_sent")
+              raise SystemExit(0)
+          base=os.environ["SF_BASE_URL"].rstrip("/")
+          payload=json.dumps({
+              "model":os.environ["SF_MODEL"],
+              "messages":[{"role":"user","content":"Reply with exactly PONG."}],
+              "temperature":0,
+              "max_tokens":16
+          }).encode()
+          req=urllib.request.Request(
+              base+"/chat/completions",data=payload,
+              headers={"Content-Type":"application/json","Authorization":"Bearer "+token},
+              method="POST"
+          )
+          started=time.monotonic()
+          try:
+              with urllib.request.urlopen(req,timeout=30) as response:
+                  data=json.loads(response.read().decode("utf-8"))
+                  choices=data.get("choices") or []
+                  reply=((choices[0].get("message") or {}).get("content") or "") if choices else ""
+                  print("SILICONFLOW_HTTP_STATUS="+str(response.status))
+                  print("SILICONFLOW_RETURNED_MODEL="+str(data.get("model")))
+                  print("SILICONFLOW_NONEMPTY_REPLY="+str(bool(str(reply).strip())).lower())
+                  print("SILICONFLOW_REPLY_CHARS="+str(len(str(reply))))
+                  print("SILICONFLOW_LATENCY_MS="+str(round((time.monotonic()-started)*1000)))
+                  print("SILICONFLOW_USAGE="+json.dumps(data.get("usage") or {},ensure_ascii=False))
+                  print("SILICONFLOW_STATUS=real_api_response_received")
+          except urllib.error.HTTPError as e:
+              print("SILICONFLOW_HTTP_STATUS="+str(e.code))
+              print("SILICONFLOW_STATUS=http_error")
+              print("SILICONFLOW_ERROR_CLASS=HTTPError")
+              raise SystemExit(1)
+          except Exception as e:
+              print("SILICONFLOW_STATUS=request_error")
+              print("SILICONFLOW_ERROR_CLASS="+type(e).__name__)
+              raise SystemExit(1)
+          PY
