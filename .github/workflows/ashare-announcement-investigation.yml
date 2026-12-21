@@ -57,6 +57,7 @@ jobs:
         working-directory: private-source
         run: |
           set -euo pipefail
+          mkdir -p data
           tar -czf /tmp/announcement-own-data.tgz -C . data
           rm -rf data/snapshots
       - name: Restore latest bootstrap snapshot cache
