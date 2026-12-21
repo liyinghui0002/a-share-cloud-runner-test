@@ -49,18 +49,17 @@ jobs:
           if escaped in source:
               raise SystemExit("ESCAPED_GITHUB_EXPRESSION=FAIL")
           print("GITHUB_EXPRESSIONS=PASS")
-          PY
-          archive = Path(".github/workflows/learning-review-archive.yml")
-          if archive.exists():
-              text = archive.read_text(encoding="utf-8")
-              assert "workflow_dispatch:" in text
-              assert "contents: write" in text
-              assert "git push origin HEAD:main" in text
-              assert "REMOTE_ARCHIVE_READBACK=VERIFIED" in text
-              assert "\\n  schedule:" not in text
-              print("PRIVATE_APPEND_ONLY_ARCHIVE_CONTRACT=PASS")
-          else:
+          archive = Path("private-source/.github/workflows/learning-review-archive.yml")
+          if not archive.exists():
               raise SystemExit("PRIVATE_ARCHIVE_WORKFLOW_MISSING")
+          archive_text = archive.read_text(encoding="utf-8")
+          assert "workflow_dispatch:" in archive_text
+          assert "contents: write" in archive_text
+          assert "git push origin HEAD:main" in archive_text
+          assert "REMOTE_ARCHIVE_READBACK=VERIFIED" in archive_text
+          assert "  schedule:" not in archive_text
+          print("PRIVATE_APPEND_ONLY_ARCHIVE_CONTRACT=PASS")
+          PY
           echo 'CRITICAL_WORKFLOW_CONTRACT=PASS'
 
   workflow-source-validation:
