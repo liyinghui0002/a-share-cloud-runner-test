@@ -1,0 +1,83 @@
+name: A-share free model provider smoke
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/ashare-free-model-provider-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  siliconflow-free-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure read-only private source access
+        env:
+          DEPLOY_KEY: \${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Checkout exact advisory-enabled source
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch gpt/enable-free-llm-advisory-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          actual="$(git -C private-source rev-parse HEAD)"
+          expected="af26b43eb9db05c82eb804f5b47790c49c05945e"
+          test "$actual" = "$expected"
+          echo "PRIVATE_SOURCE_SHA=$actual"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install source dependencies
+        working-directory: private-source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Verify secret presence and make one free recurring model request
+        working-directory: private-source
+        env:
+          SILICONFLOW_API_KEY: \${{ secrets.SILICONFLOW_API_KEY }}
+          SF_BASE_URL: https://api.siliconflow.cn/v1
+          SF_MODEL: THUDM/GLM-Z1-9B-0414
+        run: |
+          set -euo pipefail
+          python -m ashare.cli llm-healthcheck --provider siliconflow > /tmp/health.json
+          python - <<'PY'
+          import json, os
+          r=json.load(open("/tmp/health.json",encoding="utf-8"))
+          present=bool(os.getenv("SILICONFLOW_API_KEY"))
+          print("PROVIDER=siliconflow")
+          print("SECRET_PRESENT="+str(present).lower())
+          print("STATUS="+str(r.get("status")))
+          print("HTTP_STATUS="+str(r.get("http_status")))
+          print("MODEL="+str(r.get("model")))
+          print("LATENCY_MS="+str(r.get("latency_ms")))
+          print("HEALTHCHECK="+str(r.get("healthcheck")))
+          if not present:
+              print("RESULT=not_configured_no_request_sent")
+          elif r.get("healthcheck") != "llm_provider_healthcheck_passed":
+              print("RESULT=provider_probe_failed")
+              raise SystemExit(1)
+          else:
+              print("RESULT=real_model_response_verified")
+          PY
+
+      - if: always()
+        run: rm -f ~/.ssh/id_ed25519
