@@ -1,4 +1,4 @@
 gpt/global-self-learning-mainline-integration-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR105
-864180378ecac0e473019dfbe665cb053e8805ed
-20-files-mainline-based-integration-nonempty-month-regression-newline-fix
+7dfa9bbb876a0d9af75730b7e1b5532385eb838d
+20-files-mainline-based-integration-nonempty-month-regression-both-newlines-fixed
