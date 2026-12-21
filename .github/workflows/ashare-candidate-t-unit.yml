@@ -164,7 +164,8 @@ jobs:
           root = Path("data")
           candidate = root / "strategy_handoffs" / "candidate_t.jsonl"
           sources = [candidate] + [
-              root / "strategy_handoffs" / ${JSON.stringify(strategies)}
+              root / "strategy_handoffs" / (name + ".jsonl")
+              for name in ("leader", "catch_up", "legacy_leader_revival", "latent_setup", "market_ecology")
           ]
           merged = {}
           for source in sources:
