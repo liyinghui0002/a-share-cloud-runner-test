@@ -154,7 +154,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     concurrency:
-      group: ashare-manual-other-scheduled-units
+      group: a-share-stateful-refs/heads/main
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
