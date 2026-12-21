@@ -1,0 +1,71 @@
+name: learning-sandbox-exact-source-validation
+on:
+  push:
+    branches:
+      - gpt/learning-sandbox-validation-20261221
+    paths:
+      - ".github/workflows/learning-sandbox-validation.yml"
+permissions:
+  contents: read
+concurrency:
+  group: learning-sandbox-exact-source-validation
+  cancel-in-progress: false
+jobs:
+  learning-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      SOURCE_REPO: liyinghui0002/a-share-independent-system
+      SOURCE_REF: gpt/learning-doubao-iterative-problem-solving-20261220
+      EXPECTED_SOURCE_SHA: 34c0dbc384e97f13ba182f7e9c130dc1d05ca7d2
+    steps:
+      - name: Checkout public validation workflow
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure existing read-only source key
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing existing read-only source key"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout exact private learning source read-only
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$SOURCE_REF" "git@github.com:$SOURCE_REPO.git" private-source
+          SHA="$(git -C private-source rev-parse HEAD)"
+          echo "PRIVATE_SOURCE_SHA=$SHA" >> "$GITHUB_ENV"
+          test "$SHA" = "$EXPECTED_SOURCE_SHA"
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: private-source/requirements.txt
+      - name: Install source dependencies
+        working-directory: private-source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Run learning store and review tests
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_learning_sandbox.py" -v
+      - name: Validate full append-only learning index
+        working-directory: private-source
+        run: python -m ashare.cli learning-index-sync --box data/solution_boxes/ai_learning_core.jsonl
+      - name: Validate case listing
+        working-directory: private-source
+        run: python -m ashare.cli learning-list --store data/learning_cases.jsonl
+      - name: Generate isolated weekly recurrence review
+        working-directory: private-source
+        run: python -m ashare.cli learning-review --period week --start 2026-12-14 --end 2026-12-21 --store data/learning_cases.jsonl --promotions data/learning_promotions.jsonl --output /tmp/learning_reviews.jsonl
+      - name: Confirm exact source SHA
+        run: echo "Validated private source SHA: $PRIVATE_SOURCE_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
