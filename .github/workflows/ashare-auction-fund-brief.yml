@@ -1,0 +1,73 @@
+name: A-share auction and early fund brief
+
+on:
+  schedule:
+    - cron: '38 1 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  auction-fund-brief:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: ashare-auction-fund-brief
+      cancel-in-progress: false
+    steps:
+      - name: Checkout public runner and source pin
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure read-only private source access
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout pinned private business source
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch gpt/standalone-unit-runner-entrypoint-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          actual="$(git -C private-source rev-parse HEAD)"
+          expected="$(cat .github/ashare-private-source-pin.txt)"
+          test "$actual" = "$expected" || { echo "Unexpected private source SHA: $actual"; exit 1; }
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: private-source/requirements.txt
+      - name: Restore only this unit's state
+        uses: actions/cache/restore@v4
+        with:
+          path: private-source/data
+          key: ashare-state-auction-fund-brief-${{ github.run_id }}
+          restore-keys: |
+            ashare-state-auction-fund-brief-
+      - name: Install dependencies
+        working-directory: private-source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Run only auction_fund_brief
+        working-directory: private-source
+        env:
+          MARKET_DATA_PROVIDER: akshare
+          ASHARE_RUN_MODE: production_shadow
+        run: python -m ashare.cli unit-run --task-id auction_fund_brief --force
+      - name: Save only this unit's state
+        if: always() && hashFiles('private-source/data/run_ledger.jsonl') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: private-source/data
+          key: ashare-state-auction-fund-brief-${{ github.run_id }}
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
