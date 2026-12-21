@@ -63,11 +63,15 @@ jobs:
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
-          git clone --depth 1 --branch "$SOURCE_REF" git@github.com:liyinghui0002/ai-cloud-workstation.git private-source
+          git clone --filter=blob:none --no-checkout git@github.com:liyinghui0002/ai-cloud-workstation.git private-source
+          git -C private-source fetch origin "refs/heads/$SOURCE_REF:refs/remotes/origin/$SOURCE_REF"
+          git -C private-source cat-file -e "$EXPECTED_SHA^{commit}"
+          git -C private-source merge-base --is-ancestor "$EXPECTED_SHA" "refs/remotes/origin/$SOURCE_REF" || { echo "expected SHA is not in the requested source branch history" >&2; exit 1; }
+          git -C private-source checkout --detach "$EXPECTED_SHA"
           SOURCE_SHA="$(git -C private-source rev-parse HEAD)"
           echo "source_sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
-          echo "Exact source branch checked out: $SOURCE_REF"
-          echo "Exact source SHA: $SOURCE_SHA"
+          echo "Exact source branch history verified: $SOURCE_REF"
+          echo "Exact source SHA checked out: $SOURCE_SHA"
           test "$SOURCE_SHA" = "$EXPECTED_SHA" || { echo "source SHA mismatch" >&2; exit 1; }
           echo "Exact source SHA matched expected pin."
 
