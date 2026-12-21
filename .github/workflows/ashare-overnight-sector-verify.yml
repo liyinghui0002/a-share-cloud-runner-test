@@ -53,6 +53,33 @@ jobs:
           key: ashare-state-overnight-sector-verify-${{ github.run_id }}
           restore-keys: |
             ashare-state-overnight-sector-verify-
+      - name: Preserve own state before importing auction-snapshot snapshots
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          mkdir -p data
+          tar -czf /tmp/overnight-sector-verify-own-data.tgz -C . data
+          rm -rf data/snapshots
+      - name: Restore latest auction-snapshot cache
+        uses: actions/cache/restore@v4
+        with:
+          path: private-source/data
+          key: ashare-state-auction-snapshot-${{ github.run_id }}-handoff
+          restore-keys: |
+            ashare-state-auction-snapshot-
+      - name: Preserve upstream snapshots and restore own state
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          if [ -d data/snapshots ]; then
+            cp -a data/snapshots /tmp/overnight-sector-verify-upstream-snapshots
+          fi
+          rm -rf data
+          tar -xzf /tmp/overnight-sector-verify-own-data.tgz -C .
+          mkdir -p data/snapshots
+          if [ -d /tmp/overnight-sector-verify-upstream-snapshots ]; then
+            cp -a /tmp/overnight-sector-verify-upstream-snapshots/. data/snapshots/
+          fi
       - name: Install dependencies
         working-directory: private-source
         run: python -m pip install --disable-pip-version-check -r requirements.txt
