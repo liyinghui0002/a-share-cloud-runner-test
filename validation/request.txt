@@ -1,4 +1,4 @@
 gpt/global-self-learning-final-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR99
-e2b9016411440ada00102d932496c152d270fe51
-25-cases-25-controls-source-provenance-final-decision-gate
+45c009bd369a1b0e350084f4b66c886d33f3e95a
+case-review-ledger-first-independent-review-needs-more-evidence
