@@ -26,3 +26,5 @@
 # Revalidation sequence: lease-reclaim-lost-ack-restart-20261221
 
 # Revalidation sequence: lease-reclaim-lost-ack-restart-syntax-fix-20261221
+
+# Retry marker: lease-reclaim-lost-ack-restart-syntax-repair-2
