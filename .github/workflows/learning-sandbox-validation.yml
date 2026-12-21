@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 35
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
-      SOURCE_REF: gpt/learning-doubao-iterative-problem-solving-20261220
+      SOURCE_REF: gpt/learning-sandbox-iterative-problem-solving-20261220
       EXPECTED_SOURCE_SHA: d1cc7a11a35c055d322a2da83d3b650f948865a8
     steps:
       - name: Checkout public validation workflow
