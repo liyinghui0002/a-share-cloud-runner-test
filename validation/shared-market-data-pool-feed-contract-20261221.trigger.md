@@ -1,0 +1,1 @@
+One-time trigger for exact-SHA shared-pool reader-isolation validation. Provider calls disabled.
