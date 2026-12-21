@@ -1,0 +1,1 @@
+One-time exact-SHA fixture validation for shared capture fanout and feed failure isolation. No live provider calls.
