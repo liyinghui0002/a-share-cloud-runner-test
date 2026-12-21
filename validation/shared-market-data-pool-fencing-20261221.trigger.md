@@ -1,1 +1,1 @@
-One-time exact-SHA validation of claim lease fencing and stale-owner rejection. Provider calls disabled.
+Rerun after fixing lease-expiry SELECT projection. Exact source SHA is pinned in workflow; provider calls disabled.
