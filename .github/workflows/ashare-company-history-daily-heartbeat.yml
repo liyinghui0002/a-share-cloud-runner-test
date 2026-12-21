@@ -184,6 +184,7 @@ jobs:
         env:
           MARKET_DATA_PROVIDER: akshare
           ASHARE_RUN_MODE: production_shadow
+          ASHARE_HOLDINGS_JSON: ${{ secrets.ASHARE_HOLDINGS_JSON }}
           ASHARE_RESEARCH_JOURNAL_PATH: data/company_history_research_journal.jsonl
         run: python -m ashare.cli unit-run --task-id company_history_daily_heartbeat --force
       - name: Save only this unit's state
