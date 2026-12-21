@@ -1,6 +1,10 @@
 name: A-share demon radar independent observer
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/ashare-demon-radar-unit.yml
   schedule:
     - cron: '42 1 * * 1-5' # 09:42 Asia/Shanghai
     - cron: '42 2 * * 1-5' # 10:42
@@ -15,9 +19,9 @@ permissions:
 jobs:
   demon-radar:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     concurrency:
-      group: ashare-demon-radar
+      group: ashare-demon-radar-v2
       cancel-in-progress: false
     steps:
       - name: Checkout public runner
