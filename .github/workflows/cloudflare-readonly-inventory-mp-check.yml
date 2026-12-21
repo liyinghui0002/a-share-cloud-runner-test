@@ -85,12 +85,15 @@ jobs:
           workers_count="$(jq '.result | length' /tmp/cf-workers.json)"
           d1_count="$(jq '.result | length' /tmp/cf-d1.json)"
           collector_matches="$(jq '[.result[] | select(.id == "cloudops-heartbeat-collector")] | length' /tmp/cf-workers.json)"
+          vault_matches="$(jq '[.result[] | select(.id == "gpt-cloud-vault")] | length' /tmp/cf-workers.json)"
           if [[ "$collector_matches" == "1" ]]; then collector_status="matched"; else collector_status="not_confirmed"; fi
+          if [[ "$vault_matches" == "1" ]]; then vault_status="matched"; else vault_status="not_confirmed"; fi
           {
             echo "## Cloudflare read-only inventory"
             echo "- Token verification: active"
             echo "- Workers scripts returned: $workers_count"
             echo "- CloudOps heartbeat collector identity: $collector_status"
+            echo "- GPT Cloud Vault Worker identity: $vault_status"
             echo "- D1 databases returned: $d1_count"
             echo "- Resource names and identifiers intentionally omitted from this public log."
             echo "- Operations performed: GET only; no resources created, modified, or deleted."
@@ -119,7 +122,7 @@ jobs:
           fi
           echo "- Cloudflare Zero Trust organization: $access_org_status (HTTP $org_code; name/domain intentionally suppressed)." >> "$GITHUB_STEP_SUMMARY"
           echo "Cloudflare Zero Trust organization: $access_org_status (HTTP $org_code)."
-          echo "Cloudflare read-only inventory completed. Workers=$workers_count; Collector=$collector_status; D1=$d1_count; AccessApps=$access_count; AccessOrg=$access_org_status."
+          echo "Cloudflare read-only inventory completed. Workers=$workers_count; Collector=$collector_status; Vault=$vault_status; D1=$d1_count; AccessApps=$access_count; AccessOrg=$access_org_status."
 # 2026-12-19 GPT recovery: re-run GET-only token and resource inventory after restoring the existing credential route.
 
 # Retry 2026-12-19 19:37 Asia/Shanghai: GET-only inventory to confirm current Workers/D1 counts and existing token status; no writes or resource changes.
