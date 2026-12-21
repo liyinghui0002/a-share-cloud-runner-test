@@ -1,0 +1,227 @@
+name: A-share unified manual market capture
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_run:
+        description: "Run one immediate shadow-data pass across the configured scheduled units"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  bootstrap-unit:
+    if: inputs.confirm_run == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: ashare-manual-bootstrap
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure read-only private source access
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout exact tested private source
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch gpt/standalone-unit-runner-entrypoint-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          actual="$(git -C private-source rev-parse HEAD)"
+          expected="309f8a5aa2f9a61e2016d281cf8909650011db98"
+          test "$actual" = "$expected"
+          echo "PRIVATE_SOURCE_SHA=$actual" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: private-source/requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: private-source/data
+          key: ashare-unit-bootstrap-309f8a5-
+          restore-keys: |
+            ashare-unit-bootstrap-309f8a5-
+            ashare-run-ledger-
+      - name: Install dependencies and capture current market snapshot
+        working-directory: private-source
+        env:
+          MARKET_DATA_PROVIDER: akshare
+          ASHARE_RUN_MODE: production_shadow
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -r requirements.txt
+          python -m ashare.cli unit-run --task-id startup_bootstrap_capture --force
+      - name: Save bootstrap state
+        if: always() && hashFiles('private-source/data/run_ledger.jsonl') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: private-source/data
+          key: ashare-unit-bootstrap-309f8a5-manual-${{ github.run_id }}
+      - if: always()
+        run: rm -f ~/.ssh/id_ed25519
+
+  strategy-units:
+    if: inputs.confirm_run == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        strategy_id: [leader, catch_up, legacy_leader_revival, latent_setup, market_ecology]
+    concurrency:
+      group: ashare-strategy-${{ matrix.strategy_id }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure read-only private source access
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout exact tested private source
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch gpt/standalone-unit-runner-entrypoint-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          actual="$(git -C private-source rev-parse HEAD)"
+          test "$actual" = "309f8a5aa2f9a61e2016d281cf8909650011db98"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: private-source/requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: private-source/data
+          key: ashare-unit-${{ matrix.strategy_id }}-309f8a5-
+          restore-keys: |
+            ashare-unit-${{ matrix.strategy_id }}-309f8a5-
+            ashare-run-ledger-
+      - name: Install dependencies and run this strategy's scheduled selection units
+        working-directory: private-source
+        env:
+          MARKET_DATA_PROVIDER: akshare
+          ASHARE_RUN_MODE: production_shadow
+          STRATEGY_ID: ${{ matrix.strategy_id }}
+        run: |
+          set -u
+          python -m pip install --disable-pip-version-check -r requirements.txt || exit 1
+          failed=0
+          for task in morning_stock_selection dynamic_market_scan closing_candidate_selection close_review_and_signal_archive; do
+            echo "=== strategy=$STRATEGY_ID task=$task ==="
+            if ! python -m ashare.cli unit-run --task-id "$task" --strategy-id "$STRATEGY_ID" --force; then
+              echo "UNIT_FAILED strategy=$STRATEGY_ID task=$task" | tee -a "$GITHUB_STEP_SUMMARY"
+              failed=1
+            fi
+            sleep 15
+          done
+          exit "$failed"
+      - name: Save only this strategy's state
+        if: always() && hashFiles('private-source/data/run_ledger.jsonl') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: private-source/data
+          key: ashare-unit-${{ matrix.strategy_id }}-309f8a5-manual-${{ github.run_id }}
+      - if: always()
+        run: rm -f ~/.ssh/id_ed25519
+
+  other-scheduled-units:
+    if: inputs.confirm_run == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    concurrency:
+      group: ashare-manual-other-scheduled-units
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure read-only private source access
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout exact tested private source
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch gpt/standalone-unit-runner-entrypoint-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          actual="$(git -C private-source rev-parse HEAD)"
+          test "$actual" = "309f8a5aa2f9a61e2016d281cf8909650011db98"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: private-source/requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            private-source/data/run_ledger.jsonl
+            private-source/data/research_journal.jsonl
+            private-source/data/evidence_bus.jsonl
+            private-source/data/company_history_heartbeat.jsonl
+            private-source/data/monthly_review_archive.jsonl
+          key: ashare-run-ledger-
+          restore-keys: ashare-run-ledger-
+      - name: Install dependencies and run remaining configured schedule units
+        working-directory: private-source
+        env:
+          MARKET_DATA_PROVIDER: akshare
+          ASHARE_RUN_MODE: production_shadow
+        run: |
+          set -u
+          python -m pip install --disable-pip-version-check -r requirements.txt || exit 1
+          failed=0
+          for task in auction_capture_early auction_snapshot market_regime_open auction_fund_brief overnight_and_sector_verify legacy_leader_curve_pool sector_anomaly_scan intraday_acceptance_verify intraday_second_confirmation morning_session_inspection afternoon_session_inspection closing_sector_anomaly_scan candidate_t_close_outcome_finalize announcement_investigation limitup_pool_archive company_history_daily_heartbeat weekend_us_market_review weekly_verification company_history_weekly_heartbeat monthly_research_review; do
+            echo "=== scheduled-unit=$task ==="
+            if ! python -m ashare.cli unit-run --task-id "$task" --force; then
+              echo "UNIT_FAILED task=$task" | tee -a "$GITHUB_STEP_SUMMARY"
+              failed=1
+            fi
+            sleep 15
+          done
+          exit "$failed"
+      - name: Save shared research and task ledgers
+        if: always() && hashFiles('private-source/data/run_ledger.jsonl') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            private-source/data/run_ledger.jsonl
+            private-source/data/research_journal.jsonl
+            private-source/data/evidence_bus.jsonl
+            private-source/data/company_history_heartbeat.jsonl
+            private-source/data/monthly_review_archive.jsonl
+          key: ashare-run-ledger-manual-${{ github.run_id }}
+      - if: always()
+        run: rm -f ~/.ssh/id_ed25519
