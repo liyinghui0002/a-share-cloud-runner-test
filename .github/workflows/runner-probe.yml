@@ -3,6 +3,9 @@ name: public-runner-probe
 on:
   push:
     branches: [main]
+    paths:
+      - .github/workflows/runner-probe.yml
+      - runner_probe.py
   workflow_dispatch:
 
 permissions:
