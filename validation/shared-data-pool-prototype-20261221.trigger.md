@@ -1,1 +1,0 @@
-Baseline comparison trigger. Exact PR base SHA pinned in isolated validation workflow. Provider calls disabled; tests-only.
