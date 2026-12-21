@@ -89,9 +89,7 @@ jobs:
       - name: Restore this unit's append-only receipt
         uses: actions/cache/restore@v4
         with:
-          path: |
-            private-source/data/unit_receipts/${{ env.TASK_ID }}.jsonl
-            private-source/data/snapshots
+          path: private-source/data/unit_receipts/${{ env.TASK_ID }}.jsonl
           key: ashare-unit-${{ env.TASK_ID }}-${{ github.run_id }}
           restore-keys: |
             ashare-unit-${{ env.TASK_ID }}-
@@ -115,22 +113,11 @@ jobs:
         if: always() && hashFiles('private-source/data/unit_receipts/*.jsonl') != ''
         uses: actions/cache/save@v4
         with:
-          path: |
-            private-source/data/unit_receipts/${{ env.TASK_ID }}.jsonl
-            private-source/data/snapshots
+          path: private-source/data/unit_receipts/${{ env.TASK_ID }}.jsonl
           key: ashare-unit-${{ env.TASK_ID }}-${{ github.run_id }}
 
-      - name: Upload unit receipt artifact
-        if: always() && hashFiles('private-source/data/unit_receipts/*.jsonl') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: ashare-unit-${{ env.TASK_ID }}-${{ github.run_id }}
-          path: |
-            private-source/data/unit_receipts/${{ env.TASK_ID }}.jsonl
-            private-source/data/snapshots
-          if-no-files-found: warn
-          retention-days: 30
-
+      # Raw snapshots and candidate/watchlist files are intentionally not uploaded to this public runner repository.
+      # Only non-sensitive per-unit execution metadata is retained in the task receipt cache.
       - name: Remove SSH material
         if: always()
         run: rm -f ~/.ssh/id_ed25519
