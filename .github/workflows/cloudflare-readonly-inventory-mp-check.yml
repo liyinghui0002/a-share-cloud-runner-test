@@ -4,7 +4,7 @@ on:
   push:
     branches: [gpt/cloudflare-readonly-inventory-mp-20261221]
     paths:
-      - .github/workflows/cloudflare-readonly-inventory.yml
+      - .github/workflows/cloudflare-readonly-inventory-mp-check.yml
   workflow_dispatch:
 
 permissions:
