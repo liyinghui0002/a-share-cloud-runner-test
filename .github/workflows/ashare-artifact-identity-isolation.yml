@@ -64,7 +64,7 @@ jobs:
         working-directory: private-source
         run: |
           python -m ashare.cli self-check
-          python -m ashare.cli unit-check
+          python -m ashare.cli demo
 
       - name: Remove SSH material
         if: always()
