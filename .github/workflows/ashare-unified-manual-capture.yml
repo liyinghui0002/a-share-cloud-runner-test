@@ -27,15 +27,17 @@ jobs:
       - name: Configure read-only private source access
         env:
           DEPLOY_KEY: \${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+          SOURCE_REPOS_TOKEN: \${{ secrets.SOURCE_REPOS_TOKEN }}
         run: |
           set -euo pipefail
-          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
+          test -n "$SOURCE_REPOS_TOKEN$DEPLOY_KEY" || { echo "Missing private source credential"; exit 1; }
           install -m 700 -d ~/.ssh
           python - <<'PY'
           import base64, os, subprocess
-          raw=os.environ["DEPLOY_KEY"].strip()
+          source_token=os.environ.get("SOURCE_REPOS_TOKEN","").strip()
+          raw=(source_token or os.environ.get("DEPLOY_KEY","")).strip()
           token_prefixes=("github_pat_","ghp_","gho_","ghu_","ghs_")
-          kind="token" if raw.startswith(token_prefixes) else ""
+          kind="token" if source_token or raw.startswith(token_prefixes) else ""
           if not kind:
               candidates=[raw]
               if raw.startswith("base64:"):
@@ -73,6 +75,7 @@ jobs:
           fi      - name: Checkout exact tested private source
         env:
           DEPLOY_KEY: \${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+          SOURCE_REPOS_TOKEN: \${{ secrets.SOURCE_REPOS_TOKEN }}
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
@@ -86,7 +89,7 @@ jobs:
           esac
           SH
             chmod 700 "$RUNNER_TEMP/git-askpass.sh"
-            DEPLOY_TOKEN="$DEPLOY_KEY" GIT_ASKPASS="$RUNNER_TEMP/git-askpass.sh" GIT_TERMINAL_PROMPT=0 \
+            DEPLOY_TOKEN="\${SOURCE_REPOS_TOKEN:-$DEPLOY_KEY}" GIT_ASKPASS="$RUNNER_TEMP/git-askpass.sh" GIT_TERMINAL_PROMPT=0 \
               git clone --depth 1 --branch gpt/standalone-unit-runner-entrypoint-20261221 https://github.com/liyinghui0002/a-share-independent-system.git private-source
           else
             GIT_SSH_COMMAND="$GIT_SSH_COMMAND" git clone --depth 1 --branch gpt/standalone-unit-runner-entrypoint-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
@@ -142,15 +145,17 @@ jobs:
       - name: Configure read-only private source access
         env:
           DEPLOY_KEY: \${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+          SOURCE_REPOS_TOKEN: \${{ secrets.SOURCE_REPOS_TOKEN }}
         run: |
           set -euo pipefail
-          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
+          test -n "$SOURCE_REPOS_TOKEN$DEPLOY_KEY" || { echo "Missing private source credential"; exit 1; }
           install -m 700 -d ~/.ssh
           python - <<'PY'
           import base64, os, subprocess
-          raw=os.environ["DEPLOY_KEY"].strip()
+          source_token=os.environ.get("SOURCE_REPOS_TOKEN","").strip()
+          raw=(source_token or os.environ.get("DEPLOY_KEY","")).strip()
           token_prefixes=("github_pat_","ghp_","gho_","ghu_","ghs_")
-          kind="token" if raw.startswith(token_prefixes) else ""
+          kind="token" if source_token or raw.startswith(token_prefixes) else ""
           if not kind:
               candidates=[raw]
               if raw.startswith("base64:"):
@@ -188,6 +193,7 @@ jobs:
           fi      - name: Checkout exact tested private source
         env:
           DEPLOY_KEY: \${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+          SOURCE_REPOS_TOKEN: \${{ secrets.SOURCE_REPOS_TOKEN }}
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
@@ -201,7 +207,7 @@ jobs:
           esac
           SH
             chmod 700 "$RUNNER_TEMP/git-askpass.sh"
-            DEPLOY_TOKEN="$DEPLOY_KEY" GIT_ASKPASS="$RUNNER_TEMP/git-askpass.sh" GIT_TERMINAL_PROMPT=0 \
+            DEPLOY_TOKEN="\${SOURCE_REPOS_TOKEN:-$DEPLOY_KEY}" GIT_ASKPASS="$RUNNER_TEMP/git-askpass.sh" GIT_TERMINAL_PROMPT=0 \
               git clone --depth 1 --branch gpt/standalone-unit-runner-entrypoint-20261221 https://github.com/liyinghui0002/a-share-independent-system.git private-source
           else
             GIT_SSH_COMMAND="$GIT_SSH_COMMAND" git clone --depth 1 --branch gpt/standalone-unit-runner-entrypoint-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
@@ -261,15 +267,17 @@ jobs:
       - name: Configure read-only private source access
         env:
           DEPLOY_KEY: \${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+          SOURCE_REPOS_TOKEN: \${{ secrets.SOURCE_REPOS_TOKEN }}
         run: |
           set -euo pipefail
-          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
+          test -n "$SOURCE_REPOS_TOKEN$DEPLOY_KEY" || { echo "Missing private source credential"; exit 1; }
           install -m 700 -d ~/.ssh
           python - <<'PY'
           import base64, os, subprocess
-          raw=os.environ["DEPLOY_KEY"].strip()
+          source_token=os.environ.get("SOURCE_REPOS_TOKEN","").strip()
+          raw=(source_token or os.environ.get("DEPLOY_KEY","")).strip()
           token_prefixes=("github_pat_","ghp_","gho_","ghu_","ghs_")
-          kind="token" if raw.startswith(token_prefixes) else ""
+          kind="token" if source_token or raw.startswith(token_prefixes) else ""
           if not kind:
               candidates=[raw]
               if raw.startswith("base64:"):
@@ -307,6 +315,7 @@ jobs:
           fi      - name: Checkout advisory-enabled source revision
         env:
           DEPLOY_KEY: \${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+          SOURCE_REPOS_TOKEN: \${{ secrets.SOURCE_REPOS_TOKEN }}
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
@@ -320,7 +329,7 @@ jobs:
           esac
           SH
             chmod 700 "$RUNNER_TEMP/git-askpass.sh"
-            DEPLOY_TOKEN="$DEPLOY_KEY" GIT_ASKPASS="$RUNNER_TEMP/git-askpass.sh" GIT_TERMINAL_PROMPT=0 \
+            DEPLOY_TOKEN="\${SOURCE_REPOS_TOKEN:-$DEPLOY_KEY}" GIT_ASKPASS="$RUNNER_TEMP/git-askpass.sh" GIT_TERMINAL_PROMPT=0 \
               git clone --depth 1 --branch gpt/enable-free-llm-advisory-20261221 https://github.com/liyinghui0002/a-share-independent-system.git private-source
           else
             GIT_SSH_COMMAND="$GIT_SSH_COMMAND" git clone --depth 1 --branch gpt/enable-free-llm-advisory-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
@@ -382,15 +391,17 @@ jobs:
       - name: Configure read-only private source access
         env:
           DEPLOY_KEY: \${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+          SOURCE_REPOS_TOKEN: \${{ secrets.SOURCE_REPOS_TOKEN }}
         run: |
           set -euo pipefail
-          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
+          test -n "$SOURCE_REPOS_TOKEN$DEPLOY_KEY" || { echo "Missing private source credential"; exit 1; }
           install -m 700 -d ~/.ssh
           python - <<'PY'
           import base64, os, subprocess
-          raw=os.environ["DEPLOY_KEY"].strip()
+          source_token=os.environ.get("SOURCE_REPOS_TOKEN","").strip()
+          raw=(source_token or os.environ.get("DEPLOY_KEY","")).strip()
           token_prefixes=("github_pat_","ghp_","gho_","ghu_","ghs_")
-          kind="token" if raw.startswith(token_prefixes) else ""
+          kind="token" if source_token or raw.startswith(token_prefixes) else ""
           if not kind:
               candidates=[raw]
               if raw.startswith("base64:"):
@@ -428,6 +439,7 @@ jobs:
           fi      - name: Checkout advisory-enabled source revision
         env:
           DEPLOY_KEY: \${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+          SOURCE_REPOS_TOKEN: \${{ secrets.SOURCE_REPOS_TOKEN }}
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
@@ -441,7 +453,7 @@ jobs:
           esac
           SH
             chmod 700 "$RUNNER_TEMP/git-askpass.sh"
-            DEPLOY_TOKEN="$DEPLOY_KEY" GIT_ASKPASS="$RUNNER_TEMP/git-askpass.sh" GIT_TERMINAL_PROMPT=0 \
+            DEPLOY_TOKEN="\${SOURCE_REPOS_TOKEN:-$DEPLOY_KEY}" GIT_ASKPASS="$RUNNER_TEMP/git-askpass.sh" GIT_TERMINAL_PROMPT=0 \
               git clone --depth 1 --branch gpt/enable-free-llm-advisory-20261221 https://github.com/liyinghui0002/a-share-independent-system.git private-source
           else
             GIT_SSH_COMMAND="$GIT_SSH_COMMAND" git clone --depth 1 --branch gpt/enable-free-llm-advisory-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
@@ -518,15 +530,17 @@ jobs:
       - name: Configure read-only private source access
         env:
           DEPLOY_KEY: \${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+          SOURCE_REPOS_TOKEN: \${{ secrets.SOURCE_REPOS_TOKEN }}
         run: |
           set -euo pipefail
-          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
+          test -n "$SOURCE_REPOS_TOKEN$DEPLOY_KEY" || { echo "Missing private source credential"; exit 1; }
           install -m 700 -d ~/.ssh
           python - <<'PY'
           import base64, os, subprocess
-          raw=os.environ["DEPLOY_KEY"].strip()
+          source_token=os.environ.get("SOURCE_REPOS_TOKEN","").strip()
+          raw=(source_token or os.environ.get("DEPLOY_KEY","")).strip()
           token_prefixes=("github_pat_","ghp_","gho_","ghu_","ghs_")
-          kind="token" if raw.startswith(token_prefixes) else ""
+          kind="token" if source_token or raw.startswith(token_prefixes) else ""
           if not kind:
               candidates=[raw]
               if raw.startswith("base64:"):
@@ -564,6 +578,7 @@ jobs:
           fi      - name: Checkout exact tested private source
         env:
           DEPLOY_KEY: \${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+          SOURCE_REPOS_TOKEN: \${{ secrets.SOURCE_REPOS_TOKEN }}
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
@@ -577,7 +592,7 @@ jobs:
           esac
           SH
             chmod 700 "$RUNNER_TEMP/git-askpass.sh"
-            DEPLOY_TOKEN="$DEPLOY_KEY" GIT_ASKPASS="$RUNNER_TEMP/git-askpass.sh" GIT_TERMINAL_PROMPT=0 \
+            DEPLOY_TOKEN="\${SOURCE_REPOS_TOKEN:-$DEPLOY_KEY}" GIT_ASKPASS="$RUNNER_TEMP/git-askpass.sh" GIT_TERMINAL_PROMPT=0 \
               git clone --depth 1 --branch gpt/standalone-unit-runner-entrypoint-20261221 https://github.com/liyinghui0002/a-share-independent-system.git private-source
           else
             GIT_SSH_COMMAND="$GIT_SSH_COMMAND" git clone --depth 1 --branch gpt/standalone-unit-runner-entrypoint-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
