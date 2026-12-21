@@ -26,12 +26,6 @@ on:
         default: false
         type: boolean
   schedule:
-    - cron: '24,26,30,38,45 1 * * 1-5'
-    - cron: '15,23,30,45 2 * * 1-5'
-    - cron: '0,15 3 * * 1-5'
-    - cron: '0 5 * * 1-5'
-    - cron: '30 5 * * 1-5'
-    - cron: '0,15,45 6 * * 1-5'
     - cron: '0 9 * * 5'
     - cron: '30 23 * * 0'
     - cron: '35 7 * * 5'
