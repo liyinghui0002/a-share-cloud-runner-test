@@ -1,4 +1,4 @@
 gpt/global-self-learning-final-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR99
 64822aec3fdef6a8463779e49d18cb59f75f581b
-fix-immutability-regression-test-targets-reviewed-case-not-first-row
+25-cases-25-controls-final-review-ledger-immutability
