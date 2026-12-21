@@ -1,4 +1,4 @@
 gpt/self-learning-controls-mainline-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR96
-d8ce4a11fc618e5812640e73d2b65d0566291c47
-retry=3
+cfe32cc81ded1d2126686808fb55219c9519ab9e
+retry=4
