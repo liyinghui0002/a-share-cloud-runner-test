@@ -1,0 +1,1 @@
+One-time exact-SHA validation of backend-neutral store protocol. Provider calls disabled.
