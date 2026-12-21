@@ -63,6 +63,8 @@ jobs:
               f.write("SOURCE_AUTH_KIND="+kind+"\n")
           print("PRIVATE_SOURCE_CREDENTIAL_KIND="+kind)
           PY
+          SOURCE_AUTH_KIND="$(grep '^SOURCE_AUTH_KIND=' "$GITHUB_ENV" | tail -n 1 | cut -d= -f2-)"
+          export SOURCE_AUTH_KIND
           if [ "$SOURCE_AUTH_KIND" = "ssh" ]; then
             ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
             chmod 600 ~/.ssh/known_hosts
@@ -183,6 +185,8 @@ jobs:
               f.write("SOURCE_AUTH_KIND="+kind+"\n")
           print("PRIVATE_SOURCE_CREDENTIAL_KIND="+kind)
           PY
+          SOURCE_AUTH_KIND="$(grep '^SOURCE_AUTH_KIND=' "$GITHUB_ENV" | tail -n 1 | cut -d= -f2-)"
+          export SOURCE_AUTH_KIND
           if [ "$SOURCE_AUTH_KIND" = "ssh" ]; then
             ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
             chmod 600 ~/.ssh/known_hosts
@@ -307,6 +311,8 @@ jobs:
               f.write("SOURCE_AUTH_KIND="+kind+"\n")
           print("PRIVATE_SOURCE_CREDENTIAL_KIND="+kind)
           PY
+          SOURCE_AUTH_KIND="$(grep '^SOURCE_AUTH_KIND=' "$GITHUB_ENV" | tail -n 1 | cut -d= -f2-)"
+          export SOURCE_AUTH_KIND
           if [ "$SOURCE_AUTH_KIND" = "ssh" ]; then
             ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
             chmod 600 ~/.ssh/known_hosts
@@ -433,6 +439,8 @@ jobs:
               f.write("SOURCE_AUTH_KIND="+kind+"\n")
           print("PRIVATE_SOURCE_CREDENTIAL_KIND="+kind)
           PY
+          SOURCE_AUTH_KIND="$(grep '^SOURCE_AUTH_KIND=' "$GITHUB_ENV" | tail -n 1 | cut -d= -f2-)"
+          export SOURCE_AUTH_KIND
           if [ "$SOURCE_AUTH_KIND" = "ssh" ]; then
             ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
             chmod 600 ~/.ssh/known_hosts
@@ -574,6 +582,8 @@ jobs:
               f.write("SOURCE_AUTH_KIND="+kind+"\n")
           print("PRIVATE_SOURCE_CREDENTIAL_KIND="+kind)
           PY
+          SOURCE_AUTH_KIND="$(grep '^SOURCE_AUTH_KIND=' "$GITHUB_ENV" | tail -n 1 | cut -d= -f2-)"
+          export SOURCE_AUTH_KIND
           if [ "$SOURCE_AUTH_KIND" = "ssh" ]; then
             ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
             chmod 600 ~/.ssh/known_hosts
