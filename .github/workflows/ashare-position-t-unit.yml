@@ -56,6 +56,150 @@ jobs:
           key: ashare-state-position-t-${{ github.run_id }}
           restore-keys: |
             ashare-state-position-t-
+      - name: Preserve this T unit's journal and ledger
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          mkdir -p data/strategy_handoffs
+          if [ -f "data/position_t_research_journal.jsonl" ]; then
+            cp "data/position_t_research_journal.jsonl" data/strategy_handoffs/position_t.jsonl
+          elif [ -f data/research_journal.jsonl ]; then
+            cp data/research_journal.jsonl data/strategy_handoffs/position_t.jsonl
+          fi
+          if [ -f data/run_ledger.jsonl ]; then
+            cp data/run_ledger.jsonl /tmp/position_t-run-ledger.jsonl
+          fi
+      - name: Clear prior journal before restoring leader handoff
+        working-directory: private-source
+        run: rm -f data/research_journal.jsonl
+      - name: Restore leader strategy handoff cache
+        uses: actions/cache/restore@v4
+        with:
+          path: private-source/data
+          key: ashare-state-leader-${{ github.run_id }}-handoff
+          restore-keys: |
+            ashare-state-leader-
+      - name: Preserve leader selection links
+        working-directory: private-source
+        run: |
+          mkdir -p data/strategy_handoffs
+          if [ -f data/research_journal.jsonl ]; then
+            cp data/research_journal.jsonl data/strategy_handoffs/leader.jsonl
+          fi
+      - name: Clear prior journal before restoring catch_up handoff
+        working-directory: private-source
+        run: rm -f data/research_journal.jsonl
+      - name: Restore catch_up strategy handoff cache
+        uses: actions/cache/restore@v4
+        with:
+          path: private-source/data
+          key: ashare-state-catch_up-${{ github.run_id }}-handoff
+          restore-keys: |
+            ashare-state-catch_up-
+      - name: Preserve catch_up selection links
+        working-directory: private-source
+        run: |
+          mkdir -p data/strategy_handoffs
+          if [ -f data/research_journal.jsonl ]; then
+            cp data/research_journal.jsonl data/strategy_handoffs/catch_up.jsonl
+          fi
+      - name: Clear prior journal before restoring legacy_leader_revival handoff
+        working-directory: private-source
+        run: rm -f data/research_journal.jsonl
+      - name: Restore legacy_leader_revival strategy handoff cache
+        uses: actions/cache/restore@v4
+        with:
+          path: private-source/data
+          key: ashare-state-legacy_leader_revival-${{ github.run_id }}-handoff
+          restore-keys: |
+            ashare-state-legacy_leader_revival-
+      - name: Preserve legacy_leader_revival selection links
+        working-directory: private-source
+        run: |
+          mkdir -p data/strategy_handoffs
+          if [ -f data/research_journal.jsonl ]; then
+            cp data/research_journal.jsonl data/strategy_handoffs/legacy_leader_revival.jsonl
+          fi
+      - name: Clear prior journal before restoring latent_setup handoff
+        working-directory: private-source
+        run: rm -f data/research_journal.jsonl
+      - name: Restore latent_setup strategy handoff cache
+        uses: actions/cache/restore@v4
+        with:
+          path: private-source/data
+          key: ashare-state-latent_setup-${{ github.run_id }}-handoff
+          restore-keys: |
+            ashare-state-latent_setup-
+      - name: Preserve latent_setup selection links
+        working-directory: private-source
+        run: |
+          mkdir -p data/strategy_handoffs
+          if [ -f data/research_journal.jsonl ]; then
+            cp data/research_journal.jsonl data/strategy_handoffs/latent_setup.jsonl
+          fi
+      - name: Clear prior journal before restoring market_ecology handoff
+        working-directory: private-source
+        run: rm -f data/research_journal.jsonl
+      - name: Restore market_ecology strategy handoff cache
+        uses: actions/cache/restore@v4
+        with:
+          path: private-source/data
+          key: ashare-state-market_ecology-${{ github.run_id }}-handoff
+          restore-keys: |
+            ashare-state-market_ecology-
+      - name: Preserve market_ecology selection links
+        working-directory: private-source
+        run: |
+          mkdir -p data/strategy_handoffs
+          if [ -f data/research_journal.jsonl ]; then
+            cp data/research_journal.jsonl data/strategy_handoffs/market_ecology.jsonl
+          fi
+      - name: Merge only append-only selection T links
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("data")
+          candidate = root / "strategy_handoffs" / "position_t.jsonl"
+          sources = [candidate] + [
+              root / "strategy_handoffs" / ${JSON.stringify(strategies)}
+          ]
+          merged = {}
+          for source in sources:
+              if not source.exists():
+                  continue
+              for line_number, line in enumerate(source.read_text(encoding="utf-8").splitlines(), 1):
+                  try:
+                      row = json.loads(line)
+                  except json.JSONDecodeError:
+                      if source == candidate:
+                          raise
+                      continue
+                  if source != candidate and row.get("record_type") != "selection_t_link":
+                      continue
+                  record_id = row.get("record_id")
+                  if not record_id:
+                      continue
+                  previous = merged.get(record_id)
+                  if previous is not None and previous != row:
+                      raise ValueError("conflicting_selection_handoff_record:" + record_id)
+                  merged[record_id] = row
+          target = root / "position_t_research_journal.jsonl"
+          target.write_text(
+              "".join(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\\n"
+                      for row in merged.values()),
+              encoding="utf-8",
+          )
+          print("Merged selection_t_link records:", sum(
+              row.get("record_type") == "selection_t_link" for row in merged.values()
+          ))
+          print("Total T journal records:", len(merged))
+          PY
+          if [ -f /tmp/position_t-run-ledger.jsonl ]; then
+            cp /tmp/position_t-run-ledger.jsonl data/run_ledger.jsonl
+          fi
       - name: Install dependencies
         working-directory: private-source
         run: python -m pip install --disable-pip-version-check -r requirements.txt
@@ -86,6 +230,7 @@ jobs:
           MARKET_DATA_PROVIDER: akshare
           ASHARE_RUN_MODE: production_shadow
           ASHARE_T_FRESHNESS_POLICY: ${{ secrets.ASHARE_T_FRESHNESS_POLICY }}
+          ASHARE_RESEARCH_JOURNAL_PATH: data/position_t_research_journal.jsonl
           ASHARE_HOLDINGS_JSON: ${{ secrets.ASHARE_HOLDINGS_JSON }}
         run: |
           set -euo pipefail
