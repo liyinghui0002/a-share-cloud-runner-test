@@ -1,4 +1,4 @@
 gpt/global-self-learning-mainline-integration-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR105
-7dfa9bbb876a0d9af75730b7e1b5532385eb838d
-20-files-mainline-based-integration-nonempty-month-and-sanitized-artifact-smoke
+e97de54949f5e4a540beaf8734a961ac19398028
+20-files-mainline-based-integration-index-and-safety-doc-reference-refresh
