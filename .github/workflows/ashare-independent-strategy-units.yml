@@ -149,7 +149,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$SCHEDULE_CRON" in
-            '0 2 * * 1-5') task_id=morning_stock_selection ;;
+            '7 2 * * 1-5') task_id=morning_stock_selection ;;
             '23 6 * * 1-5') task_id=dynamic_market_scan ;;
             '30 6 * * 1-5') task_id=closing_candidate_selection ;;
             '10 7 * * 1-5') task_id=close_review_and_signal_archive ;;
