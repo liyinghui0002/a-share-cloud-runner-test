@@ -1,0 +1,1 @@
+One-off validation trigger. Exact private source SHA is pinned in the isolated validation workflow. Provider calls are disabled; this run is tests-only.
