@@ -1,4 +1,4 @@
 gpt/global-self-learning-final-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR99
-6e384b28ee37dbf2f84f78e088b9ccb0dad79d40
-review-id-payload-integrity-and-superseded-decision-validation
+3ae4830f6992725b9a1f795d5853b10fd24384e2
+latest-25-case-archive-review-ledger-payload-integrity
