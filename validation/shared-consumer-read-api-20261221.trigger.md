@@ -1,0 +1,1 @@
+One-time exact-SHA validation of the shared snapshot consumer read API. All provider calls disabled.
