@@ -1,4 +1,4 @@
 gpt/global-self-learning-final-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR99
-bc7ef1487679018ec44dc18143ab88ee23e37314
-pr99-current-main-rebased-exact-head
+261d341f18dab5efc89552322c0286ecba0a9aac
+nested-business-field-and-review-date-guards
