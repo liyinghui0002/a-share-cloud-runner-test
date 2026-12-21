@@ -1,4 +1,4 @@
 gpt/global-self-learning-current-main-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR96
 78dcca1847003caca6992a1345f222552384b062
-global-review-archive-validation
+global-review-archive-validation-latest-pin
