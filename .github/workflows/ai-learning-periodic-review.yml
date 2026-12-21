@@ -97,6 +97,9 @@ jobs:
           assert "  schedule:" not in source
           print("PRIVATE_APPEND_ONLY_ARCHIVE_CONTRACT=PASS")
           PY
+      - name: Parse private archive workflow YAML
+        working-directory: private-source
+        run: ruby -e 'require "yaml"; YAML.load_file(".github/workflows/learning-review-archive.yml"); puts "PRIVATE_ARCHIVE_YAML_PARSE=PASS"'
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
