@@ -89,7 +89,9 @@ jobs:
       - name: Restore this unit's append-only receipt
         uses: actions/cache/restore@v4
         with:
-          path: private-source/data/unit_receipts/${{ env.TASK_ID }}.jsonl
+          path: |
+            private-source/data/unit_receipts/${{ env.TASK_ID }}.jsonl
+            private-source/data/snapshots
           key: ashare-unit-${{ env.TASK_ID }}-${{ github.run_id }}
           restore-keys: |
             ashare-unit-${{ env.TASK_ID }}-
@@ -103,14 +105,19 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m ashare.cli unit-run --task-id "$TASK_ID"
-          test -f "data/unit_receipts/$TASK_ID.jsonl"
-          tail -n 1 "data/unit_receipts/$TASK_ID.jsonl" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f "data/unit_receipts/$TASK_ID.jsonl" ]; then
+            tail -n 1 "data/unit_receipts/$TASK_ID.jsonl" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- Unit returned no due execution receipt (for example, a delayed cron outside its safe window)." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Save this unit's append-only receipt
         if: always() && hashFiles('private-source/data/unit_receipts/*.jsonl') != ''
         uses: actions/cache/save@v4
         with:
-          path: private-source/data/unit_receipts/${{ env.TASK_ID }}.jsonl
+          path: |
+            private-source/data/unit_receipts/${{ env.TASK_ID }}.jsonl
+            private-source/data/snapshots
           key: ashare-unit-${{ env.TASK_ID }}-${{ github.run_id }}
 
       - name: Upload unit receipt artifact
@@ -118,7 +125,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ashare-unit-${{ env.TASK_ID }}-${{ github.run_id }}
-          path: private-source/data/unit_receipts/${{ env.TASK_ID }}.jsonl
+          path: |
+            private-source/data/unit_receipts/${{ env.TASK_ID }}.jsonl
+            private-source/data/snapshots
           if-no-files-found: warn
           retention-days: 30
 
