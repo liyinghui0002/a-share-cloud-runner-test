@@ -96,3 +96,12 @@ This PR repairs the code path but is not yet a live deployment. The Git task que
 - The Worker accepts null queue values only when the explicit availability flag and error code agree. Legacy clients with integer counts remain compatible.
 - The preferred Cloud Vault D1 publisher now preserves these explicit null counts and the availability/scope flags inside the authenticated heartbeat `detail` JSON. It rejects unmarked nulls and inconsistent availability metadata before sending; this keeps the D1 path consistent with the standalone collector schema.
 - This prevents unreadable directories from being misreported as an empty queue.
+
+
+## Independent A-share workflow schedule sync audit — 2026-12-21
+
+- The public runner repository default branch is `main`; the independent A-share workflows and their `on.schedule` definitions are present on that branch, and GitHub reports the workflows as `active`.
+- The Actions API currently shows 34 `schedule` runs, but the latest is the legacy `ashare-runtime.yml` run at 2026-12-21T02:24:30Z. No schedule-triggered run is yet recorded for the newly split independent business workflows. Their `active` state must not be mistaken for successful scheduled execution.
+- A-share workflows remain independently scheduled; this audit does not restore central dispatch, add shared dependencies, or change any business cron.
+- This documentation-only commit is a default-branch activity intended to prompt GitHub Actions schedule synchronization. It changes no runtime code, source pin, secret, task queue, business workflow, or production data.
+- Validation still required: observe a real `schedule` event for each independent workflow, then verify its terminal job and business receipt/data freshness. GitHub documents that scheduled runs can be delayed or dropped under load, and that schedule only runs from the default branch. Reference: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows.
