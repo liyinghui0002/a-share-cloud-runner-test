@@ -1,4 +1,4 @@
 gpt/self-learning-controls-rebased-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR96
-60182f0ca26c5d3851889d0a08af4e8fbe3d9fe6
-rebased-main-validation
+bd4eda01def805e0447a68ab59b01af6a334e7f4
+global-archive-boundary
