@@ -57,7 +57,7 @@ jobs:
           git clone --depth 1 --branch gpt/learning-doubao-iterative-problem-solving-20261220 git@github.com:liyinghui0002/a-share-independent-system.git private-source
           actual="$(git -C private-source rev-parse HEAD)"
           echo "PRIVATE_SOURCE_SHA=$actual"
-          test "$actual" = "b13dcea2920a368dc9885e6a35cf28cded9f600a"
+          test "$actual" = "658b91ac148150ffe648f9066b6fca3f7b207d8e"
       - name: Set up source dependencies
         uses: actions/setup-python@v5
         with:
