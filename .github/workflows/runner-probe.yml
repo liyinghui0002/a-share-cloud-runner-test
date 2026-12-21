@@ -110,6 +110,14 @@ jobs:
       - name: Generate isolated weekly review
         working-directory: private-source
         run: python -m ashare.cli learning-review --period week --start 2026-12-14 --end 2026-12-21 --store data/learning_cases.jsonl --promotions data/learning_promotions.jsonl --output /tmp/learning_reviews.jsonl
+      - name: Upload weekly review artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: learning-weekly-review-${{ github.run_id }}
+          path: /tmp/learning_reviews.jsonl
+          if-no-files-found: error
+          retention-days: 90
       - name: Remove SSH material
         if: always()
         run: rm -f ~/.ssh/id_ed25519
