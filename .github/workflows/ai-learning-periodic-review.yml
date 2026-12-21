@@ -1,0 +1,278 @@
+name: Multi-AI weekly and monthly learning review unit
+
+on:
+  schedule:
+    # PROVISIONAL: Monday 08:15 Asia/Shanghai, review the completed prior week.
+    - cron: '15 0 * * 1'
+    # PROVISIONAL: day 1 at 08:30 Asia/Shanghai, review the completed prior month.
+    - cron: '30 0 1 * *'
+  workflow_dispatch:
+    inputs:
+      period:
+        description: Review period
+        type: choice
+        options: [week, month]
+        default: week
+        required: true
+      start_date:
+        description: Optional ISO date override (must be paired with end_date)
+        type: string
+        required: false
+      end_date:
+        description: Optional ISO date override (must be paired with start_date)
+        type: string
+        required: false
+  push:
+    branches: [gpt/ai-learning-weekly-monthly-independent-20261221]
+
+permissions:
+  contents: read
+
+jobs:
+  workflow-static-validation:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse YAML and verify independent weekly/monthly contract
+        run: |
+          set -euo pipefail
+          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/ai-learning-periodic-review.yml"); puts "YAML_PARSE=PASS"'
+          grep -Fq "cron: '15 0 * * 1'" .github/workflows/ai-learning-periodic-review.yml
+          grep -Fq "cron: '30 0 1 * *'" .github/workflows/ai-learning-periodic-review.yml
+          grep -Fq 'python -m ashare.cli learning-review' .github/workflows/ai-learning-periodic-review.yml
+          grep -Fq 'ai-learning-review-state-' .github/workflows/ai-learning-periodic-review.yml
+          python - <<'PY'
+          from pathlib import Path
+          source = Path(".github/workflows/ai-learning-periodic-review.yml").read_text(encoding="utf-8")
+          escaped = chr(92) + chr(36) + "{{"
+          if escaped in source:
+              raise SystemExit("ESCAPED_GITHUB_EXPRESSION=FAIL")
+          print("GITHUB_EXPRESSIONS=PASS")
+          PY
+          echo 'CRITICAL_WORKFLOW_CONTRACT=PASS'
+
+  workflow-source-validation:
+    if: github.event_name == 'push'
+    needs: workflow-static-validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure read-only private source access
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout exact learning source pin
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch gpt/learning-doubao-rebase-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          actual="$(git -C private-source rev-parse HEAD)"
+          expected="$(cat .github/learning-source-pin.txt)"
+          test "$actual" = "$expected"
+          echo "PRIVATE_LEARNING_SOURCE_SHA=$actual"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install source dependencies
+        working-directory: private-source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Run learning archive and periodic review tests
+        working-directory: private-source
+        env:
+          ASHARE_RUN_MODE: validation
+        run: python -m unittest discover -s tests -p 'test_learning_sandbox.py' -v
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
+
+  learning-review:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: ai-learning-periodic-review
+      cancel-in-progress: false
+    steps:
+      - name: Checkout public runner
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure read-only private source access
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout exact learning source pin
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch gpt/learning-doubao-rebase-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          actual="$(git -C private-source rev-parse HEAD)"
+          expected="$(cat .github/learning-source-pin.txt)"
+          test "$actual" = "$expected" || { echo "Unexpected learning source SHA: $actual"; exit 1; }
+          echo "PRIVATE_LEARNING_SOURCE_SHA=$actual" >> "$GITHUB_ENV"
+          echo "Private learning source SHA: $actual" >> "$GITHUB_STEP_SUMMARY"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: private-source/requirements.txt
+      - name: Install source dependencies
+        working-directory: private-source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Restore only this unit's own review history
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            private-source/data/learning_reviews.jsonl
+            private-source/data/learning_review_receipts.jsonl
+          key: ai-learning-review-state-${{ github.run_id }}
+          restore-keys: |
+            ai-learning-review-state-
+      - name: Run learning archive regression tests
+        working-directory: private-source
+        env:
+          ASHARE_RUN_MODE: validation
+        run: python -m unittest discover -s tests -p 'test_learning_sandbox.py'
+      - name: Resolve completed week or month window
+        id: window
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE_CRON: ${{ github.event.schedule }}
+          PERIOD_INPUT: ${{ inputs.period || 'week' }}
+          START_DATE_INPUT: ${{ inputs.start_date || '' }}
+          END_DATE_INPUT: ${{ inputs.end_date || '' }}
+        run: |
+          python - <<'PY'
+          import os
+          from datetime import date, datetime, timedelta
+          from zoneinfo import ZoneInfo
+          event = os.environ["EVENT_NAME"]
+          cron = os.environ.get("SCHEDULE_CRON", "")
+          if event == "schedule":
+              if cron == "15 0 * * 1":
+                  period = "week"
+              elif cron == "30 0 1 * *":
+                  period = "month"
+              else:
+                  raise SystemExit("unknown_schedule_cron:" + cron)
+          else:
+              period = os.environ.get("PERIOD_INPUT", "week")
+          if period not in {"week", "month"}:
+              raise SystemExit("invalid_period:" + period)
+          start_override = os.environ.get("START_DATE_INPUT", "").strip()
+          end_override = os.environ.get("END_DATE_INPUT", "").strip()
+          if bool(start_override) != bool(end_override):
+              raise SystemExit("start_date_and_end_date_must_be_paired")
+          if start_override:
+              start = date.fromisoformat(start_override)
+              end = date.fromisoformat(end_override)
+              if end < start:
+                  raise SystemExit("end_date_before_start_date")
+          else:
+              today = datetime.now(ZoneInfo("Asia/Shanghai")).date()
+              if period == "week":
+                  end = today - timedelta(days=1)
+                  start = end - timedelta(days=6)
+              else:
+                  end = today.replace(day=1) - timedelta(days=1)
+                  start = end.replace(day=1)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"period={period}\n")
+              out.write(f"start={start.isoformat()}\n")
+              out.write(f"end={end.isoformat()}\n")
+          print(f"LEARNING_REVIEW_WINDOW={period}:{start.isoformat()}..{end.isoformat()}")
+          PY
+      - name: Generate append-only learning review
+        working-directory: private-source
+        env:
+          REVIEW_PERIOD: ${{ steps.window.outputs.period }}
+          REVIEW_START: ${{ steps.window.outputs.start }}
+          REVIEW_END: ${{ steps.window.outputs.end }}
+        run: |
+          set -euo pipefail
+          python -m ashare.cli learning-review \
+            --period "$REVIEW_PERIOD" \
+            --start "$REVIEW_START" \
+            --end "$REVIEW_END" \
+            --store data/learning_cases.jsonl \
+            --promotions data/learning_promotions.jsonl \
+            --output data/learning_reviews.jsonl \
+            > /tmp/learning-review-result.json
+      - name: Append this unit's independent receipt
+        if: always()
+        env:
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          PRIVATE_SOURCE_SHA: ${{ env.PRIVATE_LEARNING_SOURCE_SHA }}
+          JOB_STATUS: ${{ job.status }}
+          REVIEW_PERIOD: ${{ steps.window.outputs.period }}
+          REVIEW_START: ${{ steps.window.outputs.start }}
+          REVIEW_END: ${{ steps.window.outputs.end }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from datetime import datetime
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+          root = Path("private-source/data") if Path("private-source").exists() else Path("/tmp/ai-learning-review-receipts")
+          root.mkdir(parents=True, exist_ok=True)
+          result_path = Path("/tmp/learning-review-result.json")
+          result = json.loads(result_path.read_text(encoding="utf-8")) if result_path.exists() else {}
+          report = result.get("report") or {}
+          receipt = {
+              "record_type": "ai_learning_review_receipt",
+              "run_id": int(os.environ["RUN_ID"]),
+              "run_attempt": int(os.environ["RUN_ATTEMPT"]),
+              "private_learning_source_sha": os.environ.get("PRIVATE_SOURCE_SHA") or None,
+              "occurred_at": datetime.now(ZoneInfo("Asia/Shanghai")).isoformat(),
+              "job_status_at_receipt": os.environ["JOB_STATUS"],
+              "period": report.get("period") or os.environ.get("REVIEW_PERIOD"),
+              "start": report.get("start") or os.environ.get("REVIEW_START"),
+              "end": report.get("end") or os.environ.get("REVIEW_END"),
+              "result_status": result.get("status", "workflow_failed_before_review_result"),
+              "review_id": report.get("review_id"),
+              "case_count": report.get("case_count"),
+              "promotion_event_count": report.get("promotion_event_count"),
+              "accepted_promotion_count": report.get("accepted_promotion_count"),
+              "repeated_recurrence_count": len(report.get("repeated_recurrence_keys_for_human_review") or []),
+              "archive_scope": "aggregate_review_only_no_raw_case_upload",
+          }
+          path = root / "learning_review_receipts.jsonl"
+          with path.open("a", encoding="utf-8") as stream:
+              stream.write(json.dumps(receipt, ensure_ascii=False, sort_keys=True) + "\n")
+          summary = {k: receipt[k] for k in ("run_id", "period", "start", "end", "result_status", "review_id", "case_count", "promotion_event_count", "accepted_promotion_count")}
+          print(json.dumps(summary, ensure_ascii=False, sort_keys=True))
+          PY
+      - name: Save only this unit's own review history
+        if: always() && hashFiles('private-source/data/learning_review_receipts.jsonl') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            private-source/data/learning_reviews.jsonl
+            private-source/data/learning_review_receipts.jsonl
+          key: ai-learning-review-state-${{ github.run_id }}
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
