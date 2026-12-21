@@ -1,4 +1,4 @@
 gpt/global-self-learning-final-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR99
-b5aa40dad07d3cc7326db1b57f6f7a8af9b436f2
-25-cases-25-controls-case-review-ledger-latest-main
+743bd61a92570b4370777928f98248ce40aa45b5
+case-record-sha-binding-append-stability-and-tamper-negative-tests
