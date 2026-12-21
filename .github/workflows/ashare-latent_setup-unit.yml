@@ -1,6 +1,10 @@
 name: A-share latent_setup independent unit
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/ashare-latent_setup-unit.yml
   schedule:
     - cron: '7 2 * * 1-5'
     - cron: '23 6 * * 1-5'
@@ -64,12 +68,16 @@ jobs:
           SCHEDULE_CRON: ${{ github.event.schedule }}
         run: |
           set -euo pipefail
-          case "$SCHEDULE_CRON" in
-            '7 2 * * 1-5') task_id=morning_stock_selection ;;
-            '23 6 * * 1-5') task_id=dynamic_market_scan ;;
-            '30 6 * * 1-5') task_id=closing_candidate_selection ;;
-            *) echo "Unknown schedule event: $SCHEDULE_CRON"; exit 1 ;;
-          esac
+          if [[ -z "$SCHEDULE_CRON" ]]; then
+            task_id=morning_stock_selection
+          else
+            case "$SCHEDULE_CRON" in
+              '7 2 * * 1-5') task_id=morning_stock_selection ;;
+              '23 6 * * 1-5') task_id=dynamic_market_scan ;;
+              '30 6 * * 1-5') task_id=closing_candidate_selection ;;
+              *) echo "Unknown schedule event: $SCHEDULE_CRON"; exit 1 ;;
+            esac
+          fi
           echo "task_id=$task_id" >> "$GITHUB_OUTPUT"
           echo "Independent unit: latent_setup (潜伏策略)"
       - name: Run only this strategy engine
