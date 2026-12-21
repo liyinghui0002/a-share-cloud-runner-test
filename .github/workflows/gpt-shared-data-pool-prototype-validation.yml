@@ -1,4 +1,4 @@
-name: isolated shared market-data pool prototype validation
+name: isolated shared market-data pool baseline comparison
 
 on:
   push:
@@ -16,7 +16,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
       SOURCE_REF: gpt/shared-market-data-pool-design-20261221
-      EXPECTED_SOURCE_SHA: 824e7af6fee845fa7a427a8e43408703a1ad4470
+      EXPECTED_SOURCE_SHA: fd9a47d9c186c40efe617efe860fc1a89549c2f5
       ASHARE_RUN_MODE: validation
       MARKET_DATA_PROVIDER: disabled
     steps:
@@ -65,12 +65,6 @@ jobs:
       - name: Install project dependencies
         working-directory: private-source
         run: python -m pip install --disable-pip-version-check -r requirements.txt
-      - name: Compile shared pool prototype
-        working-directory: private-source
-        run: python -m py_compile ashare/shared_market_data_pool.py
-      - name: Run focused shared pool tests
-        working-directory: private-source
-        run: python -m unittest discover -s tests -p "test_shared_market_data_pool.py" -v
       - name: Run full deterministic suite
         working-directory: private-source
         shell: bash
