@@ -16,7 +16,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
       SOURCE_REF: gpt/peer-network-rebase-lifecycle-20261221
-      EXPECTED_SOURCE_SHA: 68b5847193fb7a0e8d74fafa19ace20bb4227f43
+      EXPECTED_SOURCE_SHA: f33fd67c7742f601fb8291121f996e8fe432d61e
     steps:
       - name: Checkout public validation workflow
         uses: actions/checkout@v4
