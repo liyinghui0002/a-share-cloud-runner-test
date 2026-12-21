@@ -1,1 +1,0 @@
-Rerun after fixing lease-expiry SELECT projection. Exact source SHA is pinned in workflow; provider calls disabled.
