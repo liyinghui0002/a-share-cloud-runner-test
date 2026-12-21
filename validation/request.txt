@@ -1,4 +1,4 @@
 gpt/global-self-learning-final-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR99
-71163e24e626929b2623b65df9790b887d05e212
-25-cases-25-controls-independent-review-ledger-snapshot-hash
+c4707210814cebe27e74352dd7ac4513a224126b
+review-id-integrity-and-invalid-decision-negative-tests
