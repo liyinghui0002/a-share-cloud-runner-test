@@ -1,0 +1,1 @@
+One-time exact-SHA validation of claim lease fencing and stale-owner rejection. Provider calls disabled.
