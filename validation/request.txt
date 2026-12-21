@@ -1,4 +1,4 @@
 gpt/global-self-learning-final-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR99
-3b9e854e405e9199116f2649f95bbb4bf80f4353
-review-ledger-sha-binding-and-ci-path-test
+71163e24e626929b2623b65df9790b887d05e212
+25-cases-25-controls-independent-review-ledger-snapshot-hash
