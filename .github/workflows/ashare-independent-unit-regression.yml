@@ -17,6 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Checkout public runner and source pin manifest
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Configure read-only private source access
         env:
           DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
