@@ -98,7 +98,6 @@ on:
           - work/strategy-feature-framework-20261216
           - gpt/fix-multihorizon-untrusted-leads-20261220
           - gpt/missed-curve-journal-adapter-20261220
-          - gpt/mainline-independent-unit-run-20261221
           - main
       run_provider_smoke:
         description: "Run bounded live-source connectivity smoke test"
@@ -121,7 +120,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      SOURCE_REF: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, 'PR100-EXACT-HEAD-VALIDATION') && 'gpt/mainline-independent-unit-run-20261221' || github.event_name == 'push' && 'main' || inputs.source_ref || 'work/strategy-feature-framework-20261216' }}
+      SOURCE_REF: ${{ github.event_name == 'push' && 'main' || inputs.source_ref || 'work/strategy-feature-framework-20261216' }}
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public runner workflow source
@@ -154,7 +153,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$SOURCE_REF" in
-            main|work/strategy-feature-framework-20261216|gpt/fix-multihorizon-untrusted-leads-20261220|gpt/missed-curve-journal-adapter-20261220|gpt/mainline-independent-unit-run-20261221) ;;
+            main|work/strategy-feature-framework-20261216|gpt/fix-multihorizon-untrusted-leads-20261220|gpt/missed-curve-journal-adapter-20261220) ;;
             *) echo "Rejected unapproved private source ref"; exit 1 ;;
           esac
           git clone --depth 1 --branch "$SOURCE_REF" git@github.com:liyinghui0002/a-share-independent-system.git private-source
