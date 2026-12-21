@@ -6,7 +6,7 @@ on:
     paths:
       - .github/workflows/ashare-independent-strategy-units.yml
   schedule:
-    - cron: '0 2 * * 1-5'   # 10:00 Asia/Shanghai - morning selection
+    - cron: '7 2 * * 1-5'   # 10:07 Asia/Shanghai - morning selection (avoid GitHub top-of-hour schedule drops)
     - cron: '23 6 * * 1-5'  # 14:23 Asia/Shanghai - dynamic market scan
     - cron: '30 6 * * 1-5'  # 14:30 Asia/Shanghai - closing selection
     - cron: '10 7 * * 1-5' # 15:10 Asia/Shanghai - close review
