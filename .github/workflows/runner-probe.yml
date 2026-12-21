@@ -54,10 +54,10 @@ jobs:
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
-          git clone --depth 1 --branch gpt/learning-doubao-iterative-problem-solving-20261220 git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          git clone --depth 1 --branch gpt/learning-doubao-rebase-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
           actual="$(git -C private-source rev-parse HEAD)"
           echo "PRIVATE_SOURCE_SHA=$actual"
-          test "$actual" = "658b91ac148150ffe648f9066b6fca3f7b207d8e"
+          test "$actual" = "5090ec533ab98825280dc060927ec2b6a599d5f7"
       - name: Set up source dependencies
         uses: actions/setup-python@v5
         with:
