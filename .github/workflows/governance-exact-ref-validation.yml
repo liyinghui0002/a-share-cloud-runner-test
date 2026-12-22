@@ -167,16 +167,17 @@ jobs:
           print("IMPORT_BASELINE_UNIQUE_CASE_IDS=294")
           print("IMPORT_BASELINE_UNIQUE_ORIGIN_IDS=294")
           PY
-          python -m gpt_learning.convergence import-archives --repo-root . --manifest data/convergence/local_archive_manifest.json --ledger /tmp/gpt-convergence-cases.jsonl --batches /tmp/gpt-convergence-batches --allowlist data/convergence/case_scope_allowlist.json --change-candidates /tmp/gpt-convergence-change-candidates.jsonl
+          python -m gpt_learning.convergence import-archives --repo-root . --manifest data/convergence/local_archive_manifest.json --ledger /tmp/gpt-convergence-cases.jsonl --batches /tmp/gpt-convergence-batches --allowlist data/convergence/case_scope_allowlist.json --change-candidates /tmp/gpt-convergence-change-candidates.jsonl --stage-new-candidates
           python - <<'PY'
           from gpt_learning.convergence_reviews import load_review_context
           context = load_review_context("data/convergence/cases.jsonl", "data/convergence/shard_manifest.json", "/tmp/gpt-convergence-change-candidates.jsonl")
           assert context["canonical_case_count"] == 294
-          assert context["candidate_case_count"] == 1
-          candidate = next(row for row in context["cases_by_id"].values() if row.get("review_eligibility") == "CHANGE_CANDIDATE_REQUIRES_REVIEW")
-          assert candidate["origin_case_id"] == "SUCCESS-20261222-003"
+          assert context["candidate_case_count"] == 4
+          candidates = [row for row in context["cases_by_id"].values() if row.get("review_eligibility") in {"CHANGE_CANDIDATE_REQUIRES_REVIEW", "NEW_CASE_CANDIDATE_REQUIRES_REVIEW"}]
+          origins = {row["origin_case_id"] for row in candidates}
+          assert origins == {"SUCCESS-20261222-003", "ERR-2026-12-22-GPT-CURATED-SHARD-JSONL-READER-001", "SUCCESS-20261222-294", "SUCCESS-20261222-LIFECYCLE-001"}
           print("CHANGE_CANDIDATE_REVIEW_CONTEXT=VERIFIED")
-          print("CHANGE_CANDIDATE_COUNT=1")
+          print("CHANGE_CANDIDATE_COUNT=4")
           PY
           cp /tmp/gpt-convergence-cases.jsonl /tmp/gpt-convergence-temp-import-ledger.jsonl
           python -m gpt_learning.convergence import-archives --repo-root . --manifest data/convergence/local_archive_manifest.json --ledger /tmp/gpt-convergence-cases.jsonl --batches /tmp/gpt-convergence-replay-batches --allowlist data/convergence/case_scope_allowlist.json --change-candidates /tmp/gpt-convergence-change-candidates.jsonl
