@@ -1,0 +1,81 @@
+name: validate-peer-network-v9
+on:
+  push:
+    branches:
+      - gpt/validate-peer-network-v9-20261222
+permissions:
+  contents: read
+jobs:
+  exact-private-source-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SOURCE_REPO: liyinghui0002/ai-cloud-workstation
+      SOURCE_REF: gpt/peer-network-lease-safety-v9-20261222
+      SOURCE_SHA: d6845332634d7d1684db1db397920238d4b301cc
+    steps:
+      - name: Configure existing read-only private source key
+        env:
+          DEPLOY_KEY: ${{ secrets.GPT_CLOUD_VAULT_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing read-only source key"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout exact private source SHA
+        id: private_checkout
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --no-checkout --filter=blob:none "git@github.com:$SOURCE_REPO.git" private-source
+          git -C private-source fetch --depth 1 origin "$SOURCE_SHA"
+          git -C private-source checkout --detach FETCH_HEAD
+          ACTUAL_SHA="$(git -C private-source rev-parse HEAD)"
+          test "$ACTUAL_SHA" = "$SOURCE_SHA"
+          echo "PRIVATE_SOURCE_SHA=$ACTUAL_SHA" >> "$GITHUB_ENV"
+          echo "Exact source checkout verified: $ACTUAL_SHA"
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax checks
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          node --check cloud-vault/src/index.js
+          node --check cloud-vault/src/task-queue.js
+          node --check cloud-vault/client/agent-bootstrap.mjs
+          node --check cloud-vault/client/universal-node.mjs
+          node --check cloud-vault/client/lease-renewal-loop.mjs
+          bash -n cloud-vault/client/install-universal-node.sh
+      - name: Run complete Cloud Vault regression suite
+        id: cloud_vault_tests
+        working-directory: private-source/cloud-vault
+        run: node --test tests/*.test.mjs
+      - name: Run governance regression suite
+        id: governance_tests
+        working-directory: private-source
+        run: node --test governance/tests/*.test.mjs
+      - name: Record exact-source validation summary
+        if: always() && steps.private_checkout.outcome == 'success'
+        env:
+          CLOUD_VAULT_OUTCOME: ${{ steps.cloud_vault_tests.outcome }}
+          GOVERNANCE_OUTCOME: ${{ steps.governance_tests.outcome }}
+        run: |
+          {
+            echo "## Peer Network v9 exact-source validation"
+            echo "- Source repository: $SOURCE_REPO"
+            echo "- Source ref: $SOURCE_REF"
+            echo "- Expected source SHA: $SOURCE_SHA"
+            echo "- Actual source SHA: $PRIVATE_SOURCE_SHA"
+            echo "- Cloud Vault suite: $CLOUD_VAULT_OUTCOME"
+            echo "- Governance suite: $GOVERNANCE_OUTCOME"
+            echo "- Scope: isolated validation only; no production deployment or task dispatch."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
