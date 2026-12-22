@@ -33,7 +33,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
       SOURCE_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.source_ref || 'gpt/global-experience-convergence-20261222' }}
-      SOURCE_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.source_sha || '22869ed6643b53060c64e616eade526eb9f5e9f8' }}
+      SOURCE_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.source_sha || '822e931a92b16fb31d8971ff5510e29077b2867c' }}
     steps:
       - name: Checkout public validation runner
         uses: actions/checkout@v4
