@@ -180,7 +180,7 @@ jobs:
           print("CHANGE_CANDIDATE_COUNT=4")
           PY
           cp /tmp/gpt-convergence-cases.jsonl /tmp/gpt-convergence-temp-import-ledger.jsonl
-          python -m gpt_learning.convergence import-archives --repo-root . --manifest data/convergence/local_archive_manifest.json --ledger /tmp/gpt-convergence-cases.jsonl --batches /tmp/gpt-convergence-replay-batches --allowlist data/convergence/case_scope_allowlist.json --change-candidates /tmp/gpt-convergence-change-candidates.jsonl
+          python -m gpt_learning.convergence import-archives --repo-root . --manifest data/convergence/local_archive_manifest.json --ledger /tmp/gpt-convergence-cases.jsonl --batches /tmp/gpt-convergence-replay-batches --allowlist data/convergence/case_scope_allowlist.json --change-candidates /tmp/gpt-convergence-change-candidates.jsonl --stage-new-candidates
 
       - name: Upload isolated archive import receipt and ledger
         if: always() && steps.gpt_convergence_tests.outcome == 'success'
