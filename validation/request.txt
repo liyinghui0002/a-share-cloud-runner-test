@@ -1,4 +1,4 @@
 gpt/global-experience-convergence-20261222
 GPT-SELF-LEARNING-CONVERGENCE-20261222
 dc7ce4e0ddccd5b7af165eff9974045ccb057af5
-diagnostic=convergence-review-adapter-18-tests-and-full-regression
+diagnostic=rerun-exact-sha-with-294-row-combined-ledger-import-baseline
