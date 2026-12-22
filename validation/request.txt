@@ -1,4 +1,4 @@
 gpt/global-experience-convergence-20261222
 GPT-SELF-LEARNING-CONVERGENCE-20261222
-b2b26be18e5593941e6a79ba590378648bb19cba
-diagnostic=review-adapter-21-tests-and-live-change-candidate-context
+e267d0e1dea7be1bb9df31f5206b36ed89e7fdb8
+diagnostic=stage-all-four-case-candidates-and-verify-review-adapter
