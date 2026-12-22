@@ -12,7 +12,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
       SOURCE_REF: gpt/peer-network-lease-safety-v9-20261222
-      SOURCE_SHA: 79a89aeabe0f5c58ac1c7afdaf561d324301726d
+      SOURCE_SHA: 37366a878457e17cc724305c9167ba2fc298eb16
     steps:
       - name: Configure existing read-only private source key
         env:
