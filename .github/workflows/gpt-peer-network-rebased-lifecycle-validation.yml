@@ -16,7 +16,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
       SOURCE_REF: gpt/peer-network-mainline-integration-v7-20261222
-      EXPECTED_SOURCE_SHA: 4a6e7845354ae7aeb558b472db175d523d6dcddf
+      EXPECTED_SOURCE_SHA: 96e06cd32af463ccf5a7e25b5e41aca6632b122b
     steps:
       - name: Checkout public validation workflow
         uses: actions/checkout@v4
