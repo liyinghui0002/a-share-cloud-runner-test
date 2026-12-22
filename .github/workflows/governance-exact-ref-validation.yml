@@ -108,21 +108,27 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Verify exact private source HEAD checkout
+      - name: Recheck exact private source SHA
         id: source_sha_gate
         working-directory: private-source
         env:
           EXPECTED_HEAD_SHA: ${{ steps.request.outputs.expected_sha }}
-        run: python scripts/verify_current_ci_evidence.py
+        run: |
+          set -euo pipefail
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$EXPECTED_HEAD_SHA"
+          echo "EXPECTED_SOURCE_SHA=$EXPECTED_HEAD_SHA"
+          echo "CHECKED_OUT_SOURCE_SHA=$actual"
 
       - name: Run exact GPT global experience convergence tests
         id: gpt_convergence_tests
         if: always() && steps.source.outcome == 'success' && steps.request.outputs.request_id == 'GPT-SELF-LEARNING-CONVERGENCE-20261222'
         working-directory: private-source
         run: |
-          python -m py_compile gpt_learning/convergence.py
-          python -m py_compile gpt_learning/repository_truth.py scripts/verify_current_ci_evidence.py
-          python -m unittest discover -s tests -p "test_gpt_repository_truth.py" -v
+          python -m py_compile gpt_learning/convergence.py gpt_learning/task_coordination.py gpt_learning/cloud_vault_projection.py
+          python -m unittest discover -s tests -p "test_gpt_learning_controls_ci_trigger_contract.py" -v
+          python -m unittest discover -s tests -p "test_gpt_task_coordination.py" -v
+          python -m unittest discover -s tests -p "test_gpt_cloud_vault_projection.py" -v
           python -m unittest discover -s tests -p "test_global_experience_convergence.py" -v
           python -m py_compile gpt_learning/convergence_reviews.py
           python -m unittest discover -s tests -p "test_convergence_reviews.py" -v
