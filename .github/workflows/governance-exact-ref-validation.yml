@@ -114,6 +114,8 @@ jobs:
         working-directory: private-source
         run: |
           python -m py_compile gpt_learning/convergence.py
+          python -m py_compile gpt_learning/repository_truth.py scripts/verify_current_ci_evidence.py
+          python -m unittest discover -s tests -p "test_gpt_repository_truth.py" -v
           python -m unittest discover -s tests -p "test_global_experience_convergence.py" -v
           python -m py_compile gpt_learning/convergence_reviews.py
           python -m unittest discover -s tests -p "test_convergence_reviews.py" -v
