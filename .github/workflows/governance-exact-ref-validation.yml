@@ -159,7 +159,7 @@ jobs:
           case_ids = [row["case"]["case_id"] for row in rows]
           origin_ids = [row["case"].get("origin_case_id") or row["case"]["case_id"] for row in rows]
           assert len(rows) == 294 and len(set(case_ids)) == 294 and len(set(origin_ids)) == 294
-          raw = "".join(json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\\n" for row in rows)
+          raw = "".join(json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n" for row in rows)
           Path("/tmp/gpt-convergence-existing-ledger.jsonl").write_text(raw, encoding="utf-8")
           Path("/tmp/gpt-convergence-cases.jsonl").write_text(raw, encoding="utf-8")
           print("IMPORT_BASELINE_ROWS=294")
