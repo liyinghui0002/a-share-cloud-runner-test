@@ -119,6 +119,10 @@ jobs:
           python -m unittest discover -s tests -p "test_gpt_recovery_bootstrap.py" -v
           python -m unittest discover -s tests -p "test_gpt_learning_application_receipts.py" -v
           python -m unittest discover -s tests -p "test_source_delta_scan.py" -v
+          python -m py_compile gpt_learning/recurrence_controls.py gpt_learning/rule_retrieval.py
+          python -m unittest discover -s tests -p "test_gpt_recurrence_controls.py" -v
+          python -m unittest discover -s tests -p "test_gpt_learning_rule_retrieval.py" -v
+          python -m gpt_learning.rule_retrieval --registry data/gpt_recurrence_controls.json --query "new chat task continuation startup check" --limit 5
           python -m gpt_learning.source_delta_scan --registry data/convergence/source_registry.json --manifest data/convergence/local_archive_manifest.json
           python -m gpt_learning.sharded_ledger --base data/convergence/cases.jsonl --manifest data/convergence/shard_manifest.json
           python -m gpt_learning.convergence validate-registry data/convergence/source_registry.json
