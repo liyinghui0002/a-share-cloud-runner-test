@@ -116,6 +116,7 @@ jobs:
           python -m py_compile gpt_learning/convergence.py
           python -m unittest discover -s tests -p "test_global_experience_convergence.py" -v
           python -m unittest discover -s tests -p "test_sharded_ledger.py" -v
+          python -m unittest discover -s tests -p "test_gpt_learning_application_receipts.py" -v
           python -m gpt_learning.sharded_ledger --base data/convergence/cases.jsonl --manifest data/convergence/shard_manifest.json
           python -m gpt_learning.convergence validate-registry data/convergence/source_registry.json
           cp data/convergence/cases.jsonl /tmp/gpt-convergence-existing-ledger.jsonl
