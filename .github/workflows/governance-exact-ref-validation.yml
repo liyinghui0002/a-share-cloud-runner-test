@@ -124,6 +124,21 @@ jobs:
           python -m unittest discover -s tests -p "test_gpt_learning_rule_lookup.py" -v
           python -m gpt_learning.rule_lookup --task-text "新聊天 继续任务 启动检查; CI Runner steps" --registry data/gpt_learning_rule_registry.json --recurrence-registry data/gpt_recurrence_controls.json
           python -m py_compile gpt_learning/periodic_audit.py
+          python - <<'PY'
+          import hashlib, json, lzma
+          from pathlib import Path
+          manifest = json.loads(Path("data/convergence/shard_manifest.json").read_text(encoding="utf-8"))
+          item = next(x for x in manifest["shards"] if x["path"].endswith("curated-external-global-methods-20.jsonl.xz"))
+          path = Path("data/convergence") / item["path"]
+          raw = path.read_bytes()
+          payload = lzma.decompress(raw)
+          print("NEW_SHARD_BYTES=" + str(len(raw)))
+          print("NEW_SHARD_SHA256=" + hashlib.sha256(raw).hexdigest())
+          print("NEW_SHARD_EXPECTED_SHA256=" + item["sha256"])
+          print("NEW_SHARD_PAYLOAD_SHA256=" + hashlib.sha256(payload).hexdigest())
+          print("NEW_SHARD_EXPECTED_PAYLOAD_SHA256=" + item["payload_sha256"])
+          print("NEW_SHARD_ROWS=" + str(sum(1 for line in payload.splitlines() if line.strip())))
+          PY
           python -m unittest discover -s tests -p "test_gpt_learning_periodic_audit.py" -v
           python -m unittest discover -s tests -p "test_gpt_learning_periodic_audit_workflow_contract.py" -v
           python -m gpt_learning.periodic_audit --base data/convergence/cases.jsonl --manifest data/convergence/shard_manifest.json --receipts data/gpt_learning_application_receipts.jsonl --start 2026-12-22 --end 2026-12-22 --period week
