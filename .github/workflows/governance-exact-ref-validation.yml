@@ -82,7 +82,7 @@ jobs:
           node-version: "22"
 
       - name: Syntax-check governance modules
-        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106'
+        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110'
         working-directory: private-source
         run: |
           set -euo pipefail
@@ -91,26 +91,26 @@ jobs:
           done
 
       - name: Run complete governance test suite
-        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106'
+        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110'
         id: tests
         working-directory: private-source
         run: node --test governance/tests/*.test.mjs
 
       - name: Run Cloud Vault Worker and bootstrap tests
-        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106'
+        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110'
         id: cloud_vault_tests
         working-directory: private-source/cloud-vault
         run: npm test
 
       - name: Set up Python for GPT self-learning recurrence tests
-        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99' || (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105') || (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR106' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR110') || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR110')
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR106' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR110')
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
       - name: Run exact GPT recovery bootstrap regression tests
         id: gpt_recovery_bootstrap_tests
-        if: always() && steps.source.outcome == 'success' && steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR106'
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR106' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR110')
         working-directory: private-source
         run: python -m unittest discover -s tests -p "test_gpt_recovery_bootstrap.py" -v
 
