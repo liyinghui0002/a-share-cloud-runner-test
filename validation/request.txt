@@ -1,4 +1,4 @@
 gpt/global-experience-convergence-20261222
 GPT-SELF-LEARNING-CONVERGENCE-20261222
-c0113ed0b56572b9a7d2ead1373577428e9a7d04
-diagnostic=294-row-reader-plus-refreshed-local-source-snapshot-import-and-lifecycle
+f630bc35f1bf65e686af6d039dd8d11c74762391
+diagnostic=final-current-head-294-row-ledger-lifecycle-source-snapshot-v21
