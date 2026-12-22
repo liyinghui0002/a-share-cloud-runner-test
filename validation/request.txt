@@ -1,4 +1,3 @@
-gpt/global-self-learning-mainline-integration-20261221
-GPT-SELF-LEARNING-RECURRENCE-PR105
-7dd2a170ad74807ce2f2eba3d4e759621bfdef79
-PR105-current-HEAD-source-artifact-sha-and-link-provenance-validation
+gpt/global-experience-convergence-20261222
+GPT-SELF-LEARNING-CONVERGENCE-20261222
+a3f18a24797ca7cd56425d49e8e9d969e5360390
