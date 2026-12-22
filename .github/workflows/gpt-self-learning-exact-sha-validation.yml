@@ -1,4 +1,5 @@
 name: GPT self-learning exact-SHA validation
+# Source audit pin: ai-cloud-workstation@e267d0e1dea7be1bb9df31f5206b36ed89e7fdb8
 
 on:
   push:
