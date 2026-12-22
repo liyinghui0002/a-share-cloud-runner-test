@@ -1,5 +1,5 @@
 gpt/global-self-learning-mainline-integration-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR105
-ac4927cb2d5ca4cba7318419c6b46adec09acf03
+5050178dd199427bb0119b1215fa7126672c1a76
 diagnostic=four-candidate-triage-report-and-recovery-checkpoint
 
