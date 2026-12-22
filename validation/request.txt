@@ -1,4 +1,4 @@
 gpt/global-self-learning-mainline-integration-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR105
-89c2cd2d6895574018e827f560c495e830354a3e
-PR105-current-HEAD-review-ledger-idempotency-after-unrelated-append
+7dd2a170ad74807ce2f2eba3d4e759621bfdef79
+PR105-current-HEAD-source-artifact-sha-and-link-provenance-validation
