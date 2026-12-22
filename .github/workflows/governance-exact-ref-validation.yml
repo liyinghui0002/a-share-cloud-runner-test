@@ -184,6 +184,7 @@ jobs:
           PY
           python -m gpt_learning.convergence import-archives --repo-root . --manifest data/convergence/local_archive_manifest.json --ledger /tmp/gpt-convergence-cases.jsonl --batches /tmp/gpt-convergence-batches --allowlist data/convergence/case_scope_allowlist.json --change-candidates /tmp/gpt-convergence-change-candidates.jsonl --stage-new-candidates
           python - <<'PY'
+          import json
           from pathlib import Path
           from gpt_learning.convergence import extract_archive_records
           from gpt_learning.convergence_reviews import load_review_context
