@@ -184,15 +184,28 @@ jobs:
           PY
           python -m gpt_learning.convergence import-archives --repo-root . --manifest data/convergence/local_archive_manifest.json --ledger /tmp/gpt-convergence-cases.jsonl --batches /tmp/gpt-convergence-batches --allowlist data/convergence/case_scope_allowlist.json --change-candidates /tmp/gpt-convergence-change-candidates.jsonl --stage-new-candidates
           python - <<'PY'
+          from pathlib import Path
+          from gpt_learning.convergence import extract_archive_records
           from gpt_learning.convergence_reviews import load_review_context
+          source_records = extract_archive_records(Path("SUCCESS_CASES.md").read_text(encoding="utf-8"), "SUCCESS_CASES.md")
+          success003 = next(row for row in source_records if row["origin_case_id"] == "SUCCESS-20261222-003")
+          assert len(success003["body"]) < 2000
+          assert "SUCCESS-20261222-004" not in success003["body"]
+          assert "SC-2026-12-22-GPT-APPLICATION-RECEIPT-001" not in success003["body"]
           context = load_review_context("data/convergence/cases.jsonl", "data/convergence/shard_manifest.json", "/tmp/gpt-convergence-change-candidates.jsonl")
           assert context["canonical_case_count"] == 294
-          assert context["candidate_case_count"] == 4
+          assert context["candidate_case_count"] == 3
           candidates = [row for row in context["cases_by_id"].values() if row.get("review_eligibility") in {"CHANGE_CANDIDATE_REQUIRES_REVIEW", "NEW_CASE_CANDIDATE_REQUIRES_REVIEW"}]
           origins = {row["origin_case_id"] for row in candidates}
-          assert origins == {"SUCCESS-20261222-003", "ERR-2026-12-22-GPT-CURATED-SHARD-JSONL-READER-001", "SUCCESS-20261222-294", "SUCCESS-20261222-LIFECYCLE-001"}
+          assert origins == {"ERR-2026-12-22-GPT-CURATED-SHARD-JSONL-READER-001", "SUCCESS-20261222-294", "SUCCESS-20261222-LIFECYCLE-001"}
+          batch_files = sorted(Path("/tmp/gpt-convergence-batches").glob("*.json"))
+          batch = json.loads(batch_files[-1].read_text(encoding="utf-8"))
+          assert batch["counts"]["cases_new_candidates_staged"] == 3
+          assert batch["counts"]["cases_changed_pending_review"] == 0
+          assert batch["counts"]["cases_lower_quality_skipped"] >= 1
+          print("SUCCESS003_CASE_BOUNDARY=VERIFIED")
           print("CHANGE_CANDIDATE_REVIEW_CONTEXT=VERIFIED")
-          print("CHANGE_CANDIDATE_COUNT=4")
+          print("CHANGE_CANDIDATE_COUNT=3")
           PY
           cp /tmp/gpt-convergence-cases.jsonl /tmp/gpt-convergence-temp-import-ledger.jsonl
           python -m gpt_learning.convergence import-archives --repo-root . --manifest data/convergence/local_archive_manifest.json --ledger /tmp/gpt-convergence-cases.jsonl --batches /tmp/gpt-convergence-replay-batches --allowlist data/convergence/case_scope_allowlist.json --change-candidates /tmp/gpt-convergence-change-candidates.jsonl --stage-new-candidates
