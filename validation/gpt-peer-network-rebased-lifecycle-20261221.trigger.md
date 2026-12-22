@@ -1,7 +1,7 @@
 # Exact-source validation trigger
 # Source: liyinghui0002/ai-cloud-workstation
 # Ref: gpt/peer-network-mainline-integration-v8-20261222
-# Expected SHA: 23c43bb81a7a424c8f09d137849ad88433b94ff5
+# Expected SHA: 3f59e672b341228dc7b4d7aabd67676578dab606
 # Validation-only: no Cloudflare deployment, resource creation, or production API calls.
 # Revalidation requested: 2026-12-21T19:50:00+08:00
 
@@ -44,3 +44,5 @@
 # Revalidation sequence: v7-final-success-archive-manifest-pin-20261222
 
 # Revalidation sequence: v8-outbox-corrupt-entry-isolation-20261222
+
+# Revalidation sequence: v8-bootstrap-ref-correction-20261222
