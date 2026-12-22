@@ -1,5 +1,5 @@
 name: GPT self-learning exact-SHA validation
-# Source audit pin: ai-cloud-workstation@3b2cb1a9dbe24f497d512b567ee0d74737efb384 (2026-12-22T11:38:59Z)
+# Source audit pin: ai-cloud-workstation@e9663d47f9f5cff900071c7d5e15396013fd3e7f (2026-12-22T11:38:59Z)
 
 on:
   push:
@@ -11,12 +11,12 @@ on:
       source_ref:
         description: "Private ai-cloud-workstation source branch"
         required: true
-        default: "gpt/global-experience-convergence-20261222"
+        default: "gpt/global-repository-evidence-discipline-20261223"
         type: string
       source_sha:
         description: "Exact private source commit SHA"
         required: true
-        default: "3b2cb1a9dbe24f497d512b567ee0d74737efb384"
+        default: "e9663d47f9f5cff900071c7d5e15396013fd3e7f"
         type: string
 
 permissions:
@@ -32,8 +32,8 @@ jobs:
     timeout-minutes: 25
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
-      SOURCE_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.source_ref || 'gpt/global-experience-convergence-20261222' }}
-      SOURCE_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.source_sha || '3b2cb1a9dbe24f497d512b567ee0d74737efb384' }}
+      SOURCE_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.source_ref || 'gpt/global-repository-evidence-discipline-20261223' }}
+      SOURCE_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.source_sha || 'e9663d47f9f5cff900071c7d5e15396013fd3e7f' }}
     steps:
       - name: Checkout public validation runner
         uses: actions/checkout@v4
@@ -66,6 +66,9 @@ jobs:
           test -f private-source/gpt_learning/recurrence_controls.py
           test -f private-source/gpt_learning/cloud_vault_projection.py
           test -f private-source/.github/workflows/gpt-learning-controls-ci.yml
+          test -f private-source/gpt_learning/repository_evidence.py
+          test -f private-source/tests/test_gpt_repository_evidence_contract.py
+          test -f private-source/tests/test_global_repository_evidence_rule_contract.py
           {
             echo "## GPT self-learning exact-SHA validation"
             echo "- Source repository: $SOURCE_REPO"
@@ -83,6 +86,12 @@ jobs:
       - name: Compile GPT learning modules
         working-directory: private-source
         run: python -m compileall -q gpt_learning
+
+      - name: Validate global repository inventory and exact-SHA evidence contracts
+        working-directory: private-source
+        run: |
+          python -m unittest discover -s tests -p "test_gpt_repository_evidence_contract.py" -v
+          python -m unittest discover -s tests -p "test_global_repository_evidence_rule_contract.py" -v
 
       - name: Validate CI trigger contract
         working-directory: private-source
