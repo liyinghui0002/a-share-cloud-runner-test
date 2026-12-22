@@ -1,5 +1,5 @@
 name: GPT self-learning exact-SHA validation
-# Source audit pin: ai-cloud-workstation@22869ed6643b53060c64e616eade526eb9f5e9f8 (2026-12-22T11:38:59Z)
+# Source audit pin: ai-cloud-workstation@822e931a92b16fb31d8971ff5510e29077b2867c (2026-12-22T11:38:59Z)
 
 on:
   push:
@@ -16,7 +16,7 @@ on:
       source_sha:
         description: "Exact private source commit SHA"
         required: true
-        default: "22869ed6643b53060c64e616eade526eb9f5e9f8"
+        default: "822e931a92b16fb31d8971ff5510e29077b2867c"
         type: string
 
 permissions:
@@ -64,6 +64,7 @@ jobs:
           actual="$(git -C private-source rev-parse HEAD)"
           test "$actual" = "$SOURCE_SHA" || { echo "Exact SHA mismatch: $actual"; exit 1; }
           test -f private-source/gpt_learning/recurrence_controls.py
+          test -f private-source/gpt_learning/cloud_vault_projection.py
           test -f private-source/.github/workflows/gpt-learning-controls-ci.yml
           {
             echo "## GPT self-learning exact-SHA validation"
@@ -104,6 +105,10 @@ jobs:
         run: |
           python -m py_compile gpt_learning/task_lifecycle.py
           python -m unittest discover -s tests -p "test_gpt_learning_task_lifecycle.py" -v
+
+      - name: Validate read-only Cloud Vault lifecycle event projection
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_cloud_vault_projection.py" -v
 
       - name: Validate manual-only periodic audit workflow contract
         working-directory: private-source
