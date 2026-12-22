@@ -1,4 +1,3 @@
 gpt/global-experience-convergence-20261222
 GPT-SELF-LEARNING-CONVERGENCE-20261222
 de1fc221cfb53ec1d6278e99bc3c75cc7c52720c
-diagnostic=294-row-reader-validation-using-authoritative-jsonl-shard-and-manifest
