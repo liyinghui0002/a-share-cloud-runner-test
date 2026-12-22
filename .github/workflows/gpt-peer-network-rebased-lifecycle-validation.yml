@@ -15,8 +15,8 @@ jobs:
     timeout-minutes: 30
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
-      SOURCE_REF: gpt/peer-network-mainline-integration-v6-20261221
-      EXPECTED_SOURCE_SHA: 3749e0ba551b45deea13c47eac7c7181d906e4fe
+      SOURCE_REF: gpt/peer-network-mainline-integration-v7-20261222
+      EXPECTED_SOURCE_SHA: 4a6e7845354ae7aeb558b472db175d523d6dcddf
     steps:
       - name: Checkout public validation workflow
         uses: actions/checkout@v4
