@@ -13,7 +13,6 @@ on:
 
 permissions:
   contents: read
-  actions: read
 
 concurrency:
   group: governance-exact-ref-${{ github.ref }}
@@ -76,13 +75,6 @@ jobs:
           test "$SOURCE_SHA" = "$EXPECTED_SHA" || { echo "source SHA mismatch" >&2; exit 1; }
           echo "Exact source SHA matched expected pin."
 
-      - name: Verify numeric run/job and exact private source HEAD
-        working-directory: private-source
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          EXPECTED_HEAD_SHA: ${{ steps.request.outputs.expected_sha }}
-        run: python scripts/verify_current_ci_evidence.py
-
       - name: Set up Node.js 22
         if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110'
         uses: actions/setup-node@v4
@@ -115,6 +107,13 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
+      - name: Verify exact private source HEAD checkout
+        id: source_sha_gate
+        working-directory: private-source
+        env:
+          EXPECTED_HEAD_SHA: ${{ steps.request.outputs.expected_sha }}
+        run: python scripts/verify_current_ci_evidence.py
 
       - name: Run exact GPT global experience convergence tests
         id: gpt_convergence_tests
@@ -217,7 +216,10 @@ jobs:
         id: gpt_recurrence_tests
         if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99' || (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105'))
         working-directory: private-source
-        run: python -m unittest discover -s tests -p "test_gpt_recurrence_controls.py" -v
+        run: |
+          python -m py_compile gpt_learning/repository_truth.py scripts/verify_current_ci_evidence.py
+          python -m unittest discover -s tests -p "test_gpt_recurrence_controls.py" -v
+          python -m unittest discover -s tests -p "test_gpt_repository_truth.py" -v
 
       - name: Run exact global GPT learning archive boundary tests
         id: gpt_archive_tests
