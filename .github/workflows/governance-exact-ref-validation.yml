@@ -143,6 +143,7 @@ jobs:
           python -m unittest discover -s tests -p "test_gpt_learning_periodic_audit_workflow_contract.py" -v
           python -m gpt_learning.periodic_audit --base data/convergence/cases.jsonl --manifest data/convergence/shard_manifest.json --receipts data/gpt_learning_application_receipts.jsonl --start 2026-12-22 --end 2026-12-22 --period week
           python -m gpt_learning.source_delta_scan --registry data/convergence/source_registry.json --manifest data/convergence/local_archive_manifest.json
+          python -m unittest discover -s tests -p "test_curated_external_shard.py" -v
           python -m gpt_learning.sharded_ledger --base data/convergence/cases.jsonl --manifest data/convergence/shard_manifest.json
           python -m gpt_learning.convergence validate-registry data/convergence/source_registry.json
           cp data/convergence/cases.jsonl /tmp/gpt-convergence-existing-ledger.jsonl
