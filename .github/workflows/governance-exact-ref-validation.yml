@@ -125,6 +125,7 @@ jobs:
           python -m gpt_learning.rule_lookup --task-text "新聊天 继续任务 启动检查; CI Runner steps" --registry data/gpt_learning_rule_registry.json --recurrence-registry data/gpt_recurrence_controls.json
           python -m py_compile gpt_learning/periodic_audit.py
           python -m unittest discover -s tests -p "test_gpt_learning_periodic_audit.py" -v
+          python -m unittest discover -s tests -p "test_gpt_learning_periodic_audit_workflow_contract.py" -v
           python -m gpt_learning.periodic_audit --base data/convergence/cases.jsonl --manifest data/convergence/shard_manifest.json --receipts data/gpt_learning_application_receipts.jsonl --start 2026-12-22 --end 2026-12-22 --period week
           python -m gpt_learning.source_delta_scan --registry data/convergence/source_registry.json --manifest data/convergence/local_archive_manifest.json
           python -m gpt_learning.sharded_ledger --base data/convergence/cases.jsonl --manifest data/convergence/shard_manifest.json
