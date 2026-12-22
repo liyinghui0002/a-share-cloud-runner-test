@@ -1,4 +1,4 @@
 gpt/global-self-learning-mainline-integration-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR105
-e61e9384126413bc714025109b003fcd62224581
-PR105-latest-HEAD-validate-after-new-global-case
+43346ec630fa42fe409407862a7f4f5093d7bda3
+PR105-mainline-reconciled-exact-SHA-revalidation
