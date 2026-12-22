@@ -1,4 +1,4 @@
-gpt/recovery-entry-repair-20261222
-GPT-SELF-LEARNING-RECOVERY-PR110
-4404e1cf869b1bd0e1cf4b20ee57823e227ad35f
-PR110-exact-HEAD-read-only-recovery-bootstrap-validation-v2
+gpt/global-self-learning-mainline-integration-20261221
+GPT-SELF-LEARNING-RECURRENCE-PR105
+43346ec630fa42fe409407862a7f4f5093d7bda3
+PR105-current-HEAD-exact-SHA-full-GPT-learning-regression-and-weekly-monthly-smoke
