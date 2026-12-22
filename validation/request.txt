@@ -1,4 +1,4 @@
-gpt/global-self-learning-mainline-integration-20261221
-GPT-SELF-LEARNING-RECURRENCE-PR105
-a68bc0dc2a69f7279fa609bf8b96ef5f8f435e76
-PR105-merge-latest-main-governance-and-verify-exact-sha
+gpt/self-learning-practical-execution-rules-20261222
+GPT-SELF-LEARNING-RECOVERY-PR106
+c38a6df311e3e0d5e141c491d0973913f77cd7cd
+PR106-read-only-recovery-bootstrap-and-regression-suite
