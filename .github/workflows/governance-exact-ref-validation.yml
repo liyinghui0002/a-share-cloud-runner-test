@@ -117,6 +117,7 @@ jobs:
           python -m unittest discover -s tests -p "test_global_experience_convergence.py" -v
           python -m gpt_learning.convergence validate-registry data/convergence/source_registry.json
           python -m gpt_learning.convergence import-archives --repo-root . --manifest data/convergence/local_archive_manifest.json --ledger /tmp/gpt-convergence-cases.jsonl --batches /tmp/gpt-convergence-batches
+          python -m gpt_learning.convergence import-archives --repo-root . --manifest data/convergence/local_archive_manifest.json --ledger data/convergence/cases.jsonl --batches /tmp/gpt-convergence-replay-batches
 
       - name: Upload isolated archive import receipt and ledger
         if: always() && steps.gpt_convergence_tests.outcome == 'success'
@@ -126,6 +127,8 @@ jobs:
           path: |
             /tmp/gpt-convergence-cases.jsonl
             /tmp/gpt-convergence-batches/*.json
+            data/convergence/cases.jsonl
+            /tmp/gpt-convergence-replay-batches/*.json
           if-no-files-found: error
           retention-days: 7
 
