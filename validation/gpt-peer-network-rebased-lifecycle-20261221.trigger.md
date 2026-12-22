@@ -1,7 +1,7 @@
 # Exact-source validation trigger
 # Source: liyinghui0002/ai-cloud-workstation
 # Ref: gpt/peer-network-mainline-integration-v7-20261222
-# Expected SHA: 96e06cd32af463ccf5a7e25b5e41aca6632b122b
+# Expected SHA: 12498b9876311784972d98c053eebab3d27dff5e
 # Validation-only: no Cloudflare deployment, resource creation, or production API calls.
 # Revalidation requested: 2026-12-21T19:50:00+08:00
 
@@ -38,3 +38,5 @@
 # Revalidation sequence: v7-latest-main-lease-outbox-recovery-20261222
 
 # Revalidation sequence: v7-outbox-remote-task-identity-check-20261222
+
+# Revalidation sequence: v7-final-outbox-manifest-pin-20261222
