@@ -37,8 +37,8 @@ jobs:
           EXPECTED_SHA="$(sed -n '3p' validation/request.txt | tr -d '\r\n')"
           test -n "$SOURCE_REF" && test -n "$REQUEST_ID" && test -n "$EXPECTED_SHA"
           [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
-          [[ "$SOURCE_REF" =~ ^(main|gpt/(fix-heartbeat-evidence|fix-exact-sha-task-terminal|harden-line-claim-ledger-v2|harden-line-claim-ledger|governance-combined-integration|governance-combined-lease|governance-combined-lease-final|governance-combined-lease-final2|governance-integration-mainline)-20261219|gpt/self-learning-controls-mainline-20261221|gpt/self-learning-controls-rebased-20261221|gpt/global-self-learning-current-main-20261221|gpt/global-self-learning-final-20261221|gpt/global-self-learning-reconciled-20261221|gpt/global-self-learning-mainline-integration-20261221|gpt/self-learning-practical-execution-rules-20261222|gpt/recovery-entry-repair-20261222)$ ]]
-          [[ "$REQUEST_ID" =~ ^(PR-(58|59|60|61|62|63|64|65)-EXACT-HEAD|MAIN-BASELINE|MAINLINE-GOVERNANCE-INTEGRATION|GPT-SELF-LEARNING-RECURRENCE-PR96|GPT-SELF-LEARNING-RECURRENCE-PR99|GPT-SELF-LEARNING-RECURRENCE-PR103|GPT-SELF-LEARNING-RECURRENCE-PR105|GPT-SELF-LEARNING-RECOVERY-PR106|GPT-SELF-LEARNING-RECOVERY-PR110)$ ]]
+          [[ "$SOURCE_REF" =~ ^(main|gpt/(fix-heartbeat-evidence|fix-exact-sha-task-terminal|harden-line-claim-ledger-v2|harden-line-claim-ledger|governance-combined-integration|governance-combined-lease|governance-combined-lease-final|governance-combined-lease-final2|governance-integration-mainline)-20261219|gpt/self-learning-controls-mainline-20261221|gpt/self-learning-controls-rebased-20261221|gpt/global-self-learning-current-main-20261221|gpt/global-self-learning-final-20261221|gpt/global-self-learning-reconciled-20261221|gpt/global-self-learning-mainline-integration-20261221|gpt/self-learning-practical-execution-rules-20261222|gpt/recovery-entry-repair-20261222|gpt/global-experience-convergence-20261222)$ ]]
+          [[ "$REQUEST_ID" =~ ^(PR-(58|59|60|61|62|63|64|65)-EXACT-HEAD|MAIN-BASELINE|MAINLINE-GOVERNANCE-INTEGRATION|GPT-SELF-LEARNING-RECURRENCE-PR96|GPT-SELF-LEARNING-RECURRENCE-PR99|GPT-SELF-LEARNING-RECURRENCE-PR103|GPT-SELF-LEARNING-RECURRENCE-PR105|GPT-SELF-LEARNING-RECOVERY-PR106|GPT-SELF-LEARNING-RECOVERY-PR110|GPT-SELF-LEARNING-CONVERGENCE-20261222)$ ]]
           echo "source_ref=$SOURCE_REF" >> "$GITHUB_OUTPUT"
           echo "request_id=$REQUEST_ID" >> "$GITHUB_OUTPUT"
           echo "expected_sha=$EXPECTED_SHA" >> "$GITHUB_OUTPUT"
@@ -103,10 +103,18 @@ jobs:
         run: npm test
 
       - name: Set up Python for GPT self-learning recurrence tests
-        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR106' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR110')
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR106' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR110' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-CONVERGENCE-20261222')
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
+      - name: Run exact GPT global experience convergence tests
+        id: gpt_convergence_tests
+        if: always() && steps.source.outcome == 'success' && steps.request.outputs.request_id == 'GPT-SELF-LEARNING-CONVERGENCE-20261222'
+        working-directory: private-source
+        run: |
+          python -m unittest discover -s tests -p "test_global_experience_convergence.py" -v
+          python -m gpt_learning.convergence validate-registry data/convergence/source_registry.json
 
       - name: Run exact GPT recovery bootstrap regression tests
         id: gpt_recovery_bootstrap_tests
@@ -257,6 +265,7 @@ jobs:
           GPT_REVIEW_BUILD_SMOKE_OUTCOME: ${{ steps.gpt_review_build_smoke.outcome }}
           GPT_CASE_REVIEW_OUTCOME: ${{ steps.gpt_case_review_tests.outcome }}
           GPT_RECOVERY_BOOTSTRAP_OUTCOME: ${{ steps.gpt_recovery_bootstrap_tests.outcome }}
+          GPT_CONVERGENCE_OUTCOME: ${{ steps.gpt_convergence_tests.outcome }}
         run: |
           {
             echo "## Exact-ref governance and Cloud Vault validation"
@@ -274,6 +283,7 @@ jobs:
             echo "- GPT review CLI build smoke: $GPT_REVIEW_BUILD_SMOKE_OUTCOME"
             echo "- GPT independent case-review ledger tests: $GPT_CASE_REVIEW_OUTCOME"
             echo "- GPT recovery bootstrap tests: $GPT_RECOVERY_BOOTSTRAP_OUTCOME"
+            echo "- GPT global experience convergence tests: $GPT_CONVERGENCE_OUTCOME"
             echo "- Private checkout used the existing read-only deploy key."
             echo "- No source write, merge, deployment, or business workflow execution."
           } >> "$GITHUB_STEP_SUMMARY"
