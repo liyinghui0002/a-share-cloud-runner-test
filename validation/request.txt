@@ -1,4 +1,4 @@
 gpt/global-self-learning-mainline-integration-20261221
 GPT-SELF-LEARNING-RECURRENCE-PR105
-402c6aaf6f4fb9f2ccb9dc2f15a01820c009ef8a
-PR105-current-HEAD-promotion-state-invariant-and-enum-validation-regression
+89c2cd2d6895574018e827f560c495e830354a3e
+PR105-current-HEAD-review-ledger-idempotency-after-unrelated-append
