@@ -151,8 +151,21 @@ jobs:
           python -m unittest discover -s tests -p "test_curated_external_shard.py" -v
           python -m gpt_learning.sharded_ledger --base data/convergence/cases.jsonl --manifest data/convergence/shard_manifest.json
           python -m gpt_learning.convergence validate-registry data/convergence/source_registry.json
-          cp data/convergence/cases.jsonl /tmp/gpt-convergence-existing-ledger.jsonl
-          cp data/convergence/cases.jsonl /tmp/gpt-convergence-cases.jsonl
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from gpt_learning.sharded_ledger import load_combined_ledger
+          rows = load_combined_ledger("data/convergence/cases.jsonl", "data/convergence/shard_manifest.json")
+          case_ids = [row["case"]["case_id"] for row in rows]
+          origin_ids = [row["case"].get("origin_case_id") or row["case"]["case_id"] for row in rows]
+          assert len(rows) == 294 and len(set(case_ids)) == 294 and len(set(origin_ids)) == 294
+          raw = "".join(json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\\n" for row in rows)
+          Path("/tmp/gpt-convergence-existing-ledger.jsonl").write_text(raw, encoding="utf-8")
+          Path("/tmp/gpt-convergence-cases.jsonl").write_text(raw, encoding="utf-8")
+          print("IMPORT_BASELINE_ROWS=294")
+          print("IMPORT_BASELINE_UNIQUE_CASE_IDS=294")
+          print("IMPORT_BASELINE_UNIQUE_ORIGIN_IDS=294")
+          PY
           python -m gpt_learning.convergence import-archives --repo-root . --manifest data/convergence/local_archive_manifest.json --ledger /tmp/gpt-convergence-cases.jsonl --batches /tmp/gpt-convergence-batches --allowlist data/convergence/case_scope_allowlist.json
           cp /tmp/gpt-convergence-cases.jsonl /tmp/gpt-convergence-combined-ledger.jsonl
           python -m gpt_learning.convergence import-archives --repo-root . --manifest data/convergence/local_archive_manifest.json --ledger /tmp/gpt-convergence-cases.jsonl --batches /tmp/gpt-convergence-replay-batches --allowlist data/convergence/case_scope_allowlist.json
