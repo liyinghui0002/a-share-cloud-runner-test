@@ -118,6 +118,17 @@ jobs:
           python -m gpt_learning.convergence validate-registry data/convergence/source_registry.json
           python -m gpt_learning.convergence import-archives --repo-root . --manifest data/convergence/local_archive_manifest.json --ledger /tmp/gpt-convergence-cases.jsonl --batches /tmp/gpt-convergence-batches
 
+      - name: Upload isolated archive import receipt and ledger
+        if: always() && steps.gpt_convergence_tests.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpt-convergence-import
+          path: |
+            /tmp/gpt-convergence-cases.jsonl
+            /tmp/gpt-convergence-batches/*.json
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Run exact GPT recovery bootstrap regression tests
         id: gpt_recovery_bootstrap_tests
         if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR106' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR110')
