@@ -118,6 +118,8 @@ jobs:
           python -m unittest discover -s tests -p "test_sharded_ledger.py" -v
           python -m unittest discover -s tests -p "test_gpt_recovery_bootstrap.py" -v
           python -m unittest discover -s tests -p "test_gpt_learning_application_receipts.py" -v
+          python -m py_compile gpt_learning/task_lifecycle.py
+          python -m unittest discover -s tests -p "test_gpt_learning_task_lifecycle.py" -v
           python -m unittest discover -s tests -p "test_source_delta_scan.py" -v
           python -m py_compile gpt_learning/recurrence_controls.py gpt_learning/rule_lookup.py
           python -m unittest discover -s tests -p "test_gpt_recurrence_controls.py" -v
