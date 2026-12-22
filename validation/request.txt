@@ -1,4 +1,4 @@
 gpt/global-experience-convergence-20261222
 GPT-SELF-LEARNING-CONVERGENCE-20261222
 8c802e2c82e40a88c51e0e5535955e7d267fe7f1
-diagnostic=verify-current-head-after-append-only-rule-application-receipts
+diagnostic=exact-sha-validation-after-application-receipt-ledger-append
