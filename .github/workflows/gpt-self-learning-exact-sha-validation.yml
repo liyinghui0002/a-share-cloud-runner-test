@@ -1,0 +1,157 @@
+name: GPT self-learning exact-SHA validation
+
+on:
+  push:
+    branches: [gpt/validate-governance-gpt-learning-controls-20261221]
+    paths:
+      - ".github/workflows/gpt-self-learning-exact-sha-validation.yml"
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "Private ai-cloud-workstation source branch"
+        required: true
+        default: "gpt/global-experience-convergence-20261222"
+        type: string
+      source_sha:
+        description: "Exact private source commit SHA"
+        required: true
+        default: "e267d0e1dea7be1bb9df31f5206b36ed89e7fdb8"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gpt-self-learning-exact-sha-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SOURCE_REPO: liyinghui0002/ai-cloud-workstation
+      SOURCE_REF: \${{ github.event_name == 'workflow_dispatch' && inputs.source_ref || 'gpt/global-experience-convergence-20261222' }}
+      SOURCE_SHA: \${{ github.event_name == 'workflow_dispatch' && inputs.source_sha || 'e267d0e1dea7be1bb9df31f5206b36ed89e7fdb8' }}
+    steps:
+      - name: Checkout public validation runner
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure read-only private source access
+        env:
+          DEPLOY_KEY: \${{ secrets.GPT_CLOUD_VAULT_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing GPT_CLOUD_VAULT_DEPLOY_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Checkout exact private source SHA (read-only)
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git init private-source
+          git -C private-source remote add origin "git@github.com:$SOURCE_REPO.git"
+          git -C private-source fetch --depth 1 origin "$SOURCE_SHA"
+          git -C private-source checkout --detach FETCH_HEAD
+          actual="$(git -C private-source rev-parse HEAD)"
+          test "$actual" = "$SOURCE_SHA" || { echo "Exact SHA mismatch: $actual"; exit 1; }
+          test -f private-source/gpt_learning/recurrence_controls.py
+          test -f private-source/.github/workflows/gpt-learning-controls-ci.yml
+          {
+            echo "## GPT self-learning exact-SHA validation"
+            echo "- Source repository: $SOURCE_REPO"
+            echo "- Source ref: $SOURCE_REF"
+            echo "- Requested source SHA: $SOURCE_SHA"
+            echo "- Checked-out source SHA: $actual"
+            echo "- Validation mode: read-only; no source writes, merge, deployment, or schedule activation"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile GPT learning modules
+        working-directory: private-source
+        run: python -m compileall -q gpt_learning
+
+      - name: Validate read-only learning source inventory drift scanner
+        working-directory: private-source
+        run: |
+          python -m unittest discover -s tests -p "test_source_delta_scan.py" -v
+          python -m gpt_learning.source_delta_scan --registry data/convergence/source_registry.json --manifest data/convergence/local_archive_manifest.json
+
+      - name: Validate deterministic global rule lookup candidates
+        working-directory: private-source
+        run: |
+          python -m unittest discover -s tests -p "test_gpt_learning_rule_lookup.py" -v
+          python -m gpt_learning.rule_lookup --task-text "新聊天 继续任务 启动检查; CI Runner steps" --registry data/gpt_learning_rule_registry.json --recurrence-registry data/gpt_recurrence_controls.json
+
+      - name: Validate append-only rule application receipts
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_application_receipts.py" -v
+
+      - name: Validate explicit append-only task lifecycle events
+        working-directory: private-source
+        run: |
+          python -m py_compile gpt_learning/task_lifecycle.py
+          python -m unittest discover -s tests -p "test_gpt_learning_task_lifecycle.py" -v
+
+      - name: Validate manual-only periodic audit workflow contract
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_periodic_audit_workflow_contract.py" -v
+
+      - name: Validate read-only weekly and monthly global learning audit
+        working-directory: private-source
+        run: |
+          python -m unittest discover -s tests -p "test_gpt_learning_periodic_audit.py" -v
+          python -m gpt_learning.periodic_audit --base data/convergence/cases.jsonl --manifest data/convergence/shard_manifest.json --receipts data/gpt_learning_application_receipts.jsonl --start 2026-12-22 --end 2026-12-22 --period week
+
+      - name: Validate recurrence registry and executable evidence controls
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_recurrence_controls.py" -v
+
+      - name: Validate separate global GPT work-method archive
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_archive.py" -v
+
+      - name: Validate global GPT periodic review and append-only archive
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_review.py" -v
+
+      - name: Validate read-only GPT recovery bootstrap
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_recovery_bootstrap.py" -v
+
+      - name: Validate read-only source registry and manifest drift audit
+        working-directory: private-source
+        run: |
+          python -m unittest discover -s tests -p "test_gpt_learning_source_audit.py" -v
+          python -m gpt_learning.source_audit --registry data/convergence/source_registry.json --manifest data/convergence/local_archive_manifest.json --strict
+
+      - name: Validate curated external shard schema, provenance and full ledger
+        working-directory: private-source
+        run: |
+          python -m unittest discover -s tests -p "test_curated_external_shard.py" -v
+          python -m gpt_learning.sharded_ledger --base data/convergence/cases.jsonl --manifest data/convergence/shard_manifest.json
+
+      - name: Validate sharded global-experience envelope review adapter
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_convergence_reviews.py" -v
+
+      - name: Validate global experience convergence ledger and source registry
+        working-directory: private-source
+        run: |
+          python -m unittest discover -s tests -p "test_global_experience_convergence.py" -v
+          python -m gpt_learning.convergence validate-registry data/convergence/source_registry.json
+
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
