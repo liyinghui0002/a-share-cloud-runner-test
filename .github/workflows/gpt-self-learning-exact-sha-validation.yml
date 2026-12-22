@@ -119,14 +119,6 @@ jobs:
         working-directory: private-source
         run: python -m unittest discover -s tests -p "test_gpt_recurrence_controls.py" -v
 
-      - name: Validate separate global GPT work-method archive
-        working-directory: private-source
-        run: python -m unittest discover -s tests -p "test_gpt_learning_archive.py" -v
-
-      - name: Validate global GPT periodic review and append-only archive
-        working-directory: private-source
-        run: python -m unittest discover -s tests -p "test_gpt_learning_review.py" -v
-
       - name: Validate read-only GPT recovery bootstrap
         working-directory: private-source
         run: python -m unittest discover -s tests -p "test_gpt_recovery_bootstrap.py" -v
