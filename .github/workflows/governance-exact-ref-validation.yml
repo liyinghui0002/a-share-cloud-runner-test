@@ -118,6 +118,9 @@ jobs:
           python -m gpt_learning.convergence validate-registry data/convergence/source_registry.json
           python -m gpt_learning.convergence import-archives --repo-root . --manifest data/convergence/local_archive_manifest.json --ledger /tmp/gpt-convergence-cases.jsonl --batches /tmp/gpt-convergence-batches
           cp data/convergence/cases.jsonl /tmp/gpt-persisted-ledger-before-replay.jsonl
+          python -m gpt_learning.convergence import-archives --repo-root . --manifest data/convergence/external_jsonl_manifest.json --ledger /tmp/gpt-convergence-cases.jsonl --batches /tmp/gpt-convergence-external-batches
+          cp /tmp/gpt-convergence-cases.jsonl /tmp/gpt-convergence-combined-ledger.jsonl
+          python -m gpt_learning.convergence import-archives --repo-root . --manifest data/convergence/external_jsonl_manifest.json --ledger /tmp/gpt-convergence-cases.jsonl --batches /tmp/gpt-convergence-external-replay-batches
           python -m gpt_learning.convergence import-archives --repo-root . --manifest data/convergence/local_archive_manifest.json --ledger data/convergence/cases.jsonl --batches /tmp/gpt-convergence-replay-batches
 
       - name: Upload isolated archive import receipt and ledger
@@ -130,6 +133,9 @@ jobs:
             /tmp/gpt-convergence-batches/*.json
             /tmp/gpt-persisted-ledger-before-replay.jsonl
             /tmp/gpt-convergence-replay-batches/*.json
+            /tmp/gpt-convergence-external-batches/*.json
+            /tmp/gpt-convergence-external-replay-batches/*.json
+            /tmp/gpt-convergence-combined-ledger.jsonl
           if-no-files-found: error
           retention-days: 7
 
