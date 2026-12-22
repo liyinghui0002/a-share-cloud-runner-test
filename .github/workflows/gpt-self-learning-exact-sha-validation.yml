@@ -1,5 +1,5 @@
 name: GPT self-learning exact-SHA validation
-# Source audit pin: ai-cloud-workstation@8d8a4990c81057869956c87fb8e17bdc22497aa0 (2026-12-22T11:38:59Z)
+# Source audit pin: ai-cloud-workstation@527f0de039ddf7ac5e363a1a2b6fd7abc6b45148 (2026-12-22T11:38:59Z)
 
 on:
   push:
@@ -16,7 +16,7 @@ on:
       source_sha:
         description: "Exact private source commit SHA"
         required: true
-        default: "8d8a4990c81057869956c87fb8e17bdc22497aa0"
+        default: "527f0de039ddf7ac5e363a1a2b6fd7abc6b45148"
         type: string
 
 permissions:
@@ -33,7 +33,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
       SOURCE_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.source_ref || 'gpt/global-experience-convergence-20261222' }}
-      SOURCE_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.source_sha || '8d8a4990c81057869956c87fb8e17bdc22497aa0' }}
+      SOURCE_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.source_sha || '527f0de039ddf7ac5e363a1a2b6fd7abc6b45148' }}
     steps:
       - name: Checkout public validation runner
         uses: actions/checkout@v4
@@ -83,6 +83,10 @@ jobs:
       - name: Compile GPT learning modules
         working-directory: private-source
         run: python -m compileall -q gpt_learning
+
+      - name: Validate CI trigger contract
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_controls_ci_trigger_contract.py" -v
 
       - name: Validate read-only learning source inventory drift scanner
         working-directory: private-source
