@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: governance-exact-ref-${{ github.ref }}
@@ -74,6 +75,13 @@ jobs:
           echo "Exact source SHA checked out: $SOURCE_SHA"
           test "$SOURCE_SHA" = "$EXPECTED_SHA" || { echo "source SHA mismatch" >&2; exit 1; }
           echo "Exact source SHA matched expected pin."
+
+      - name: Verify numeric run/job and exact private source HEAD
+        working-directory: private-source
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXPECTED_HEAD_SHA: ${{ steps.request.outputs.expected_sha }}
+        run: python scripts/verify_current_ci_evidence.py
 
       - name: Set up Node.js 22
         if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110'
