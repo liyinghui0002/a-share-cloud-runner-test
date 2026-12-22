@@ -1,4 +1,4 @@
-gpt/global-self-learning-mainline-integration-20261221
-GPT-SELF-LEARNING-RECURRENCE-PR105
-43346ec630fa42fe409407862a7f4f5093d7bda3
-PR105-mainline-reconciled-exact-SHA-revalidation
+gpt/recovery-entry-repair-20261222
+GPT-SELF-LEARNING-RECOVERY-PR110
+9f6b21f4f5c741b1d0b2aa75a77b1e3fa8201802
+PR110-exact-HEAD-read-only-recovery-bootstrap-validation
