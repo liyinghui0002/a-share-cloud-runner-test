@@ -116,6 +116,7 @@ jobs:
           python -m py_compile gpt_learning/convergence.py
           python -m unittest discover -s tests -p "test_global_experience_convergence.py" -v
           python -m unittest discover -s tests -p "test_sharded_ledger.py" -v
+          python -m unittest discover -s tests -p "test_gpt_recovery_bootstrap.py" -v
           python -m unittest discover -s tests -p "test_gpt_learning_application_receipts.py" -v
           python -m unittest discover -s tests -p "test_source_delta_scan.py" -v
           python -m gpt_learning.source_delta_scan --registry data/convergence/source_registry.json --manifest data/convergence/local_archive_manifest.json
