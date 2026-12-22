@@ -1,4 +1,4 @@
 gpt/global-experience-convergence-20261222
 GPT-SELF-LEARNING-CONVERGENCE-20261222
-b8ab8ceb406a150902277674368da0a7efd3825b
-diagnostic=verify-clean-success003-candidate-with-contamination-aware-downgrade-guard
+6bd1cf0d7410d9a11c1b2bc33a7e24385a32434b
+diagnostic=verify-contamination-aware-lower-info-guard-and-clean-candidate-stage
