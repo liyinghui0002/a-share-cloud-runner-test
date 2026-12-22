@@ -1,4 +1,4 @@
 gpt/global-experience-convergence-20261222
 GPT-SELF-LEARNING-CONVERGENCE-20261222
 895b92dde8a2059d3926dc8b84dfee320d568d29
-diagnostic=verify-mixed-heading-case-extraction-and-regenerate-candidate-stage
+diagnostic=retry-after-updating-runner-assertions-for-corrected-candidate-scope
