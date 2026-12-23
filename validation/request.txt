@@ -1,3 +1,3 @@
-gpt/task-index-mainline-refresh-v4-20261223
+gpt/validate-pr130-final-snapshot-20261223
 PR-130-EXACT-HEAD
-769fdee2d6cb1e6264a7de0c4df27e6d9adc67bf
+37d67dd70b6edc88b4ba38bc4fe032b4e0e1f3e5
