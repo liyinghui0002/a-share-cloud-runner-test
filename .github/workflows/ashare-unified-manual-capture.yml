@@ -533,6 +533,7 @@ jobs:
     # Shared run-ledger writer lane: must match ashare-runtime and ashare-session-runtime.
     concurrency:
       group: ${{ format('a-share-stateful-{0}', github.ref) }}
+      queue: max
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
