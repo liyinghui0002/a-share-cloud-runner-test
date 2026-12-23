@@ -1,3 +1,3 @@
 gpt/task-index-mainline-refresh-v2-20261223
 PR-126-EXACT-HEAD
-df9bcefcf2b6f09c272c46264031fb771ed1d9ba
+8ead4a3595ab56fa22fb31f5a4fac9326d7d52fa
