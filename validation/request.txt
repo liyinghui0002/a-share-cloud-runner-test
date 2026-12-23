@@ -1,4 +1,4 @@
 gpt/active-task-index-15-card-capacity-20261223
 PR-65-EXACT-HEAD
-be095e79c0a6e43711a513d3210674ae6d65aacc
-diagnostic=final-task-board-after-issue23-pr106-receipt-validation
+ba1338155b481158df85a48da486fb41c9ea3d9a
+diagnostic=final-task-board-after-a-share-source-pin-review
