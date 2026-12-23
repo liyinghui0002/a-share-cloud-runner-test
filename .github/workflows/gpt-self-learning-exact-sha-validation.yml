@@ -87,6 +87,9 @@ jobs:
           test -f private-source/gpt_learning/execution_receipts.py
           test -f private-source/tests/test_gpt_execution_receipts.py
           test -f private-source/data/gpt_task_execution_receipts.jsonl
+          test -f private-source/gpt_learning/repository_evidence.py
+          test -f private-source/tests/test_gpt_repository_evidence_contract.py
+          test -f private-source/tests/test_global_repository_evidence_rule_contract.py
           echo "EXPECTED_SOURCE_SHA=$SOURCE_SHA"
           echo "CHECKED_OUT_SOURCE_SHA=$actual"
           echo "SOURCE_REF=$SOURCE_REF"
@@ -117,6 +120,14 @@ jobs:
       - name: Validate durable execution receipt regression suite
         working-directory: private-source
         run: python -m unittest discover -s tests -p "test_gpt_execution_receipts.py" -v
+      - name: Validate reusable repository evidence contracts
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_repository_evidence_contract.py" -v
+
+      - name: Validate five global repository evidence rules
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_global_repository_evidence_rule_contract.py" -v
+
       - name: Validate committed execution receipt ledger
         working-directory: private-source
         run: |
@@ -149,7 +160,7 @@ jobs:
           plan = build_action_plan(task)
           ids = [x["action_id"] for x in plan["required_actions"]]
           refs = {action_id: [f"fixture://{action_id}"] for action_id in ids}
-          record = build_execution_receipt(task_id="hosted-runner-smoke", task_text=task, plan=plan, executed_action_ids=ids, evidence_by_action=refs, source_ref="gpt/experience-to-action-closure-20261224", source_sha="6bec27946eee06d44dc1f98a9b6948a883847153")
+          record = build_execution_receipt(task_id="hosted-runner-smoke", task_text=task, plan=plan, executed_action_ids=ids, evidence_by_action=refs, source_ref="gpt/experience-to-action-closure-20261224", source_sha="25493b42d40b583e6c2178d847a1f95d61d32f9d")
           with tempfile.TemporaryDirectory() as tmp:
               path = Path(tmp) / "receipts.jsonl"
               first = append_execution_receipt(record, path)
@@ -205,6 +216,7 @@ jobs:
                   "prewrite-blob:GPT_SELF_LEARNING_INDEX.md:cfc2e15589a8e97aa5456985d24c978d593e4cc4",
                   "prewrite-blob:GPT_START_HERE.md:3f9c9ab182532bebc3ae6aede922226b53179cad",
                   "prewrite-blob:TASK_SYSTEM_PROGRESS_BOARD.md:f90f358980a920157567b9b0839e72aa87c8a5a3",
+                  "prewrite-blob:USER_GLOBAL_RULES.md:244e935fb641581ad09300b75933fb69fea2fd53",
                   "prewrite-absent-on-main:data/gpt_experience_rules.json",
                   "prewrite-absent-on-main:gpt_learning/experience_matcher.py",
                   "prewrite-absent-on-main:gpt_learning/execution_receipts.py",
@@ -223,10 +235,17 @@ jobs:
                   "readback-blob:gpt_learning/experience_matcher.py:6a3222f5d61468eb91d6f8d38c7f9e6ae2ebe087",
                   "readback-blob:gpt_learning/execution_receipts.py:268d54a3967914224e44261dfa1880a66fbbcb63",
                   "readback-blob:tests/test_gpt_experience_matcher.py:3826682875cded7900133f306a38c82241cb66e4",
-                  "readback-blob:tests/test_gpt_execution_receipts.py:5972a44d8b4cc801fd71da0f5ff9c15067420587"
+                  "readback-blob:tests/test_gpt_execution_receipts.py:5972a44d8b4cc801fd71da0f5ff9c15067420587",
+                  "readback-blob:gpt_learning/repository_evidence.py:086aeb26be548b50cc272abc5b6a9ee2ddbb350d",
+                  "readback-blob:tests/test_gpt_repository_evidence_contract.py:bf6190fe190e78a78ff8d4f640e878f23f4a6079",
+                  "readback-blob:tests/test_global_repository_evidence_rule_contract.py:bd4d85c35a1cff9c81f3135ba308be81ff9cec5a",
+                  "readback-blob:USER_GLOBAL_RULES.md:9006e0b4858f615cbff3537c096ddcb08b71e398",
+                  "readback-blob:AI_SELF_GOVERNANCE.md:9784ae79b36bb5c01c19b71404017e919487fd46",
+                  "readback-blob:GPT_START_HERE.md:b1b909a85a30f8260ac8a10382b17732198957dd",
+                  "readback-blob:.github/workflows/gpt-learning-controls-ci.yml:b2e55c47303d5520df2604f0e8e5412a5bbb8a7d"
               ],
               "pin_current_source_sha": [
-                  "https://github.com/liyinghui0002/ai-cloud-workstation/commit/6bec27946eee06d44dc1f98a9b6948a883847153"
+                  "https://github.com/liyinghui0002/ai-cloud-workstation/commit/25493b42d40b583e6c2178d847a1f95d61d32f9d"
               ],
               "verify_checked_out_sha_and_steps": [
                   "https://github.com/liyinghui0002/a-share-cloud-runner-test/actions/runs/51386770063",
@@ -241,7 +260,7 @@ jobs:
               executed_action_ids=action_ids,
               evidence_by_action=evidence,
               source_ref="gpt/experience-to-action-closure-20261224",
-              source_sha="6bec27946eee06d44dc1f98a9b6948a883847153"
+              source_sha="25493b42d40b583e6c2178d847a1f95d61d32f9d"
           )
           path = Path("/tmp/gpt_task_execution_receipts.jsonl")
           result = append_execution_receipt(record, path)
