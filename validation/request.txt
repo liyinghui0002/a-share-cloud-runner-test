@@ -1,0 +1,3 @@
+gpt/issue56-integrated-guards-and-claim-identity-20261223
+PR-124-EXACT-HEAD
+30a11b4739ad9258814b59baaef7b7b9ddc957b7
