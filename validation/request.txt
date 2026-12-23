@@ -1,4 +1,4 @@
 gpt/recurrence-controls-port-20261224
 GPT-SELF-LEARNING-PR139
-bae65a3edcd2939331e1289bb0cf7f0645a085f1
-# validate-utc-receipts-feedback-and-real-ledger-cli
+60707aee7d7b8522aeff2f894a3aa124d6d03f5a
+# latest-receipt-audit-cli-and-startup-contract
