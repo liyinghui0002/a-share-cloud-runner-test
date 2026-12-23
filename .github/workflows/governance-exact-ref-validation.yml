@@ -286,7 +286,7 @@ jobs:
 
       - name: Build and verify isolated monthly review manifest
         id: gpt_month_review_build_smoke
-        if: always() && steps.source.outcome == 'success' && steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105'
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR114-INTEGRATION')
         working-directory: private-source
         run: |
           python -m gpt_learning.review --period month > /tmp/gpt-month-review-run-metadata.json
