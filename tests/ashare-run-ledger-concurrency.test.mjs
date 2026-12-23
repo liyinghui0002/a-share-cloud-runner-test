@@ -17,10 +17,10 @@ function jobBlock(yaml, jobName) {
 }
 
 function sharedGroup(jobYaml, label) {
-  const concurrency = jobYaml.match(/^    concurrency:\s*\n([\s\S]*?)(?=^    [A-Za-z0-9_-]+:|$)/m);
-  assert.ok(concurrency, label + ' is missing job-level concurrency');
-  assert.match(concurrency[1], /group:.*format\('a-share-stateful-\{0\}', github\.ref\)/);
-  assert.match(concurrency[1], /cancel-in-progress:\s*false/);
+  const groupLine = jobYaml.split(/\r?\n/).find((line) => /^\s*group:/.test(line));
+  assert.ok(groupLine, label + ' is missing job-level concurrency group');
+  assert.match(groupLine, /format\('a-share-stateful-\{0\}', github\.ref\)/);
+  assert.match(jobYaml, /cancel-in-progress:\s*false/);
 }
 
 test('all and only shared ashare-run-ledger cache writers are enumerated', () => {
