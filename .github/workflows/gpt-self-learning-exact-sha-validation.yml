@@ -1,4 +1,5 @@
 name: GPT global repository evidence exact-SHA validation
+# Re-run request is pinned in validation/experience-request.txt; exact SHA is logged before tests.
 
 on:
   pull_request:
