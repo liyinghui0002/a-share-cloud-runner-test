@@ -1,4 +1,4 @@
-gpt/task-index-explicit-ready-contract-20261224
-PR-138-EXISTING-PARKED-READY-PROMOTION
-1d3119d6e2952fa17019f47111b454dea8137dab
-# integration E2E clock fixture correction
+gpt/issue56-integrated-guards-v2-20261223
+PR-127-ISSUE56-GUARD-INTEGRATION
+73ad2eb2739adb5b22921cff43a4bcd3c2a5d781
+# read-only exact-SHA validation of refreshed PR127 head
