@@ -1,4 +1,4 @@
-gpt/pr105-pr110-integration-review-20261223
-GPT-SELF-LEARNING-PR114-INTEGRATION
-fa4bde4cb1b338a78ce52e28bafb99a1f6efb6a6
-diagnostic=pr114-full-self-learning-recovery-integration-exact-sha
+gpt/issue7-actionable-credential-alerts-20261223
+CREDENTIAL-LIFECYCLE-PR116
+637616f8ea11347a96fe6feacda53776874bf89a
+diagnostic=credential-lifecycle-fail-closed-and-exact-host-tests
