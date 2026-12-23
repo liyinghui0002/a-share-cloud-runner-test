@@ -1,0 +1,106 @@
+name: GPT self-learning integration PR114 exact-SHA validation
+
+on:
+  push:
+    branches: [gpt/validate-ai-cloud-pr114-20261223]
+    paths:
+      - ".github/workflows/gpt-self-learning-pr114-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gpt-self-learning-pr114-exact-sha
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SOURCE_REPO: liyinghui0002/ai-cloud-workstation
+      SOURCE_REF: gpt/pr105-pr110-integration-review-20261223
+      SOURCE_SHA: 963e24b303ce8af60f9182b16b2296f2c457fb38
+    steps:
+      - name: Checkout public validation runner
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure read-only private source access
+        env:
+          DEPLOY_KEY: ${{ secrets.GPT_CLOUD_VAULT_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing GPT_CLOUD_VAULT_DEPLOY_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Checkout exact private integration SHA (read-only)
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git init private-source
+          git -C private-source remote add origin "git@github.com:$SOURCE_REPO.git"
+          git -C private-source fetch --depth 1 origin "$SOURCE_SHA"
+          git -C private-source checkout --detach FETCH_HEAD
+          actual="$(git -C private-source rev-parse HEAD)"
+          test "$actual" = "$SOURCE_SHA" || { echo "Exact SHA mismatch: $actual"; exit 1; }
+          for file in GPT_RECOVERY_STATE.json scripts/gpt_recovery_bootstrap.py tests/test_gpt_recovery_bootstrap.py gpt_learning/repository_truth.py gpt_learning/archive.py gpt_learning/case_reviews.py; do
+            test -f "private-source/$file" || { echo "Missing expected source file: $file"; exit 1; }
+          done
+          echo "EXPECTED_SOURCE_SHA=$SOURCE_SHA"
+          echo "CHECKED_OUT_SOURCE_SHA=$actual"
+          echo "SOURCE_REF=$SOURCE_REF"
+          echo "Validation mode: read-only; no source writes, merge, deployment, or schedule activation"
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile GPT learning modules
+        working-directory: private-source
+        run: python -m compileall -q gpt_learning scripts
+
+      - name: Verify exact checked-out SHA
+        working-directory: private-source
+        env:
+          EXPECTED_HEAD_SHA: ${{ env.SOURCE_SHA }}
+        run: python scripts/verify_current_ci_evidence.py
+
+      - name: Validate repository truth regression tests
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_repository_truth.py" -v
+
+      - name: Validate recurrence controls
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_recurrence_controls.py" -v
+
+      - name: Validate archive and promotion invariants
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_archive.py" -v
+
+      - name: Validate periodic review and append-only archive
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_review.py" -v
+
+      - name: Validate review workflow contract
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_review_workflow_contract.py" -v
+
+      - name: Validate case-review ledger
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_case_reviews.py" -v
+
+      - name: Validate recovery bootstrap
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_recovery_bootstrap.py" -v
+
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
