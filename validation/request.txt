@@ -1,4 +1,4 @@
 gpt/task-index-explicit-ready-contract-20261224
 PR-138-EXISTING-PARKED-READY-PROMOTION
-1d3119d6e2952fa17019f47111b454dea8137dab
-# integration E2E clock fixture correction
+6a57e932858e6440398d43d7ba60e8abe8c40bfb
+# final combined candidate with error and success archives
