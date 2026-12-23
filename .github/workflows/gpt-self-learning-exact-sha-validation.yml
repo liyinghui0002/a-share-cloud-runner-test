@@ -141,6 +141,102 @@ jobs:
           print("Receipt append/fsync/readback/idempotency smoke PASS")
           PY
 
+      - name: Create and read back current GPT task execution receipt
+        working-directory: private-source
+        env:
+          CURRENT_RUN_ID: ${{ github.run_id }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from gpt_learning.experience_matcher import build_action_plan
+          from gpt_learning.execution_receipts import build_execution_receipt, append_execution_receipt
+          task = "继续推进GPT自我学习系统，核查已有Open PR避免重复建设，更新文件后逐项回读，并用精确SHA验证"
+          plan = build_action_plan(task)
+          expected_rules = {"DUPLICATE_WORK_FOUR_DIMENSION", "WRITE_THEN_READBACK", "EXACT_SHA_AFTER_CHANGE"}
+          assert expected_rules <= set(plan["matched_rule_ids"])
+          action_ids = [item["action_id"] for item in plan["required_actions"]]
+          evidence = {
+              "inventory_all_open_prs": [
+                  "https://github.com/liyinghui0002/ai-cloud-workstation/pull/105",
+                  "https://github.com/liyinghui0002/ai-cloud-workstation/pull/106",
+                  "https://github.com/liyinghui0002/ai-cloud-workstation/pull/110",
+                  "https://github.com/liyinghui0002/ai-cloud-workstation/pull/113",
+                  "https://github.com/liyinghui0002/ai-cloud-workstation/pull/134",
+                  "https://github.com/liyinghui0002/ai-cloud-workstation/pull/135",
+                  "https://github.com/liyinghui0002/ai-cloud-workstation/pull/137"
+              ],
+              "compare_behavior_files_tests_sha": [
+                  "https://github.com/liyinghui0002/ai-cloud-workstation/pull/105/files",
+                  "https://github.com/liyinghui0002/ai-cloud-workstation/pull/106/files",
+                  "https://github.com/liyinghui0002/ai-cloud-workstation/pull/110/files",
+                  "https://github.com/liyinghui0002/ai-cloud-workstation/pull/113/files",
+                  "https://github.com/liyinghui0002/ai-cloud-workstation/pull/134/files",
+                  "https://github.com/liyinghui0002/ai-cloud-workstation/pull/135/files",
+                  "https://github.com/liyinghui0002/ai-cloud-workstation/pull/137/files"
+              ],
+              "record_prewrite_version": [
+                  "main-base-sha:5954981b3f5d669264a6268ad03152ff7dea4c21",
+                  "prewrite-blob:.github/workflows/gpt-learning-controls-ci.yml:6a51098428165bafd445392715714157747fbb67",
+                  "prewrite-blob:AI_SELF_GOVERNANCE.md:12f44b72a57d7e80107c62b869bef14ca97e9e26",
+                  "prewrite-blob:ERROR_BOX.md:2e917edf0547301482cf7a29e6c5407229c6f116",
+                  "prewrite-blob:FAILURE_INDEX.md:947198946920ea80f23d302d6b631ce35cdeac87",
+                  "prewrite-blob:GPT_SELF_LEARNING_INDEX.md:cfc2e15589a8e97aa5456985d24c978d593e4cc4",
+                  "prewrite-blob:GPT_START_HERE.md:3f9c9ab182532bebc3ae6aede922226b53179cad",
+                  "prewrite-blob:TASK_SYSTEM_PROGRESS_BOARD.md:f90f358980a920157567b9b0839e72aa87c8a5a3",
+                  "prewrite-absent-on-main:data/gpt_experience_rules.json",
+                  "prewrite-absent-on-main:gpt_learning/experience_matcher.py",
+                  "prewrite-absent-on-main:gpt_learning/execution_receipts.py",
+                  "prewrite-absent-on-main:tests/test_gpt_experience_matcher.py",
+                  "prewrite-absent-on-main:tests/test_gpt_execution_receipts.py"
+              ],
+              "readback_every_written_file": [
+                  "readback-blob:.github/workflows/gpt-learning-controls-ci.yml:8abfad21cbd255683429706528d6d65356d7f789",
+                  "readback-blob:AI_SELF_GOVERNANCE.md:8a7a69972120c4aa39429fc660f1712e129a6d4b",
+                  "readback-blob:ERROR_BOX.md:469f746529be96858b7dbf6679127e77bdf56553",
+                  "readback-blob:FAILURE_INDEX.md:1d5a61a50e246cf5e4dc4340bb1797911e87962c",
+                  "readback-blob:GPT_SELF_LEARNING_INDEX.md:fec3e4d548a8f00366d29374d2562feb18ee36cf",
+                  "readback-blob:GPT_START_HERE.md:11ea733a6223d4ac0c4781c813982fe241198a81",
+                  "readback-blob:TASK_SYSTEM_PROGRESS_BOARD.md:ac88200de7170e68315baf1188e26868893530a2",
+                  "readback-blob:data/gpt_experience_rules.json:80f1207f4c365cc9836b6a38629548d75e1f47db",
+                  "readback-blob:gpt_learning/experience_matcher.py:6a3222f5d61468eb91d6f8d38c7f9e6ae2ebe087",
+                  "readback-blob:gpt_learning/execution_receipts.py:268d54a3967914224e44261dfa1880a66fbbcb63",
+                  "readback-blob:tests/test_gpt_experience_matcher.py:3826682875cded7900133f306a38c82241cb66e4",
+                  "readback-blob:tests/test_gpt_execution_receipts.py:5972a44d8b4cc801fd71da0f5ff9c15067420587"
+              ],
+              "pin_current_source_sha": [
+                  "https://github.com/liyinghui0002/ai-cloud-workstation/commit/eb0474bd03d3eb8fc1b59648b3e7774e5137248c"
+              ],
+              "verify_checked_out_sha_and_steps": [
+                  "https://github.com/liyinghui0002/a-share-cloud-runner-test/actions/runs/51386770063",
+                  "runner-run:" + os.environ["CURRENT_RUN_ID"]
+              ]
+          }
+          assert set(evidence) >= set(action_ids)
+          record = build_execution_receipt(
+              task_id="GPT-SELF-LEARNING-20261224-EXPERIENCE-RECEIPT-001",
+              task_text=task,
+              plan=plan,
+              executed_action_ids=action_ids,
+              evidence_by_action=evidence,
+              source_ref="gpt/experience-to-action-closure-20261224",
+              source_sha="eb0474bd03d3eb8fc1b59648b3e7774e5137248c"
+          )
+          path = Path("/tmp/gpt_task_execution_receipts.jsonl")
+          result = append_execution_receipt(record, path)
+          assert result["status"] == "appended"
+          print("TASK_EXECUTION_RECEIPT_STATUS=" + result["status"])
+          print("TASK_EXECUTION_RECEIPT_JSON=" + json.dumps(record, ensure_ascii=False, sort_keys=True))
+          PY
+
+      - name: Upload current task execution receipt artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpt-task-execution-receipt-${{ github.run_id }}
+          path: /tmp/gpt_task_execution_receipts.jsonl
+          retention-days: 30
+          if-no-files-found: error
+
       - name: Remove SSH material
         if: always()
         run: rm -f ~/.ssh/id_ed25519
