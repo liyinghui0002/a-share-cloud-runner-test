@@ -1,4 +1,4 @@
 gpt/task-index-explicit-ready-contract-20261224
 TASK-INDEX-READY-CONTRACT
-79c9237ef0d5d1cf96d636357b36bd148d9ce179
-# phase1-no-gpt-full-issue-to-terminal-run-3
+9142d53eae464c4eb1d124be92a409cc038cf137
+# phase1-no-gpt-final-head-validation
