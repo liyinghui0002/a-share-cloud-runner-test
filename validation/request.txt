@@ -1,4 +1,4 @@
 gpt/issue56-integrated-guards-v2-20261223
 PR-127-ISSUE56-GUARD-INTEGRATION
-73ad2eb2739adb5b22921cff43a4bcd3c2a5d781
-# read-only exact-SHA validation of refreshed PR127 head
+be8f702ee7806c90f6a75fe740d5fa28374f0d8d
+# latest-main-synced PR127 candidate
