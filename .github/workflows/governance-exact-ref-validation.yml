@@ -163,6 +163,11 @@ jobs:
         working-directory: private-source
         run: python -m unittest discover -s tests -p "test_gpt_task_execution.py" -v
 
+      - name: Run startup contract for learning runtime bridge
+        if: steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR139'
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_startup_bridge_contract.py" -v
+
       - name: Record exact-ref validation receipt
         if: always() && steps.source.outcome == 'success'
         env:
