@@ -1,11 +1,6 @@
 name: CloudOps scoped code writer exact-ref validation
 
 on:
-  push:
-    branches: ["gpt/validate-cloudops-code-writer-20261223"]
-    paths:
-      - "validation/code-writer-request.txt"
-      - ".github/workflows/cloudops-code-writer-exact-ref.yml"
   pull_request:
     branches: [main]
     paths:
@@ -47,23 +42,32 @@ jobs:
           echo "expected_sha=$EXPECTED_SHA" >> "$GITHUB_OUTPUT"
           echo "request_id=$REQUEST_ID" >> "$GITHUB_OUTPUT"
 
+      - name: Configure CloudOps repository-scoped read-only deploy key
+        env:
+          DEPLOY_KEY: ${{ secrets.CLOUDOPS_CONTROL_READONLY_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing CLOUDOPS_CONTROL_READONLY_DEPLOY_KEY; tests NOT_RUN." >&2; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+
       - name: Checkout exact CloudOps source read-only
         id: source
         env:
-          SOURCE_REPO: ${{ steps.request.outputs.source_repo }}
           SOURCE_REF: ${{ steps.request.outputs.source_ref }}
           EXPECTED_SHA: ${{ steps.request.outputs.expected_sha }}
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
-          git clone --filter=blob:none --no-checkout "https://github.com/$SOURCE_REPO.git" source
-          git -C source fetch origin "refs/heads/$SOURCE_REF:refs/remotes/origin/$SOURCE_REF"
-          git -C source cat-file -e "$EXPECTED_SHA^{commit}"
-          git -C source merge-base --is-ancestor "$EXPECTED_SHA" "refs/remotes/origin/$SOURCE_REF"
-          git -C source checkout --detach "$EXPECTED_SHA"
+          git clone --depth 1 --branch "$SOURCE_REF" git@github.com:liyinghui0002/cloudops-control.git source
           SOURCE_SHA="$(git -C source rev-parse HEAD)"
           echo "source_sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
-          echo "Exact source SHA checked out: $SOURCE_SHA"
-          test "$SOURCE_SHA" = "$EXPECTED_SHA"
+          echo "Exact source branch checked out: $SOURCE_REF"
+          echo "Exact source SHA: $SOURCE_SHA"
+          test "$SOURCE_SHA" = "$EXPECTED_SHA" || { echo "source SHA mismatch" >&2; exit 1; }
 
       - name: Set up Python and Node
         uses: actions/setup-python@v5
@@ -106,6 +110,10 @@ jobs:
           python3 tests/test_cloud_vault_heartbeat.py
           python3 tests/test_cloud_vault_poller.py
           node --test tests/heartbeat-worker.test.mjs
+
+      - name: Remove read-only SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519 ~/.ssh/known_hosts
 
       - name: Record exact source receipt
         if: always() && steps.source.outcome == 'success'
