@@ -1,4 +1,4 @@
 gpt/issue56-integrated-guards-v2-20261223
 PR-127-ISSUE56-GUARD-INTEGRATION
-be8f702ee7806c90f6a75fe740d5fa28374f0d8d
-# latest-main-synced PR127 candidate
+66a0854bc243b89d31fd4347f99e104fabc38e85
+# final latest-main-synced PR127 candidate
