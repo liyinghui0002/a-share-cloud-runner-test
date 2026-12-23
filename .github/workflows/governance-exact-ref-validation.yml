@@ -163,6 +163,12 @@ jobs:
         working-directory: private-source
         run: python -m unittest discover -s tests -p "test_gpt_execution_receipts.py" -v
 
+      - name: Run receipt feedback audit regression tests
+        if: steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR139'
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_receipt_feedback.py" -v
+
+
       - name: Run experience-to-action-to-receipt integration tests
         if: steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR139'
         working-directory: private-source
