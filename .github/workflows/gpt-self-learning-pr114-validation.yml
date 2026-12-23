@@ -34,8 +34,17 @@ jobs:
           set -euo pipefail
           test -n "$DEPLOY_KEY" || { echo "Missing GPT_CLOUD_VAULT_DEPLOY_KEY"; exit 1; }
           install -m 700 -d ~/.ssh
-          printf '%s\\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          printf '%s' "$DEPLOY_KEY" | sed -e 's/^"//' -e 's/"$//' -e 's/\\\\n/\n/g' | tr -d '\\r' > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
+          if ! ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null 2>&1; then
+            if printf '%s' "$DEPLOY_KEY" | base64 --decode > ~/.ssh/id_ed25519.decoded 2>/dev/null && ssh-keygen -y -f ~/.ssh/id_ed25519.decoded >/dev/null 2>&1; then
+              mv ~/.ssh/id_ed25519.decoded ~/.ssh/id_ed25519
+              chmod 600 ~/.ssh/id_ed25519
+            else
+              echo "Deploy key is not a parseable private key after newline/base64 normalization"
+              exit 1
+            fi
+          fi
           ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
           chmod 600 ~/.ssh/known_hosts
 
