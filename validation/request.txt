@@ -1,4 +1,4 @@
-gpt/recurrence-controls-port-20261224
-GPT-SELF-LEARNING-PR139
-4a48f9ccc1874aeb3744548e06174677d9c4c280
-# rerun-sequence=4-final-checkpoint
+gpt/task-index-explicit-ready-contract-20261224
+TASK-INDEX-READY-CONTRACT
+3a87830e82d9d287ab31bf85dc5eb3ef4da442a5
+# phase1-no-gpt-e2e-run-1
