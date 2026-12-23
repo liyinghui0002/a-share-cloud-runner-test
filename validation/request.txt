@@ -1,4 +1,4 @@
 gpt/issue7-actionable-credential-alerts-20261223
 CREDENTIAL-LIFECYCLE-PR116
 637616f8ea11347a96fe6feacda53776874bf89a
-diagnostic=credential-lifecycle-fail-closed-and-exact-host-tests
+diagnostic=credential-lifecycle-exact-sha-retry-after-skipping-gpt-only-helper
