@@ -1,4 +1,4 @@
 gpt/global-experience-convergence-20261222
 GPT-SELF-LEARNING-CONVERGENCE-20261222
-bd71a6a902a92b4e94458dd770d816c0f588a829
-diagnostic=verify_async_wait_parallel_rule_and_recurrence_tests
+ed375248fb9109d87647fe535cc3c2583ff102ba
+diagnostic=verify_async_wait_rule_and_durable_waiting_lifecycle
