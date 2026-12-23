@@ -128,7 +128,7 @@ jobs:
           plan = build_action_plan(task)
           ids = [x["action_id"] for x in plan["required_actions"]]
           refs = {action_id: [f"fixture://{action_id}"] for action_id in ids}
-          record = build_execution_receipt(task_id="hosted-runner-smoke", task_text=task, plan=plan, executed_action_ids=ids, evidence_by_action=refs, source_ref="gpt/experience-to-action-closure-20261224", source_sha="95fe256795a26c6d9ec427f413becff502880c0d")
+          record = build_execution_receipt(task_id="hosted-runner-smoke", task_text=task, plan=plan, executed_action_ids=ids, evidence_by_action=refs, source_ref="gpt/experience-to-action-closure-20261224", source_sha="eb0474bd03d3eb8fc1b59648b3e7774e5137248c")
           with tempfile.TemporaryDirectory() as tmp:
               path = Path(tmp) / "receipts.jsonl"
               first = append_execution_receipt(record, path)
