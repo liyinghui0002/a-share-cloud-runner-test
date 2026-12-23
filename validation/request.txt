@@ -1,3 +1,3 @@
 gpt/task-index-mainline-refresh-v4-20261223
 PR-130-EXACT-HEAD
-e7918392a8fdca04b70635ae1d9ab9b76614ba30
+ca65791a355fab06f794e7f25fed34a9677c9e7e
