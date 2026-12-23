@@ -1,4 +1,4 @@
 gpt/task-index-freshness-gate-20261224
 PR-142-STALE-INDEX-FRESHNESS
-8b73a773ad0b755d48e69604b4fb90c51c1e78d2
-# final non-force-synced merge head
+7be84bfd1fc9317b3f07b69ef88e3082114c2e8b
+# final latest-main sync
