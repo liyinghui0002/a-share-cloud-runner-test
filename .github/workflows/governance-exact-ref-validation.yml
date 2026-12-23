@@ -141,7 +141,7 @@ jobs:
           python -m py_compile gpt_learning/recurrence_controls.py gpt_learning/rule_lookup.py
           python -m unittest discover -s tests -p "test_gpt_recurrence_controls.py" -v
           python -m unittest discover -s tests -p "test_gpt_learning_rule_lookup.py" -v
-          python -m gpt_learning.rule_lookup --task-text "新聊天 继续任务 启动检查; 混合标题层级 案例边界 摘要污染; CI Runner steps" --registry data/gpt_learning_rule_registry.json --recurrence-registry data/gpt_recurrence_controls.json
+          python -m gpt_learning.rule_lookup --task-text "新聊天 继续任务 启动检查; 混合标题层级 案例边界 摘要污染; 真实入口 dispatcher 可选依赖 构造阶段 核心产物 回读; 真实模式 replay 回放 实时数据 稳定分页 漏采 覆盖率; 定时任务 schedule active run_history为空 watchdog catch-up; CI Runner steps" --registry data/gpt_learning_rule_registry.json --recurrence-registry data/gpt_recurrence_controls.json
           python -m py_compile gpt_learning/periodic_audit.py
           python - <<'PY'
           import hashlib, json
