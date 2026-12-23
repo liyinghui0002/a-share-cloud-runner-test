@@ -1,4 +1,4 @@
 gpt/issue56-cache-scope-board-sha-20261223
 PR-65-EXACT-HEAD
-45a651d89f6092efd9bed9c755085a6b723fb8c9
-diagnostic=issue56-cache-scope-board-sha-and-local-claim-concurrency-tests
+e21f265c7ea41b79826d0907e21a50c3db135fe2
+diagnostic=issue56-cache-path-overlap-fix-post-runner-failure-retest
