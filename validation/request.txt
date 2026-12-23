@@ -1,4 +1,4 @@
 gpt/task-index-freshness-gate-20261224
 PR-142-INDEX-FRESHNESS-GATE
-a17eb346351c55b32c24dcdf58df061ffbf10552
-# exact-current-pr-head-freshness-validation
+8b73a773ad0b755d48e69604b4fb90c51c1e78d2
+# retry-after-concurrent-source-head-update
