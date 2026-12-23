@@ -1,6 +1,11 @@
 name: CloudOps scoped code writer exact-ref validation
 
 on:
+  push:
+    branches: ["gpt/validate-cloudops-code-writer-20261223"]
+    paths:
+      - "validation/code-writer-request.txt"
+      - ".github/workflows/cloudops-code-writer-exact-ref.yml"
   pull_request:
     branches: [main]
     paths:
