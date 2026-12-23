@@ -89,6 +89,10 @@ jobs:
         working-directory: private-source
         run: node --test governance/tests/*.test.mjs
 
+      - name: Run task-index CLI validation
+        working-directory: private-source
+        run: node governance/task-index.mjs
+
       - name: Run Cloud Vault Worker and bootstrap tests
         id: cloud_vault_tests
         working-directory: private-source/cloud-vault
