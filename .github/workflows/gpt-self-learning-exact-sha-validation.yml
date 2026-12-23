@@ -177,6 +177,8 @@ jobs:
         working-directory: private-source
         env:
           CURRENT_RUN_ID: ${{ github.run_id }}
+          SOURCE_REF: ${{ steps.request.outputs.source_ref }}
+          SOURCE_SHA: ${{ steps.request.outputs.source_sha }}
         run: |
           python - <<'PY'
           import json, os
@@ -236,8 +238,8 @@ jobs:
                   "readback-blob:gpt_learning/execution_receipts.py:268d54a3967914224e44261dfa1880a66fbbcb63",
                   "readback-blob:tests/test_gpt_experience_matcher.py:3826682875cded7900133f306a38c82241cb66e4",
                   "readback-blob:tests/test_gpt_execution_receipts.py:5972a44d8b4cc801fd71da0f5ff9c15067420587",
-                  "readback-blob:gpt_learning/repository_evidence.py:086aeb26be548b50cc272abc5b6a9ee2ddbb350d",
-                  "readback-blob:tests/test_gpt_repository_evidence_contract.py:bf6190fe190e78a78ff8d4f640e878f23f4a6079",
+                  "readback-blob:gpt_learning/repository_evidence.py:db18a6d2a549ad652dc21dc7154222b541d28dd5",
+                  "readback-blob:tests/test_gpt_repository_evidence_contract.py:e0477b0eb772ec00a2ea68a063cf49c4ef04513b",
                   "readback-blob:tests/test_global_repository_evidence_rule_contract.py:bd4d85c35a1cff9c81f3135ba308be81ff9cec5a",
                   "readback-blob:USER_GLOBAL_RULES.md:9006e0b4858f615cbff3537c096ddcb08b71e398",
                   "readback-blob:AI_SELF_GOVERNANCE.md:9784ae79b36bb5c01c19b71404017e919487fd46",
@@ -245,7 +247,7 @@ jobs:
                   "readback-blob:.github/workflows/gpt-learning-controls-ci.yml:b2e55c47303d5520df2604f0e8e5412a5bbb8a7d"
               ],
               "pin_current_source_sha": [
-                  "https://github.com/liyinghui0002/ai-cloud-workstation/commit/25493b42d40b583e6c2178d847a1f95d61d32f9d"
+                  "https://github.com/liyinghui0002/ai-cloud-workstation/commit/" + os.environ["SOURCE_SHA"]
               ],
               "verify_checked_out_sha_and_steps": [
                   "https://github.com/liyinghui0002/a-share-cloud-runner-test/actions/runs/51386770063",
@@ -259,8 +261,8 @@ jobs:
               plan=plan,
               executed_action_ids=action_ids,
               evidence_by_action=evidence,
-              source_ref="gpt/experience-to-action-closure-20261224",
-              source_sha="25493b42d40b583e6c2178d847a1f95d61d32f9d"
+              source_ref=os.environ["SOURCE_REF"],
+              source_sha=os.environ["SOURCE_SHA"]
           )
           path = Path("/tmp/gpt_task_execution_receipts.jsonl")
           result = append_execution_receipt(record, path)
