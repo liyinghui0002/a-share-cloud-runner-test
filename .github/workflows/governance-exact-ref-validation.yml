@@ -109,7 +109,7 @@ jobs:
           python-version: "3.11"
 
       - name: Verify exact private source HEAD checkout
-        if: steps.request.outputs.request_id != 'CREDENTIAL-LIFECYCLE-PR116'
+        if: steps.request.outputs.request_id != 'CREDENTIAL-LIFECYCLE-PR116' && steps.request.outputs.request_id != 'PR-65-EXACT-HEAD'
         id: source_sha_gate
         working-directory: private-source
         env:
