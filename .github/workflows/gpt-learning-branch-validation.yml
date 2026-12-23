@@ -20,7 +20,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
       SOURCE_REF: gpt/learning-doubao-rebase-20261221
-      EXPECTED_SOURCE_SHA: ab94fb60f3fe77f885baea6e072009a97828fa67
+      EXPECTED_SOURCE_SHA: f5d92fa6bd6a86ee88c9334de23cb009946f8a60
     steps:
       - name: Checkout public validation workflow
         uses: actions/checkout@v4
@@ -67,6 +67,7 @@ jobs:
           expected = {
               "evt-20261223-github-default-branch-write-recovered-001": "verified_recovered",
               "evt-20261223-u27-missed-wechat-root-cause-001": "production_root_cause_verified",
+              "evt-20261223-private-ci-runner-prestep-failure-recovery-001": "alternate_runner_verified",
           }
           records = [json.loads(x) for x in Path("data/solution_boxes/ai_learning_core.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
           indexes = [json.loads(x) for x in Path("data/solution_box_index.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
