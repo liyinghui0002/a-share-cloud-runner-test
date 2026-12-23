@@ -21,7 +21,7 @@ function sharedGroup(jobYaml, label) {
   assert.ok(groupLine, label + ' is missing job-level concurrency group');
   assert.match(groupLine, /format\('a-share-stateful-\{0\}', github\.ref\)/);
   assert.match(jobYaml, /cancel-in-progress:\s*false/);
-  assert.match(jobYaml, /queue:\\s*max/);
+  assert.match(jobYaml, /queue:\s*max/);
 }
 
 test('all and only shared ashare-run-ledger cache writers are enumerated', () => {
