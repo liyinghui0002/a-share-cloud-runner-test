@@ -1,6 +1,11 @@
 name: GPT global repository evidence exact-SHA validation
 
 on:
+  pull_request:
+    branches:
+      - gpt/validate-governance-gpt-learning-controls-20261221
+    paths:
+      - "validation/experience-request.txt"
   push:
     branches: [gpt/validate-governance-gpt-learning-controls-20261221]
     paths:
