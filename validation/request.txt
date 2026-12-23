@@ -1,4 +1,4 @@
 gpt/task-index-explicit-ready-contract-20261224
 TASK-INDEX-READY-CONTRACT
-3a87830e82d9d287ab31bf85dc5eb3ef4da442a5
-# phase1-no-gpt-e2e-run-1
+5ac8df8ccecfac03d3ac0c25ef5d874106068e00
+# phase1-no-gpt-e2e-run-2-lease-release-corrected
