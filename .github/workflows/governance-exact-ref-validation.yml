@@ -133,6 +133,26 @@ jobs:
         working-directory: private-source
         run: python -m unittest discover -s tests -p "test_gpt_recovery_bootstrap.py" -v
 
+      - name: Smoke-test recovery bootstrap on exact private source checkout
+        if: steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR139'
+        working-directory: private-source
+        run: |
+          python scripts/gpt_recovery_bootstrap.py --json > recovery-preflight.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("recovery-preflight.json").read_text(encoding="utf-8"))
+          assert data["mode"] == "READ_ONLY"
+          assert data["recovery_state_status"] == "VALID"
+          assert not data["required_files_missing"], data["required_files_missing"]
+          assert len(data["required_files_present"]) == 13
+          assert data["network_sync"] == "NOT_ATTEMPTED"
+          assert data["writes_performed"] is False
+          assert data["platform_auto_startup"] is False
+          assert data["head"]
+          print("REAL_REPOSITORY_RECOVERY_PREFLIGHT=PASS")
+          PY
+
       - name: Record exact-ref validation receipt
         if: always() && steps.source.outcome == 'success'
         env:
