@@ -85,6 +85,7 @@ jobs:
           test -f private-source/tests/test_gpt_experience_matcher.py
           test -f private-source/gpt_learning/execution_receipts.py
           test -f private-source/tests/test_gpt_execution_receipts.py
+          test -f private-source/data/gpt_task_execution_receipts.jsonl
           echo "EXPECTED_SOURCE_SHA=$SOURCE_SHA"
           echo "CHECKED_OUT_SOURCE_SHA=$actual"
           echo "SOURCE_REF=$SOURCE_REF"
@@ -115,6 +116,25 @@ jobs:
       - name: Validate durable execution receipt regression suite
         working-directory: private-source
         run: python -m unittest discover -s tests -p "test_gpt_execution_receipts.py" -v
+      - name: Validate committed execution receipt ledger
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from gpt_learning.execution_receipts import validate_execution_receipt
+          path = Path("data/gpt_task_execution_receipts.jsonl")
+          rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+          assert rows, "execution receipt ledger must not be empty"
+          seen = set()
+          for row in rows:
+              validate_execution_receipt(row)
+              assert row["receipt_id"] not in seen
+              seen.add(row["receipt_id"])
+          assert any(row["task_id"] == "GPT-SELF-LEARNING-20261224-EXPERIENCE-RECEIPT-001" for row in rows)
+          print(f"Committed execution receipt ledger PASS: {len(rows)} record(s)")
+          PY
+
 
       - name: Validate receipt append/readback smoke
         working-directory: private-source
@@ -128,7 +148,7 @@ jobs:
           plan = build_action_plan(task)
           ids = [x["action_id"] for x in plan["required_actions"]]
           refs = {action_id: [f"fixture://{action_id}"] for action_id in ids}
-          record = build_execution_receipt(task_id="hosted-runner-smoke", task_text=task, plan=plan, executed_action_ids=ids, evidence_by_action=refs, source_ref="gpt/experience-to-action-closure-20261224", source_sha="eb0474bd03d3eb8fc1b59648b3e7774e5137248c")
+          record = build_execution_receipt(task_id="hosted-runner-smoke", task_text=task, plan=plan, executed_action_ids=ids, evidence_by_action=refs, source_ref="gpt/experience-to-action-closure-20261224", source_sha="6bec27946eee06d44dc1f98a9b6948a883847153")
           with tempfile.TemporaryDirectory() as tmp:
               path = Path(tmp) / "receipts.jsonl"
               first = append_execution_receipt(record, path)
@@ -205,7 +225,7 @@ jobs:
                   "readback-blob:tests/test_gpt_execution_receipts.py:5972a44d8b4cc801fd71da0f5ff9c15067420587"
               ],
               "pin_current_source_sha": [
-                  "https://github.com/liyinghui0002/ai-cloud-workstation/commit/eb0474bd03d3eb8fc1b59648b3e7774e5137248c"
+                  "https://github.com/liyinghui0002/ai-cloud-workstation/commit/6bec27946eee06d44dc1f98a9b6948a883847153"
               ],
               "verify_checked_out_sha_and_steps": [
                   "https://github.com/liyinghui0002/a-share-cloud-runner-test/actions/runs/51386770063",
@@ -220,7 +240,7 @@ jobs:
               executed_action_ids=action_ids,
               evidence_by_action=evidence,
               source_ref="gpt/experience-to-action-closure-20261224",
-              source_sha="eb0474bd03d3eb8fc1b59648b3e7774e5137248c"
+              source_sha="6bec27946eee06d44dc1f98a9b6948a883847153"
           )
           path = Path("/tmp/gpt_task_execution_receipts.jsonl")
           result = append_execution_receipt(record, path)
