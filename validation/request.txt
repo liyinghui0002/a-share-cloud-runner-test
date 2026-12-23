@@ -1,4 +1,4 @@
 gpt/gpt-session-atomic-claim-cas-v3-20261223
 PR-133-EXACT-HEAD
-ce5cb940f1a6be5447924236362a98aea47c87ab
-validation_attempt=6
+7f871c3962d9fdcd999fb0b74f41e5169829e134
+validation_attempt=7
