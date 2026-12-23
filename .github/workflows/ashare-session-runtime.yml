@@ -48,6 +48,7 @@ jobs:
     # Shared run-ledger writer lane: must match ashare-runtime and manual other-scheduled-units.
     concurrency:
       group: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_shadow_session == true)) && format('a-share-stateful-{0}', github.ref) || format('a-share-session-validation-{0}', github.ref) }}
+      queue: max
       cancel-in-progress: false
     if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
