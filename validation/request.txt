@@ -1,4 +1,4 @@
-gpt/task-index-explicit-ready-contract-20261224
-TASK-INDEX-READY-CONTRACT
-9142d53eae464c4eb1d124be92a409cc038cf137
-# phase1-no-gpt-final-head-validation
+gpt/recurrence-controls-port-20261224
+GPT-SELF-LEARNING-PR139
+7624ce8373a190779c0439cc4f4dd8251a84a002
+# validate-utc-receipt-contract
