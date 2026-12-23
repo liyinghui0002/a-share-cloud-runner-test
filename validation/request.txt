@@ -1,4 +1,4 @@
 gpt/recurrence-controls-port-20261224
 GPT-SELF-LEARNING-PR139
-51018458b1658228b5f81cd047f3b6c4ea671f23
-# rerun-sequence=3-startup-bridge-contract
+4a48f9ccc1874aeb3744548e06174677d9c4c280
+# rerun-sequence=4-final-checkpoint
