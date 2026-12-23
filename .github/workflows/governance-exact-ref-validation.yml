@@ -171,7 +171,7 @@ jobs:
       - name: Audit the committed execution receipt ledger
         if: steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR139'
         working-directory: private-source
-        run: python -m gpt_learning.receipt_feedback --ledger data/gpt_task_execution_receipts.jsonl --json
+        run: python -m gpt_learning.receipt_feedback --ledger data/gpt_task_execution_receipts.jsonl
 
 
       - name: Run experience-to-action-to-receipt integration tests
