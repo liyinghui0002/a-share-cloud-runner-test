@@ -282,3 +282,5 @@ jobs:
       - name: Remove SSH material
         if: always()
         run: rm -f ~/.ssh/id_ed25519
+
+# Re-run after pinning repository evidence contracts to the exact source SHA.
