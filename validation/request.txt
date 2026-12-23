@@ -1,4 +1,4 @@
-gpt/issue56-cache-scope-board-sha-20261223
+gpt/issue56-claim-id-uuid-20261223
 PR-65-EXACT-HEAD
-96b5e848575fa48c820486e36c4092de69e84f32
-diagnostic=issue56-cache-path-and-legacy-contract-test-fix-retest
+f48bebb40add26952dff5c9698714244981ddd54
+diagnostic=issue56-default-uuid-and-duplicate-claim-id-tests
