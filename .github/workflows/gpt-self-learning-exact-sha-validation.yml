@@ -5,6 +5,7 @@ on:
     branches: [gpt/validate-governance-gpt-learning-controls-20261221]
     paths:
       - ".github/workflows/gpt-self-learning-exact-sha-validation.yml"
+      - "validation/experience-request.txt"
   workflow_dispatch:
     inputs:
       source_ref:
@@ -31,13 +32,25 @@ jobs:
     timeout-minutes: 15
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
-      SOURCE_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.source_ref || 'gpt/global-repository-evidence-discipline-20261223' }}
-      SOURCE_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.source_sha || 'e9663d47f9f5cff900071c7d5e15396013fd3e7f' }}
+      SOURCE_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.source_ref || steps.request.outputs.source_ref }}
+      SOURCE_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.source_sha || steps.request.outputs.source_sha }}
     steps:
       - name: Checkout public validation runner
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+
+      - name: Read pinned source request
+        id: request
+        if: github.event_name != 'workflow_dispatch'
+        run: |
+          set -euo pipefail
+          SOURCE_REF="$(sed -n '1p' validation/experience-request.txt | tr -d '\r\n')"
+          SOURCE_SHA="$(sed -n '2p' validation/experience-request.txt | tr -d '\r\n')"
+          [[ "$SOURCE_REF" =~ ^gpt/experience-to-action-closure-[0-9]{8}$ ]]
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          echo "source_ref=$SOURCE_REF" >> "$GITHUB_OUTPUT"
+          echo "source_sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
 
       - name: Configure read-only private source access
         env:
@@ -62,9 +75,9 @@ jobs:
           git -C private-source checkout --detach FETCH_HEAD
           actual="$(git -C private-source rev-parse HEAD)"
           test "$actual" = "$SOURCE_SHA" || { echo "Exact SHA mismatch: $actual"; exit 1; }
-          test -f private-source/gpt_learning/repository_evidence.py
-          test -f private-source/tests/test_gpt_repository_evidence_contract.py
-          test -f private-source/tests/test_global_repository_evidence_rule_contract.py
+          test -f private-source/gpt_learning/experience_matcher.py
+          test -f private-source/data/gpt_experience_rules.json
+          test -f private-source/tests/test_gpt_experience_matcher.py
           echo "EXPECTED_SOURCE_SHA=$SOURCE_SHA"
           echo "CHECKED_OUT_SOURCE_SHA=$actual"
           echo "SOURCE_REF=$SOURCE_REF"
@@ -79,13 +92,16 @@ jobs:
         working-directory: private-source
         run: python -m compileall -q gpt_learning
 
-      - name: Validate repository inventory and exact-SHA evidence contracts
+      - name: Validate experience matcher regression suite
         working-directory: private-source
-        run: python -m unittest discover -s tests -p "test_gpt_repository_evidence_contract.py" -v
+        run: python -m unittest discover -s tests -p "test_gpt_experience_matcher.py" -v
 
-      - name: Validate five global rule installation and startup contract
+      - name: Validate experience matcher CLI smoke
         working-directory: private-source
-        run: python -m unittest discover -s tests -p "test_global_repository_evidence_rule_contract.py" -v
+        run: |
+          set -euo pipefail
+          python -m gpt_learning.experience_matcher --task "Job失败，steps=[]" > /tmp/experience-plan.json
+          python -c "import json; p=json.load(open('/tmp/experience-plan.json', encoding='utf-8')); ids={a['action_id'] for a in p['required_actions']}; assert p['status']=='MATCHED'; assert {'classify_test_not_run','inspect_runner_evidence','use_authorized_exact_sha_fallback'} <= ids; print('CLI smoke PASS')"
 
       - name: Remove SSH material
         if: always()
