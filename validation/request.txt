@@ -1,3 +1,3 @@
-gpt/experience-to-action-closure-20261224
-GPT-SELF-LEARNING-PR137
-94a1b96f06b58d91bad694f166cb5235a5b9077a
+gpt/task-index-explicit-ready-contract-20261224
+TASK-INDEX-READY-CONTRACT
+13718045b6a5134cfc932497dd8e085b59e97d7d
