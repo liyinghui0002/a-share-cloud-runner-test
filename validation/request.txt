@@ -1,4 +1,4 @@
-gpt/gpt-session-atomic-claim-cas-v3-20261223
-PR-133-EXACT-HEAD
-5e8e7708d2c76d3a40e2be6e15abcc713755bd81
-validation_attempt=10
+gpt/main-board-issue-intake-bridge-20261223
+PR-131-EXACT-HEAD
+6c85244087d2c1dc0fa532b6ee504a11ac27f0bd
+validation_attempt=14
