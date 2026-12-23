@@ -530,8 +530,9 @@ jobs:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    # Shared run-ledger writer lane: must match ashare-runtime and ashare-session-runtime.
     concurrency:
-      group: a-share-stateful-refs/heads/main
+      group: ${{ format('a-share-stateful-{0}', github.ref) }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
