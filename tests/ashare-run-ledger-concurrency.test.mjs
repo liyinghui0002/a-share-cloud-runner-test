@@ -44,7 +44,10 @@ test('all and only shared ashare-run-ledger cache writers are enumerated', () =>
     const lines = fs.readFileSync(path.join(workflowsDir, file), 'utf8').split(/\r?\n/);
     for (let i = 0; i < lines.length; i += 1) {
       if (!/uses:\s*actions\/cache\/save@v4/.test(lines[i])) continue;
-      const step = cacheStepBlock(lines, i);
+      let stepStart = i;
+      while (stepStart >= 0 && !/^\s*-\s/.test(lines[stepStart])) stepStart -= 1;
+      assert.ok(stepStart >= 0, 'cache save action has no enclosing step');
+      const step = cacheStepBlock(lines, stepStart);
       if (/^\s*key:\s*ashare-run-ledger(?:-|$)/m.test(step)) writers.push(file);
     }
   }
