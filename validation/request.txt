@@ -1,4 +1,4 @@
-gpt/issue7-actionable-credential-alerts-20261223
-CREDENTIAL-LIFECYCLE-PR116
-637616f8ea11347a96fe6feacda53776874bf89a
-diagnostic=credential-lifecycle-exact-sha-retry-after-skipping-gpt-only-helper
+gpt/issue56-cache-scope-board-sha-20261223
+PR-65-EXACT-HEAD
+45a651d89f6092efd9bed9c755085a6b723fb8c9
+diagnostic=issue56-cache-scope-board-sha-and-local-claim-concurrency-tests
