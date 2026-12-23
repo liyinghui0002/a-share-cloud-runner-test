@@ -1,0 +1,83 @@
+name: GPT learning branch validation (read-only)
+
+on:
+  push:
+    branches: [gpt/learning-validation-20261223]
+    paths:
+      - ".github/workflows/gpt-learning-branch-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gpt-learning-branch-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SOURCE_REPO: liyinghui0002/a-share-independent-system
+      SOURCE_REF: gpt/learning-doubao-rebase-20261221
+      EXPECTED_SOURCE_SHA: 4c1618b476da318e7fc5548dc5edc5a62184355f
+    steps:
+      - name: Checkout public validation workflow
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure existing read-only source key
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing existing read-only source key"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout exact private learning branch read-only
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$SOURCE_REF" "git@github.com:$SOURCE_REPO.git" private-source
+          SHA="$(git -C private-source rev-parse HEAD)"
+          echo "PRIVATE_SOURCE_SHA=$SHA" >> "$GITHUB_ENV"
+          test "$SHA" = "$EXPECTED_SOURCE_SHA"
+          echo "Validated exact private source SHA: $SHA"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Learning Sandbox focused tests
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p "test_learning_sandbox.py" -v
+          python -m unittest discover -s tests -p "test_learning_review_schedule.py" -v
+      - name: Verify append-only learning event and index hash
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          event_id = "evt-20261223-github-default-branch-write-recovered-001"
+          records = [json.loads(x) for x in Path("data/solution_boxes/ai_learning_core.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+          indexes = [json.loads(x) for x in Path("data/solution_box_index.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+          matches = [x for x in records if x.get("event_id") == event_id]
+          indexed = [x for x in indexes if x.get("event_id") == event_id]
+          assert len(matches) == 1, f"expected exactly one event, found {len(matches)}"
+          assert len(indexed) == 1, f"expected exactly one index row, found {len(indexed)}"
+          canonical = json.dumps(matches[0], ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+          digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+          assert digest == indexed[0].get("canonical_record_hash"), "index hash mismatch"
+          assert matches[0].get("evidence_level") == "verified"
+          assert matches[0].get("validation_receipt", {}).get("status") == "verified_recovered"
+          print(f"verified event={event_id} sha256={digest}")
+          PY
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
