@@ -1,4 +1,4 @@
-gpt/issue56-claim-id-uuid-20261223
+gpt/active-task-index-15-card-capacity-20261223
 PR-65-EXACT-HEAD
-f48bebb40add26952dff5c9698714244981ddd54
-diagnostic=issue56-claim-uuid-and-duplicate-id-exact-head-validation
+a64b027ddc429726dfb601797653aceb60a05d2f
+diagnostic=active-task-index-19-records-beijing-capacity-and-startup-check
