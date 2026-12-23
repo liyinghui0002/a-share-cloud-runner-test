@@ -17,16 +17,16 @@ function jobBlock(yaml, jobName) {
 }
 
 function cacheStepBlock(lines, startIndex) {
-  const match = lines[startIndex]?.match(/^(\\s*)-\\s/);
+  const match = lines[startIndex]?.match(/^(\s*)-\s/);
   assert.ok(match, 'cache save step start is invalid');
   const indent = match[1].length;
   let end = startIndex + 1;
   while (end < lines.length) {
-    const next = lines[end].match(/^(\\s*)-\\s/);
+    const next = lines[end].match(/^(\s*)-\s/);
     if (next && next[1].length === indent) break;
     end += 1;
   }
-  return lines.slice(startIndex, end).join('\\n');
+  return lines.slice(startIndex, end).join('\n');
 }
 
 function sharedGroup(jobYaml, label) {
@@ -44,7 +44,7 @@ test('all and only shared ashare-run-ledger cache writers are enumerated', () =>
     const lines = fs.readFileSync(path.join(workflowsDir, file), 'utf8').split(/\r?\n/);
     for (let i = 0; i < lines.length; i += 1) {
       if (!/uses:\s*actions\/cache\/save@v4/.test(lines[i])) continue;
-      const step = lines.slice(i, i + 18).join('\n');
+      const step = cacheStepBlock(lines, i);
       if (/^\s*key:\s*ashare-run-ledger(?:-|$)/m.test(step)) writers.push(file);
     }
   }
@@ -66,7 +66,7 @@ test('shared-ledger writer enumeration scans the entire cache-save step', () => 
     '      - name: next step',
     '        run: echo done',
   ];
-  assert.match(cacheStepBlock(lines, 0), /key:\\s*ashare-run-ledger-delayed-key/);
+  assert.match(cacheStepBlock(lines, 0), /key:\s*ashare-run-ledger-delayed-key/);
 });
 
 test('runtime, session runtime and manual shared-ledger writer use one stateful lane', () => {
