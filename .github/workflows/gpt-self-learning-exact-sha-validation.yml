@@ -83,6 +83,8 @@ jobs:
           test -f private-source/gpt_learning/experience_matcher.py
           test -f private-source/data/gpt_experience_rules.json
           test -f private-source/tests/test_gpt_experience_matcher.py
+          test -f private-source/gpt_learning/execution_receipts.py
+          test -f private-source/tests/test_gpt_execution_receipts.py
           echo "EXPECTED_SOURCE_SHA=$SOURCE_SHA"
           echo "CHECKED_OUT_SOURCE_SHA=$actual"
           echo "SOURCE_REF=$SOURCE_REF"
@@ -109,6 +111,35 @@ jobs:
           python -c "import json; p=json.load(open('/tmp/experience-plan.json', encoding='utf-8')); ids={a['action_id'] for a in p['required_actions']}; assert p['status']=='MATCHED'; assert {'classify_test_not_run','inspect_runner_evidence','use_authorized_exact_sha_fallback'} <= ids; print('Runner UNKNOWN CLI smoke PASS')"
           python -m gpt_learning.experience_matcher --task "继续推进GPT自我学习系统，核查已有Open PR避免重复建设，更新文件后逐项回读，并用精确SHA验证" > /tmp/current-task-plan.json
           python -c "import json; p=json.load(open('/tmp/current-task-plan.json', encoding='utf-8')); rules=set(p['matched_rule_ids']); actions={a['action_id'] for a in p['required_actions']}; assert {'DUPLICATE_WORK_FOUR_DIMENSION','WRITE_THEN_READBACK','EXACT_SHA_AFTER_CHANGE'} <= rules; assert {'inventory_all_open_prs','readback_every_written_file','verify_checked_out_sha_and_steps'} <= actions; print('Current-task experience mapping PASS:', ','.join(sorted(rules)))"
+
+      - name: Validate durable execution receipt regression suite
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_execution_receipts.py" -v
+
+      - name: Validate receipt append/readback smoke
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          import json, tempfile
+          from pathlib import Path
+          from gpt_learning.experience_matcher import build_action_plan
+          from gpt_learning.execution_receipts import build_execution_receipt, append_execution_receipt
+          task = "Job失败，steps=[]"
+          plan = build_action_plan(task)
+          ids = [x["action_id"] for x in plan["required_actions"]]
+          refs = {action_id: [f"fixture://{action_id}"] for action_id in ids}
+          record = build_execution_receipt(task_id="hosted-runner-smoke", task_text=task, plan=plan, executed_action_ids=ids, evidence_by_action=refs, source_ref="gpt/experience-to-action-closure-20261224", source_sha="95fe256795a26c6d9ec427f413becff502880c0d")
+          with tempfile.TemporaryDirectory() as tmp:
+              path = Path(tmp) / "receipts.jsonl"
+              first = append_execution_receipt(record, path)
+              second = append_execution_receipt(record, path)
+              rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+              assert first["status"] == "appended" and second["status"] == "duplicate_skipped"
+              assert len(rows) == 1 and rows[0]["receipt_id"] == record["receipt_id"]
+              assert rows[0]["status"] == "COMPLETE_WITH_EVIDENCE_REFERENCES"
+              assert rows[0]["evidence_truth_verified"] is False
+          print("Receipt append/fsync/readback/idempotency smoke PASS")
+          PY
 
       - name: Remove SSH material
         if: always()
