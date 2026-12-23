@@ -16,6 +16,19 @@ function jobBlock(yaml, jobName) {
   return yaml.slice(start, nextJob ? start + startMatch[0].length + nextJob.index : yaml.length);
 }
 
+function cacheStepBlock(lines, startIndex) {
+  const match = lines[startIndex]?.match(/^(\\s*)-\\s/);
+  assert.ok(match, 'cache save step start is invalid');
+  const indent = match[1].length;
+  let end = startIndex + 1;
+  while (end < lines.length) {
+    const next = lines[end].match(/^(\\s*)-\\s/);
+    if (next && next[1].length === indent) break;
+    end += 1;
+  }
+  return lines.slice(startIndex, end).join('\\n');
+}
+
 function sharedGroup(jobYaml, label) {
   const groupLine = jobYaml.split(/\r?\n/).find((line) => /^\s*group:/.test(line));
   assert.ok(groupLine, label + ' is missing job-level concurrency group');
@@ -41,6 +54,19 @@ test('all and only shared ashare-run-ledger cache writers are enumerated', () =>
     'ashare-session-runtime.yml',
     'ashare-unified-manual-capture.yml',
   ]);
+});
+
+
+test('shared-ledger writer enumeration scans the entire cache-save step', () => {
+  const lines = [
+    '      - uses: actions/cache/save@v4',
+    '        with:',
+    ...Array.from({ length: 24 }, (_, index) => '          path_' + index + ': private-source/data/file-' + index + '.jsonl'),
+    '          key: ashare-run-ledger-delayed-key',
+    '      - name: next step',
+    '        run: echo done',
+  ];
+  assert.match(cacheStepBlock(lines, 0), /key:\\s*ashare-run-ledger-delayed-key/);
 });
 
 test('runtime, session runtime and manual shared-ledger writer use one stateful lane', () => {
