@@ -1,3 +1,3 @@
 gpt/main-board-issue-intake-bridge-20261223
 PR-131-EXACT-HEAD
-5d69b87dca756c240ff85add7cd348e4a98260b3
+c35038ee49bc4cc365598a1c67595469eeebfb61
