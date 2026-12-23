@@ -1,3 +1,3 @@
-gpt/task-index-mainline-refresh-v3-20261223
-PR-129-EXACT-HEAD
-dbd91ed565b0367dbf4d28d002e5b215fa235f20
+gpt/task-index-mainline-refresh-v4-20261223
+PR-130-EXACT-HEAD
+bb716810fa8d3d921b527c4645cf426037332bcc
