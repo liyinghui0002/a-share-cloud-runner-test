@@ -1,3 +1,3 @@
-gpt/recurrence-controls-port-20261224
-GPT-SELF-LEARNING-PR139
-625aeba3809577845b66a8e6814336c8d39a607e
+gpt/task-index-explicit-ready-contract-20261224
+TASK-INDEX-READY-CONTRACT
+undefined
