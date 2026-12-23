@@ -1,3 +1,3 @@
 gpt/task-index-explicit-ready-contract-20261224
 TASK-INDEX-READY-CONTRACT
-4708040e1f69e16174d6020b9935df4eb7b81f76
+6cccab0cd4db87ff1f10a734be7c07ea6ff845f7
