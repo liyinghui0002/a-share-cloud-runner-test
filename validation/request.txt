@@ -1,3 +1,3 @@
 gpt/issue56-integrated-guards-v2-20261223
 PR-127-EXACT-HEAD
-d2a1847d7be203a6d8b07052ba333fdc6d510519
+52f9b93d763c2ef72d2103ba4055e1de9c28d357
