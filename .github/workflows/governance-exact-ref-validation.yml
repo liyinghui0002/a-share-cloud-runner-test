@@ -153,6 +153,11 @@ jobs:
           print("REAL_REPOSITORY_RECOVERY_PREFLIGHT=PASS")
           PY
 
+      - name: Run Xiaoyi engineering-method learning and rule-sync contract tests
+        if: steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR139'
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_xiaoyi_method_learning_contract.py" -v
+
       - name: Record exact-ref validation receipt
         if: always() && steps.source.outcome == 'success'
         env:
