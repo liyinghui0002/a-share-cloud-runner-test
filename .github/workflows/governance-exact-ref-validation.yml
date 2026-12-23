@@ -37,8 +37,8 @@ jobs:
           EXPECTED_SHA="$(sed -n '3p' validation/request.txt | tr -d '\r\n')"
           test -n "$SOURCE_REF" && test -n "$REQUEST_ID" && test -n "$EXPECTED_SHA"
           [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
-          [[ "$SOURCE_REF" =~ ^(main|gpt/(fix-heartbeat-evidence|fix-exact-sha-task-terminal|harden-line-claim-ledger-v2|harden-line-claim-ledger|governance-combined-integration|governance-combined-lease|governance-combined-lease-final|governance-combined-lease-final2|governance-integration-mainline)-20261219|gpt/self-learning-controls-mainline-20261221|gpt/self-learning-controls-rebased-20261221|gpt/global-self-learning-current-main-20261221|gpt/global-self-learning-final-20261221|gpt/global-self-learning-reconciled-20261221|gpt/global-self-learning-mainline-integration-20261221|gpt/self-learning-practical-execution-rules-20261222|gpt/recovery-entry-repair-20261222|gpt/global-self-learning-integration-20261222|gpt/global-experience-convergence-20261222|gpt/pr105-pr110-integration-review-20261223)$ ]]
-          [[ "$REQUEST_ID" =~ ^(PR-(58|59|60|61|62|63|64|65)-EXACT-HEAD|MAIN-BASELINE|MAINLINE-GOVERNANCE-INTEGRATION|GPT-SELF-LEARNING-RECURRENCE-PR96|GPT-SELF-LEARNING-RECURRENCE-PR99|GPT-SELF-LEARNING-RECURRENCE-PR103|GPT-SELF-LEARNING-RECURRENCE-PR105|GPT-SELF-LEARNING-RECOVERY-PR106|GPT-SELF-LEARNING-RECOVERY-PR110|GPT-SELF-LEARNING-CONVERGENCE-20261222|GPT-SELF-LEARNING-PR114-INTEGRATION)$ ]]
+          [[ "$SOURCE_REF" =~ ^(main|gpt/(fix-heartbeat-evidence|fix-exact-sha-task-terminal|harden-line-claim-ledger-v2|harden-line-claim-ledger|governance-combined-integration|governance-combined-lease|governance-combined-lease-final|governance-combined-lease-final2|governance-integration-mainline)-20261219|gpt/self-learning-controls-mainline-20261221|gpt/self-learning-controls-rebased-20261221|gpt/global-self-learning-current-main-20261221|gpt/global-self-learning-final-20261221|gpt/global-self-learning-reconciled-20261221|gpt/global-self-learning-mainline-integration-20261221|gpt/self-learning-practical-execution-rules-20261222|gpt/recovery-entry-repair-20261222|gpt/global-self-learning-integration-20261222|gpt/global-experience-convergence-20261222|gpt/pr105-pr110-integration-review-20261223|gpt/issue7-actionable-credential-alerts-20261223)$ ]]
+          [[ "$REQUEST_ID" =~ ^(PR-(58|59|60|61|62|63|64|65)-EXACT-HEAD|MAIN-BASELINE|MAINLINE-GOVERNANCE-INTEGRATION|GPT-SELF-LEARNING-RECURRENCE-PR96|GPT-SELF-LEARNING-RECURRENCE-PR99|GPT-SELF-LEARNING-RECURRENCE-PR103|GPT-SELF-LEARNING-RECURRENCE-PR105|GPT-SELF-LEARNING-RECOVERY-PR106|GPT-SELF-LEARNING-RECOVERY-PR110|GPT-SELF-LEARNING-CONVERGENCE-20261222|GPT-SELF-LEARNING-PR114-INTEGRATION|CREDENTIAL-LIFECYCLE-PR116)$ ]]
           echo "source_ref=$SOURCE_REF" >> "$GITHUB_OUTPUT"
           echo "request_id=$REQUEST_ID" >> "$GITHUB_OUTPUT"
           echo "expected_sha=$EXPECTED_SHA" >> "$GITHUB_OUTPUT"
@@ -76,13 +76,13 @@ jobs:
           echo "Exact source SHA matched expected pin."
 
       - name: Set up Node.js 22
-        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR114-INTEGRATION'
+        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR114-INTEGRATION' && steps.request.outputs.request_id != 'CREDENTIAL-LIFECYCLE-PR116'
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
       - name: Syntax-check governance modules
-        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR114-INTEGRATION'
+        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR114-INTEGRATION' && steps.request.outputs.request_id != 'CREDENTIAL-LIFECYCLE-PR116'
         working-directory: private-source
         run: |
           set -euo pipefail
@@ -91,19 +91,19 @@ jobs:
           done
 
       - name: Run complete governance test suite
-        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR114-INTEGRATION'
+        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR114-INTEGRATION' && steps.request.outputs.request_id != 'CREDENTIAL-LIFECYCLE-PR116'
         id: tests
         working-directory: private-source
         run: node --test governance/tests/*.test.mjs
 
       - name: Run Cloud Vault Worker and bootstrap tests
-        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR114-INTEGRATION'
+        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR114-INTEGRATION' && steps.request.outputs.request_id != 'CREDENTIAL-LIFECYCLE-PR116'
         id: cloud_vault_tests
         working-directory: private-source/cloud-vault
         run: npm test
 
       - name: Set up Python for GPT self-learning recurrence tests
-        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR106' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR110' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-CONVERGENCE-20261222' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR114-INTEGRATION')
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR106' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR110' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-CONVERGENCE-20261222' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR114-INTEGRATION' || steps.request.outputs.request_id == 'CREDENTIAL-LIFECYCLE-PR116')
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -114,6 +114,14 @@ jobs:
         env:
           EXPECTED_HEAD_SHA: ${{ steps.request.outputs.expected_sha }}
         run: python scripts/verify_current_ci_evidence.py
+
+      - name: Run credential lifecycle metadata tests
+        id: credential_lifecycle_tests
+        if: always() && steps.source.outcome == 'success' && steps.request.outputs.request_id == 'CREDENTIAL-LIFECYCLE-PR116'
+        working-directory: private-source
+        run: |
+          python -m py_compile credential-lifecycle/check_expiry.py
+          PYTHONPATH=credential-lifecycle python -m unittest discover -s credential-lifecycle/tests -v
 
       - name: Run exact GPT global experience convergence tests
         id: gpt_convergence_tests
