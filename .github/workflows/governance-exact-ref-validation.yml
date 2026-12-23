@@ -37,8 +37,8 @@ jobs:
           EXPECTED_SHA="$(sed -n '3p' validation/request.txt | tr -d '\r\n')"
           test -n "$SOURCE_REF" && test -n "$REQUEST_ID" && test -n "$EXPECTED_SHA"
           [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
-          [[ "$SOURCE_REF" =~ ^(main|gpt/(fix-heartbeat-evidence|fix-exact-sha-task-terminal|harden-line-claim-ledger-v2|harden-line-claim-ledger|governance-combined-integration|governance-combined-lease|governance-combined-lease-final|governance-combined-lease-final2|governance-integration-mainline)-20261219|gpt/self-learning-controls-mainline-20261221|gpt/self-learning-controls-rebased-20261221|gpt/global-self-learning-current-main-20261221|gpt/global-self-learning-final-20261221|gpt/global-self-learning-reconciled-20261221|gpt/global-self-learning-mainline-integration-20261221|gpt/self-learning-practical-execution-rules-20261222|gpt/recovery-entry-repair-20261222|gpt/global-self-learning-integration-20261222|gpt/global-experience-convergence-20261222)$ ]]
-          [[ "$REQUEST_ID" =~ ^(PR-(58|59|60|61|62|63|64|65)-EXACT-HEAD|MAIN-BASELINE|MAINLINE-GOVERNANCE-INTEGRATION|GPT-SELF-LEARNING-RECURRENCE-PR96|GPT-SELF-LEARNING-RECURRENCE-PR99|GPT-SELF-LEARNING-RECURRENCE-PR103|GPT-SELF-LEARNING-RECURRENCE-PR105|GPT-SELF-LEARNING-RECOVERY-PR106|GPT-SELF-LEARNING-RECOVERY-PR110|GPT-SELF-LEARNING-CONVERGENCE-20261222)$ ]]
+          [[ "$SOURCE_REF" =~ ^(main|gpt/(fix-heartbeat-evidence|fix-exact-sha-task-terminal|harden-line-claim-ledger-v2|harden-line-claim-ledger|governance-combined-integration|governance-combined-lease|governance-combined-lease-final|governance-combined-lease-final2|governance-integration-mainline)-20261219|gpt/self-learning-controls-mainline-20261221|gpt/self-learning-controls-rebased-20261221|gpt/global-self-learning-current-main-20261221|gpt/global-self-learning-final-20261221|gpt/global-self-learning-reconciled-20261221|gpt/global-self-learning-mainline-integration-20261221|gpt/self-learning-practical-execution-rules-20261222|gpt/recovery-entry-repair-20261222|gpt/global-self-learning-integration-20261222|gpt/global-experience-convergence-20261222|gpt/pr105-pr110-integration-review-20261223)$ ]]
+          [[ "$REQUEST_ID" =~ ^(PR-(58|59|60|61|62|63|64|65)-EXACT-HEAD|MAIN-BASELINE|MAINLINE-GOVERNANCE-INTEGRATION|GPT-SELF-LEARNING-RECURRENCE-PR96|GPT-SELF-LEARNING-RECURRENCE-PR99|GPT-SELF-LEARNING-RECURRENCE-PR103|GPT-SELF-LEARNING-RECURRENCE-PR105|GPT-SELF-LEARNING-RECOVERY-PR106|GPT-SELF-LEARNING-RECOVERY-PR110|GPT-SELF-LEARNING-CONVERGENCE-20261222|GPT-SELF-LEARNING-PR114-INTEGRATION)$ ]]
           echo "source_ref=$SOURCE_REF" >> "$GITHUB_OUTPUT"
           echo "request_id=$REQUEST_ID" >> "$GITHUB_OUTPUT"
           echo "expected_sha=$EXPECTED_SHA" >> "$GITHUB_OUTPUT"
@@ -76,13 +76,13 @@ jobs:
           echo "Exact source SHA matched expected pin."
 
       - name: Set up Node.js 22
-        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110'
+        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR114-INTEGRATION'
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
       - name: Syntax-check governance modules
-        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110'
+        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR114-INTEGRATION'
         working-directory: private-source
         run: |
           set -euo pipefail
@@ -91,19 +91,19 @@ jobs:
           done
 
       - name: Run complete governance test suite
-        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110'
+        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR114-INTEGRATION'
         id: tests
         working-directory: private-source
         run: node --test governance/tests/*.test.mjs
 
       - name: Run Cloud Vault Worker and bootstrap tests
-        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110'
+        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR114-INTEGRATION'
         id: cloud_vault_tests
         working-directory: private-source/cloud-vault
         run: npm test
 
       - name: Set up Python for GPT self-learning recurrence tests
-        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR106' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR110' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-CONVERGENCE-20261222')
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR106' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR110' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-CONVERGENCE-20261222' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR114-INTEGRATION')
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -208,13 +208,13 @@ jobs:
 
       - name: Run exact GPT recovery bootstrap regression tests
         id: gpt_recovery_bootstrap_tests
-        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR106' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR110')
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR106' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR110' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR114-INTEGRATION')
         working-directory: private-source
         run: python -m unittest discover -s tests -p "test_gpt_recovery_bootstrap.py" -v
 
       - name: Run exact GPT recurrence-control tests
         id: gpt_recurrence_tests
-        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99' || (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105'))
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99' || (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR114-INTEGRATION'))
         working-directory: private-source
         run: |
           python -m py_compile gpt_learning/repository_truth.py scripts/verify_current_ci_evidence.py
@@ -223,25 +223,25 @@ jobs:
 
       - name: Run exact global GPT learning archive boundary tests
         id: gpt_archive_tests
-        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99' || (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105'))
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99' || (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR114-INTEGRATION'))
         working-directory: private-source
         run: python -m unittest discover -s tests -p "test_gpt_learning_archive.py" -v
 
       - name: Run global GPT periodic review and append-only archive tests
         id: gpt_review_tests
-        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99' || (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105'))
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99' || (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR114-INTEGRATION'))
         working-directory: private-source
         run: python -m unittest discover -s tests -p "test_gpt_learning_review.py" -v
 
       - name: Validate manual-only global GPT review workflow contract
         id: gpt_review_workflow_contract
-        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105')
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR114-INTEGRATION')
         working-directory: private-source
         run: python -m unittest discover -s tests -p "test_gpt_learning_review_workflow_contract.py" -v
 
       - name: Build and verify isolated weekly review manifest
         id: gpt_review_build_smoke
-        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105')
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR114-INTEGRATION')
         working-directory: private-source
         run: |
           python -m gpt_learning.review --period week > /tmp/gpt-review-run-metadata.json
@@ -280,7 +280,7 @@ jobs:
 
       - name: Run independent GPT case-review ledger tests
         id: gpt_case_review_tests
-        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99' || (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105'))
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99' || (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR114-INTEGRATION'))
         working-directory: private-source
         run: python -m unittest discover -s tests -p "test_gpt_learning_case_reviews.py" -v
 
