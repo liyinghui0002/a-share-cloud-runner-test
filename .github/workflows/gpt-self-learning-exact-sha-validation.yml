@@ -106,7 +106,9 @@ jobs:
         run: |
           set -euo pipefail
           python -m gpt_learning.experience_matcher --task "Job失败，steps=[]" > /tmp/experience-plan.json
-          python -c "import json; p=json.load(open('/tmp/experience-plan.json', encoding='utf-8')); ids={a['action_id'] for a in p['required_actions']}; assert p['status']=='MATCHED'; assert {'classify_test_not_run','inspect_runner_evidence','use_authorized_exact_sha_fallback'} <= ids; print('CLI smoke PASS')"
+          python -c "import json; p=json.load(open('/tmp/experience-plan.json', encoding='utf-8')); ids={a['action_id'] for a in p['required_actions']}; assert p['status']=='MATCHED'; assert {'classify_test_not_run','inspect_runner_evidence','use_authorized_exact_sha_fallback'} <= ids; print('Runner UNKNOWN CLI smoke PASS')"
+          python -m gpt_learning.experience_matcher --task "继续推进GPT自我学习系统，核查已有Open PR避免重复建设，更新文件后逐项回读，并用精确SHA验证" > /tmp/current-task-plan.json
+          python -c "import json; p=json.load(open('/tmp/current-task-plan.json', encoding='utf-8')); rules=set(p['matched_rule_ids']); actions={a['action_id'] for a in p['required_actions']}; assert {'DUPLICATE_WORK_FOUR_DIMENSION','WRITE_THEN_READBACK','EXACT_SHA_AFTER_CHANGE'} <= rules; assert {'inventory_all_open_prs','readback_every_written_file','verify_checked_out_sha_and_steps'} <= actions; print('Current-task experience mapping PASS:', ','.join(sorted(rules)))"
 
       - name: Remove SSH material
         if: always()
