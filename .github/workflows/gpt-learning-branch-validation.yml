@@ -20,7 +20,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/a-share-independent-system
       SOURCE_REF: gpt/learning-doubao-rebase-20261221
-      EXPECTED_SOURCE_SHA: 4c1618b476da318e7fc5548dc5edc5a62184355f
+      EXPECTED_SOURCE_SHA: f34b04310c15b42d605bbc952fcd06d639367c9c
     steps:
       - name: Checkout public validation workflow
         uses: actions/checkout@v4
