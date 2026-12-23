@@ -32,6 +32,7 @@ jobs:
   shadow-runtime:
     concurrency:
       group: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_shadow_runtime == true)) && format('a-share-stateful-{0}', github.ref) || format('a-share-runtime-validation-{0}', github.ref) }}
+      queue: max
       cancel-in-progress: false
     if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'push' || github.actor == 'liyinghui0002')
     runs-on: ubuntu-latest
