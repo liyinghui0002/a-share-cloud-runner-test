@@ -1,4 +1,4 @@
 gpt/active-task-index-15-card-capacity-20261223
 PR-65-EXACT-HEAD
-c683ad6f211670cc648b50490f2641b9e3c6672b
-diagnostic=active-task-index-cli-advisory-and-strict-capacity-test
+1b3af15a4ca4e3b352d6b19f35ea7e0dd01e3a9c
+diagnostic=active-task-index-never-dispatches-night-plan-and-startup-boundary
