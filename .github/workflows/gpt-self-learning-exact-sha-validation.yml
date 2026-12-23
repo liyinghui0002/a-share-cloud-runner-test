@@ -35,10 +35,6 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      SOURCE_REPO: liyinghui0002/ai-cloud-workstation
-      SOURCE_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.source_ref || steps.request.outputs.source_ref }}
-      SOURCE_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.source_sha || steps.request.outputs.source_sha }}
     steps:
       - name: Checkout public validation runner
         uses: actions/checkout@v4
@@ -71,6 +67,9 @@ jobs:
 
       - name: Checkout exact private source SHA (read-only)
         env:
+          SOURCE_REPO: liyinghui0002/ai-cloud-workstation
+          SOURCE_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.source_ref || steps.request.outputs.source_ref }}
+          SOURCE_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.source_sha || steps.request.outputs.source_sha }}
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
