@@ -1,3 +1,3 @@
-gpt/validate-pr131-snapshot-20261223
+gpt/main-board-issue-intake-bridge-20261223
 PR-131-EXACT-HEAD
-91d2c285bbf596b5e96c9182593bcadedf444f92
+0222813361297273fdbc2bed4491293fa3fa6723
