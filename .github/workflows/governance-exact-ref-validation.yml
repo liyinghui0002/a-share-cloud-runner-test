@@ -158,6 +158,11 @@ jobs:
         working-directory: private-source
         run: python -m unittest discover -s tests -p "test_xiaoyi_method_learning_contract.py" -v
 
+      - name: Run experience-to-action-to-receipt integration tests
+        if: steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR139'
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_task_execution.py" -v
+
       - name: Record exact-ref validation receipt
         if: always() && steps.source.outcome == 'success'
         env:
