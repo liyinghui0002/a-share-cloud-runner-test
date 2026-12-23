@@ -39,8 +39,8 @@ jobs:
           EXPECTED_SHA="$(sed -n '3p' validation/code-writer-request.txt | tr -d '\r\n')"
           REQUEST_ID="$(sed -n '4p' validation/code-writer-request.txt | tr -d '\r\n')"
           test "$SOURCE_REPO" = "liyinghui0002/cloudops-control"
-          test "$SOURCE_REF" = "gpt/scoped-code-writer-v1-20261223"
-          test "$REQUEST_ID" = "CLOUDOPS-CODE-WRITER-PR22"
+          test "$SOURCE_REF" = "gpt/scoped-writer-final-dirfd-20261223"
+          test "$REQUEST_ID" = "CLOUDOPS-SCOPED-WRITER-PR28"
           [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
           echo "source_repo=$SOURCE_REPO" >> "$GITHUB_OUTPUT"
           echo "source_ref=$SOURCE_REF" >> "$GITHUB_OUTPUT"
