@@ -80,7 +80,8 @@ jobs:
               assert digest == indexed[0].get("canonical_record_hash"), f"index hash mismatch: {event_id}"
               assert matches[0].get("evidence_level") == "verified", f"unverified evidence: {event_id}"
               assert matches[0].get("validation_receipt", {}).get("status") == receipt_status, f"receipt mismatch: {event_id}"
-              print(f"verified event={event_id} sha256={digest}")          PY
+              print(f"verified event={event_id} sha256={digest}")
+          PY
       - name: Remove SSH material
         if: always()
         run: rm -f ~/.ssh/id_ed25519
