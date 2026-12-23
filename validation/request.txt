@@ -1,4 +1,4 @@
 gpt/task-index-explicit-ready-contract-20261224
 PR-138-EXISTING-PARKED-READY-PROMOTION
-53dfc3380accddabb6cacfec974a4fa82ceaf267
-# final-exact-head-validation-after-receipt-docs
+4de7e6904e9e525a5f077085d28d2dd8bead0404
+# combined PR138+PR142 integration head
