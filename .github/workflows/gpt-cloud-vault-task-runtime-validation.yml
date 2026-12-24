@@ -1,19 +1,15 @@
 name: gpt-cloud-vault-task-runtime-validation
 on:
-  push:
-    branches: [main]
-    paths:
-      - validation/gpt-cloud-vault-task-runtime-20261219.trigger.md
   workflow_dispatch:
     inputs:
       source_ref:
         description: Private Cloud Vault source branch
         required: true
-        default: gpt/issue119-file-backed-pending-claim-store-20261224
+        default: gpt/dual-vault-coordination-20261220
       expected_source_sha:
         description: Exact private Cloud Vault source SHA to validate
         required: true
-        default: 5215b84e7f40b8c3b9d735214b7e31d9759399b4
+        default: 2af5181cd8189065c7fc0cca7f8158dd6f0b3d35
 permissions:
   contents: read
 concurrency:
