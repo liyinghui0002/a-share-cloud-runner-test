@@ -1,4 +1,4 @@
 gpt/task-index-explicit-ready-contract-20261224
 PR-138-EXISTING-PARKED-READY-PROMOTION
-bc1f7690c50ad5b121dfbde10763fa4e6ce4824d
-# final combined candidate after latest main governance receipts
+f5e139cadd92681bb979e6f530a12f85306bda8c
+# final combined candidate after latest main sync and claim ledger receipt
