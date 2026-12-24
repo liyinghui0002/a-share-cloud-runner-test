@@ -1,3 +1,3 @@
 gpt/repo-visibility-and-role-inventory-20261224
 PR-148-EXACT-HEAD
-237a93dc8bed6fa48ca7e91b14ad7bc67c41531c
+299917e1a4eb02e4ec71838620ff1da60a3733c0
