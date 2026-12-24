@@ -1,4 +1,4 @@
-gpt/repo-visibility-and-role-inventory-20261224
+gpt/issue143-phase6-parallel-claim-20261224
 GOVERNANCE-OUTCOME-LEDGER
-d0fdd30472b0b535cf6c78fe40d28550fa9fa718
-recheck=phase4-pr148-mainline-release-rule-sync-full-suite-20261224
+650f128ee720aeecae22f06f1a87bb06edf0f7e9
+recheck=phase7-pr149-task-index-fixture-refresh-full-suite-20261224
