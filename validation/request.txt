@@ -1,4 +1,4 @@
 gpt/issue143-phase6-parallel-claim-20261224
 ISSUE-CLAIM-WRITEBACK-EXACT-HEAD
-7a9af2d947ca3bff8f08ebb57414c2fd69823542
-recheck=phase6-final-learning-and-release-receipt-exact-sha-20261224
+093f7fc3b316e0737a09153c1f150adb6e25a919
+recheck=phase6-final-head-after-main-phase4-claim-preservation-20261224
