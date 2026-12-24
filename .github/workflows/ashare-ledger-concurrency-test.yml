@@ -39,3 +39,5 @@ jobs:
           node-version: "22"
       - name: Enumerate shared ledger writers and verify common lane
         run: node --test tests/ashare-run-ledger-concurrency.test.mjs
+
+# 2026-12-24 exact-head revalidation after non-force latest-main sync; no test behavior changed.
