@@ -1,3 +1,4 @@
-gpt/outcome-ledger-jsonl-boundary-guard-20261224
-GOVERNANCE-OUTCOME-LEDGER-FOCUSED
-729f7b488ee93a35485ffc1c8c519042c16dae6c
+gpt/recurrence-controls-port-20261224
+GPT-SELF-LEARNING-PR139
+b38fd8fc63b815c94033ccd447dfc00ff380d552
+recheck=2026-12-24T11:16Z
