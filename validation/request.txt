@@ -1,4 +1,4 @@
 gpt/issue143-phase6-parallel-claim-20261224
 ISSUE-CLAIM-WRITEBACK-EXACT-HEAD
-06196b2c2ee571ae9e7fd42b1ac7ef7c2206a8b3
-recheck=runner-suite-gate-fix-after-unrelated-task-index-fixture-failure-20261224
+451ec8d2ec54bba221137ef25e292a73d308e3b5
+recheck=narrow-token-post-versus-assignee-post-test-assertions-20261224
