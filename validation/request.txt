@@ -1,4 +1,4 @@
-gpt/outcome-ledger-jsonl-boundary-guard-20261224
-GOVERNANCE-OUTCOME-LEDGER-FOCUSED
-4a6ee14abc8f199127521b5a23b96851d3cd9793
-recheck=post-main-rule-and-release-sync-pr147-20261224
+gpt/issue143-phase6-parallel-claim-20261224
+GOVERNANCE-OUTCOME-LEDGER
+92732c7b9a4f08a64348ee1a688efbe5447c7c98
+recheck=phase7-pr149-mainline-sync-full-governance-and-cloud-vault-20261224
