@@ -1,0 +1,89 @@
+name: private-repo-ci-bridge
+
+# 公共仓代理私有仓 CI：私有仓 Actions 因账号额度无法启动时，用公共 runner
+# 只读 clone 私有仓源码并执行同等测试（公共仓控制私人仓）。
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "私有仓分支/ref（ai-cloud-workstation）"
+        required: true
+        default: "main"
+      expected_source_sha:
+        description: "可选：要求精确 SHA，留空则不校验"
+        required: false
+        default: ""
+      suite:
+        description: "运行哪套私有仓 CI"
+        type: choice
+        required: true
+        default: all
+        options: [all, cloud-vault, task-index]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: private-repo-ci-bridge
+  cancel-in-progress: false
+
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SOURCE_REPO: liyinghui0002/ai-cloud-workstation
+      SOURCE_REF: ${{ inputs.source_ref }}
+      EXPECTED_SOURCE_SHA: ${{ inputs.expected_source_sha }}
+      SUITE: ${{ inputs.suite }}
+    steps:
+      - name: Checkout bridge workflow
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure read-only private source key
+        env:
+          DEPLOY_KEY: ${{ secrets.GPT_CLOUD_VAULT_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing GPT_CLOUD_VAULT_DEPLOY_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout private source read-only
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$SOURCE_REF" "git@github.com:$SOURCE_REPO.git" private-source
+          SHA="$(git -C private-source rev-parse HEAD)"
+          echo "PRIVATE_SOURCE_SHA=$SHA" >> "$GITHUB_ENV"
+          echo "Private source checkout succeeded: $SHA"
+          if [ -n "$EXPECTED_SOURCE_SHA" ]; then test "$SHA" = "$EXPECTED_SOURCE_SHA"; fi
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run cloud-vault worker CI
+        if: env.SUITE == 'all' || env.SUITE == 'cloud-vault'
+        working-directory: private-source/cloud-vault
+        run: |
+          set -euo pipefail
+          for f in src/index.js src/task-queue.js src/github-issue-intake.js; do
+            if [ -f "$f" ]; then node --check "$f"; else echo "skip missing $f"; fi
+          done
+          if [ -f package.json ]; then npm test; else echo "skip npm test (no package.json)"; fi
+      - name: Run task-index CI
+        if: env.SUITE == 'all' || env.SUITE == 'task-index'
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          for t in governance/tests/task-index.test.mjs governance/tests/task-lifecycle.test.mjs governance/tests/task-index-refresh.test.mjs; do
+            if [ -f "$t" ]; then node --test "$t"; else echo "skip missing $t"; fi
+          done
+          if [ -f governance/task-index.mjs ]; then node governance/task-index.mjs; else echo "skip task-index.mjs"; fi
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
