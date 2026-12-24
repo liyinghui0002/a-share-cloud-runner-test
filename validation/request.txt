@@ -1,4 +1,4 @@
-gpt/ready-contract-mainline-port-20261224
-TASK-INDEX-READY-CONTRACT
-90443fcd5292c0e54fcaf9bab8b528e6684df569
-recheck=exact-current-head-pr146-90443
+gpt/outcome-ledger-jsonl-boundary-guard-20261224
+GOVERNANCE-OUTCOME-LEDGER-FOCUSED
+2a149b77340e8be7de682e3bb38ef3b37096863e
+recheck=post-ledger-sync-final-head-20261224T1935+08
