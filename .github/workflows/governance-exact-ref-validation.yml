@@ -115,7 +115,7 @@ jobs:
         run: python -m unittest discover -s credential-lifecycle/tests -v
       - name: Run complete governance test suite
         id: tests
-        if: steps.request.outputs.request_id != 'GOVERNANCE-OUTCOME-LEDGER-FOCUSED'
+        if: steps.request.outputs.request_id != 'GOVERNANCE-OUTCOME-LEDGER-FOCUSED' && steps.request.outputs.request_id != 'CREDENTIAL-LIFECYCLE-EXACT-HEAD'
         working-directory: private-source
         run: node --test governance/tests/*.test.mjs
 
@@ -127,7 +127,7 @@ jobs:
 
       - name: Run Cloud Vault Worker and bootstrap tests
         id: cloud_vault_tests
-        if: steps.request.outputs.request_id != 'GOVERNANCE-OUTCOME-LEDGER-FOCUSED'
+        if: steps.request.outputs.request_id != 'GOVERNANCE-OUTCOME-LEDGER-FOCUSED' && steps.request.outputs.request_id != 'CREDENTIAL-LIFECYCLE-EXACT-HEAD'
         working-directory: private-source/cloud-vault
         run: npm test
 
