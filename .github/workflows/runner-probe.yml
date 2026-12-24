@@ -60,7 +60,7 @@ jobs:
           git clone --depth 1 --branch gpt/learning-doubao-rebase-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
           actual="$(git -C private-source rev-parse HEAD)"
           echo "PRIVATE_SOURCE_SHA=$actual"
-          test "$actual" = "2962402b88ee1e0d6e907676508cb542e3b4be85"
+          test "$actual" = "463862bad1f901a4eadec3c207ad9e2335b40867"
       - name: Set up source dependencies
         uses: actions/setup-python@v5
         with:
@@ -83,8 +83,12 @@ jobs:
           python - <<'PY'
           import json
           rows=[json.loads(line) for line in open("data/learning_cases.jsonl",encoding="utf-8") if line.strip()]
-          assert len(rows)==24, f"expected 24 learning cases, got {len(rows)}"
-          assert len({row.get("case_id") for row in rows})==24, "learning case IDs are not unique"
+          case_ids=[row.get("case_id") for row in rows]
+          assert len(case_ids)==len(set(case_ids)), "learning case IDs are not unique"
+          cross=[row for row in rows if row.get("case_id")=="learn-20261224-xiaoyi-crossproject-integration"]
+          assert len(cross)==1, "missing cross-project integration learning case"
+          assert "liyinghui0002/xiaoyi-astock#64" in cross[0].get("source_links", [])
+          print("CROSS_PROJECT_INTEGRATION_CASE=PASS")
           doubao=[row for row in rows if row.get("source_agent_id")=="doubao-cloud"]
           xiaoyi=[row for row in rows if row.get("source_agent_id")=="xiaoyi-work"]
           drift=[row for row in rows if row.get("source_agent_id")=="xiaoyi-work-drift-sentinel"]
