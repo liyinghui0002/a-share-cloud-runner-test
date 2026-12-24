@@ -1,4 +1,4 @@
-gpt/issue143-phase6-parallel-claim-20261224
-ISSUE-CLAIM-WRITEBACK-EXACT-HEAD
-7a9af2d947ca3bff8f08ebb57414c2fd69823542
-recheck=phase6-final-learning-and-release-receipt-exact-sha-20261224
+gpt/issue7-credential-alerts-safe-v3-20261223
+CREDENTIAL-LIFECYCLE-EXACT-HEAD
+2c413e90f8ea0069707a3730e446660184a49512
+recheck=pr132-latest-main-nonforce-sync-exact-source-20261224
