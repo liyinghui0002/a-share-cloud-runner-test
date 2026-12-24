@@ -1,4 +1,4 @@
-One-time exact-SHA validation request — GPT Cloud Vault pending-claim file store (PR #144).
+One-time exact-SHA validation request — GPT Cloud Vault pending-claim file store (PR #144), retry after correcting duplicated push-event pin.
 Private source repository: liyinghui0002/ai-cloud-workstation
 Private source ref: gpt/issue119-file-backed-pending-claim-store-20261224
 Expected exact private source SHA: 5215b84e7f40b8c3b9d735214b7e31d9759399b4
