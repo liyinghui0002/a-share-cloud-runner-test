@@ -1,0 +1,4 @@
+gpt/issue119-file-backed-pending-claim-store-20261224
+PR-144-ISSUE119-PENDING-CLAIM-STORE
+2388d7d9b82c7b5b982d806f411aad8ccab249e9
+# latest-main two-parent sync candidate; validate exact SHA
