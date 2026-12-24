@@ -1,4 +1,4 @@
 gpt/recurrence-controls-port-20261224
 GPT-SELF-LEARNING-PR139
-9ab22a9c6fd4b4049fc74881b32a6b1f7234bda8
-recheck=final-learning-archive-9ab22a9c
+89a04fe8c23e03fedaaeedce196e9da6c1a8d3a8
+recheck=final-progress-outcome-archive-89a04fe8
