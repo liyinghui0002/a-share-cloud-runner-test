@@ -1,4 +1,4 @@
-gpt/recurrence-controls-port-20261224
-GPT-SELF-LEARNING-PR139
-0464da7b4395b90600e99cdb16da9b60859635fb
-recheck=summary-evidence-chain-false-green-20261224-1205
+gpt/outcome-ledger-jsonl-boundary-guard-20261224
+GOVERNANCE-OUTCOME-LEDGER-FOCUSED
+c78eee1f01aec4f2a5c35d7c3c9ce1b6a3909de2
+recheck=pr147-validation-harness-learning-writeback-20261224
