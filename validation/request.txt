@@ -1,4 +1,4 @@
 gpt/repo-visibility-and-role-inventory-20261224
 GOVERNANCE-OUTCOME-LEDGER-FOCUSED
-d6f9adeafa4c1d09e2781d5a2fb301bb2e70e42d
-recheck=pr148-final-doc-and-ledger-receipt-exact-sha-20261224
+58eca89596ba65c09594ce791464e7f6a0df4500
+recheck=pr148-after-main-phase4-claim-sync-20261224
