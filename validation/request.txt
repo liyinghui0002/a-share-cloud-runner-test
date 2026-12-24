@@ -1,4 +1,4 @@
 gpt/issue143-phase6-parallel-claim-20261224
 ISSUE-CLAIM-WRITEBACK-EXACT-HEAD
-451ec8d2ec54bba221137ef25e292a73d308e3b5
-recheck=narrow-token-post-versus-assignee-post-test-assertions-20261224
+7a9af2d947ca3bff8f08ebb57414c2fd69823542
+recheck=phase6-final-learning-and-release-receipt-exact-sha-20261224
