@@ -1,4 +1,4 @@
-gpt/repo-visibility-and-role-inventory-20261224
-GOVERNANCE-OUTCOME-LEDGER
-4e8fbe35fba3781bd9c8ed00b75e836d26464ce3
-phase13-pr148-final-head-after-latest-main-claim-sync-20261225
+gpt/outcome-ledger-jsonl-boundary-guard-20261224
+GOVERNANCE-OUTCOME-LEDGER-FOCUSED
+04b27db2cb4e1b705ffb33e9ceaefac758aed965
+phase20-pr147-final-head-after-main-sync-20261225
