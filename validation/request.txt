@@ -1,3 +1,3 @@
-gpt/repo-visibility-and-role-inventory-20261224
-PR-148-EXACT-HEAD
-7978053d4251c4a4a8836136b227e8ec61378a9c
+gpt/outcome-ledger-jsonl-boundary-guard-20261224
+PR-147-EXACT-HEAD
+76189f70add2f25aeb3f23f680c36db139f79ea5
