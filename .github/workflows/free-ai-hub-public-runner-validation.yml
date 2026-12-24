@@ -16,7 +16,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Secret-bearing validation is restricted to trusted main refs only.
+  # No pull_request event may execute this credentialed job.
   preflight:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
       key_available: ${{ steps.check.outputs.key_available }}
@@ -36,7 +39,7 @@ jobs:
 
   offline-validation:
     needs: preflight
-    if: needs.preflight.outputs.key_available == 'true'
+    if: needs.preflight.result == 'success' && needs.preflight.outputs.key_available == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -44,32 +47,60 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Checkout private model hub source read-only
+      - name: Read and validate exact private source pin
+        id: request
+        run: |
+          set -euo pipefail
+          REQUEST_ID="$(sed -n 's/^request_id=//p' validation/free-ai-hub-public-runner.trigger.md | head -n1 | tr -d '\r\n')"
+          SOURCE_REF="$(sed -n 's/^source_ref=//p' validation/free-ai-hub-public-runner.trigger.md | head -n1 | tr -d '\r\n')"
+          SOURCE_SHA="$(sed -n 's/^source_sha=//p' validation/free-ai-hub-public-runner.trigger.md | head -n1 | tr -d '\r\n')"
+          [[ "$REQUEST_ID" =~ ^FREE-AI-HUB-PR5-EXACT-SHA-[0-9a-f]{7,40}$ ]]
+          [[ "$SOURCE_REF" =~ ^gpt/[A-Za-z0-9._-]+$ ]]
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          echo "request_id=$REQUEST_ID" >> "$GITHUB_OUTPUT"
+          echo "source_ref=$SOURCE_REF" >> "$GITHUB_OUTPUT"
+          echo "source_sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout private model hub source read-only at exact SHA
         uses: actions/checkout@v4
         with:
           repository: liyinghui0002/free-ai-resource-hub
-          ref: main
+          ref: ${{ steps.request.outputs.source_sha }}
           path: free-ai-hub
+          fetch-depth: 1
           ssh-key: ${{ secrets.FREE_AI_HUB_READONLY_KEY }}
           persist-credentials: false
+
+      - name: Verify exact private source checkout
+        env:
+          REQUEST_ID: ${{ steps.request.outputs.request_id }}
+          SOURCE_REF: ${{ steps.request.outputs.source_ref }}
+          SOURCE_SHA: ${{ steps.request.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          actual="$(git -C free-ai-hub rev-parse HEAD)"
+          test "$actual" = "$SOURCE_SHA" || { echo "Exact source SHA mismatch: $actual"; exit 1; }
+          echo "REQUEST_ID=$REQUEST_ID"
+          echo "SOURCE_REF=$SOURCE_REF"
+          echo "EXPECTED_SOURCE_SHA=$SOURCE_SHA"
+          echo "CHECKED_OUT_SOURCE_SHA=$actual"
+          echo "Private source checkout is read-only; no source write or provider call."
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - name: Compile router and run offline tests
+        working-directory: free-ai-hub
         run: |
-          python -m py_compile free-ai-hub/hub.py
-          if [ -d free-ai-hub/tests ]; then
-            python -m unittest discover -s free-ai-hub/tests -v
-          else
-            echo "No unit-test directory in source snapshot."
-          fi
-          python free-ai-hub/hub.py policy
-          python free-ai-hub/hub.py list --profile development_test
+          set -euo pipefail
+          python -m py_compile hub.py tests/test_hub.py
+          python -m unittest discover -s tests -v
+          python hub.py policy
+          python hub.py list --profile development_test
 
   awaiting-source-access:
     needs: preflight
-    if: needs.preflight.outputs.key_available != 'true'
+    if: needs.preflight.result == 'success' && needs.preflight.outputs.key_available != 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Record explicit non-run state
