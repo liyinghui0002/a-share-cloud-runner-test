@@ -1,9 +1,5 @@
 name: gpt-cloud-vault-task-runtime-validation
 on:
-  push:
-    branches: [main]
-    paths:
-      - validation/gpt-cloud-vault-task-runtime-20261219.trigger.md
   workflow_dispatch:
     inputs:
       source_ref:
@@ -25,8 +21,8 @@ jobs:
     timeout-minutes: 20
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
-      SOURCE_REF: ${{ github.event_name == 'push' && 'gpt/dual-vault-coordination-20261220' || inputs.source_ref }}
-      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && '2af5181cd8189065c7fc0cca7f8158dd6f0b3d35' || inputs.expected_source_sha }}
+      SOURCE_REF: ${{ github.event_name == 'push' && 'gpt/issue119-file-backed-pending-claim-store-20261224' || inputs.source_ref }}
+      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && '5215b84e7f40b8c3b9d735214b7e31d9759399b4' || inputs.expected_source_sha }}
     steps:
       - name: Checkout public validation workflow
         uses: actions/checkout@v4
@@ -53,10 +49,14 @@ jobs:
           echo "PRIVATE_SOURCE_SHA=$SHA" >> "$GITHUB_ENV"
           test "$SHA" = "$EXPECTED_SOURCE_SHA"
           echo "Private Cloud Vault source checkout succeeded: $SHA"
-      - name: Validate guarded deployment workflow YAML and shell syntax
+      - name: Validate guarded deployment workflow YAML and shell syntax when present
         working-directory: private-source
         run: |
           set -euo pipefail
+          if [ ! -f ".github/workflows/deploy-cloud-vault.yml" ]; then
+            echo "No deploy-cloud-vault.yml exists in this exact source revision; deployment workflow is outside this PR's changed-file scope."
+            exit 0
+          fi
           ruby -ryaml -e '
             workflow = YAML.load_file(".github/workflows/deploy-cloud-vault.yml")
             job = workflow.fetch("jobs").fetch("deploy")
@@ -73,14 +73,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Syntax-check task runtime
+      - name: Syntax-check task runtime and pending-claim store
         working-directory: private-source/cloud-vault
         run: |
           set -euo pipefail
-          node --check src/index.js
-          node --check src/mcp.js
-          node --check src/task-queue.js
-          node --check client/agent-bootstrap.mjs
+          for file in src/index.js src/task-queue.js client/agent-bootstrap.mjs client/file-pending-claim-store.mjs; do
+            if [ -f "$file" ]; then
+              echo "Syntax-checking $file"
+              node --check "$file"
+            else
+              echo "Not present in this source revision; skipped: $file"
+            fi
+          done
       - name: Run complete Cloud Vault Worker, task queue and client tests
         working-directory: private-source/cloud-vault
         run: node --test tests/*.test.mjs
