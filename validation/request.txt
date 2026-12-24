@@ -1,0 +1,3 @@
+gpt/readonly-agent-heartbeat-observer-mainline-20261223
+PR-55-EXACT-HEAD
+0ad237daa6869e14d3256be6384a066df8f88b78
