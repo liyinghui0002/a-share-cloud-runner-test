@@ -1,0 +1,329 @@
+name: A-share self-evolution proposal unit
+
+on:
+  schedule:
+    # PROVISIONAL: 15:50 Asia/Shanghai, after Friday 15:35 weekly verification.
+    # Historical self-evolution-specific time was not recovered; review before merge.
+    - cron: '50 7 * * 5'
+  workflow_dispatch:
+  push:
+    branches: [gpt/ashare-self-evolution-independent-unit-20261221]
+
+permissions:
+  contents: read
+
+jobs:
+  workflow-static-validation:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse workflow YAML and assert critical contract
+        run: |
+          set -euo pipefail
+          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/ashare-self-evolution-proposal.yml"); puts "YAML_PARSE=PASS"'
+          grep -Fq "cron: '50 7 * * 5'" .github/workflows/ashare-self-evolution-proposal.yml
+          grep -Fq 'python -m ashare.cli evolution-propose' .github/workflows/ashare-self-evolution-proposal.yml
+          grep -Fq 'ashare-state-self-evolution-' .github/workflows/ashare-self-evolution-proposal.yml
+          python - <<'PY'
+          from pathlib import Path
+          source = Path(".github/workflows/ashare-self-evolution-proposal.yml").read_text(encoding="utf-8")
+          escaped = chr(92) + chr(36) + "{{"
+          if escaped in source:
+              raise SystemExit("ESCAPED_GITHUB_EXPRESSION=FAIL")
+          print("GITHUB_EXPRESSIONS=PASS")
+          PY
+          echo 'CRITICAL_WORKFLOW_CONTRACT=PASS'
+
+  workflow-source-validation:
+    if: github.event_name == 'push'
+    needs: workflow-static-validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure read-only private source access
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout exact private source pin
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch gpt/standalone-unit-runner-entrypoint-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          actual="$(git -C private-source rev-parse HEAD)"
+          expected="$(cat .github/ashare-private-source-pin.txt)"
+          test "$actual" = "$expected"
+          echo "PRIVATE_SOURCE_SHA=$actual"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run isolated self-evolution regression tests
+        working-directory: private-source
+        env:
+          ASHARE_RUN_MODE: validation
+        run: |
+          python -m unittest discover -s tests -p 'test_self_evolution_loop.py'
+          python -m unittest discover -s tests -p 'test_evolution_propose_cli.py'
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
+
+  self-evolution-proposal:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: ashare-self-evolution-proposal
+      cancel-in-progress: false
+    steps:
+      - name: Checkout public runner
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure read-only private source access
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Checkout pinned private business source
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch gpt/standalone-unit-runner-entrypoint-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          actual="$(git -C private-source rev-parse HEAD)"
+          expected="$(cat .github/ashare-private-source-pin.txt)"
+          test "$actual" = "$expected" || { echo "Unexpected private source SHA: $actual"; exit 1; }
+          echo "PRIVATE_SOURCE_SHA=$actual" >> "$GITHUB_ENV"
+          echo "Private source SHA: $actual" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: private-source/requirements.txt
+
+      - name: Restore only this unit's own state
+        uses: actions/cache/restore@v4
+        with:
+          path: private-source/data
+          key: ashare-state-self-evolution-${{ github.run_id }}
+          restore-keys: |
+            ashare-state-self-evolution-
+
+      - name: Preserve this unit's own append-only state
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          mkdir -p data
+          tar -czf /tmp/self-evolution-own-data.tgz -C . data
+          mkdir -p /tmp/self-evolution-handoffs
+
+      - name: Restore leader failure evidence
+        working-directory: private-source
+        run: rm -f data/research_journal.jsonl
+      - uses: actions/cache/restore@v4
+        with:
+          path: private-source/data
+          key: ashare-state-leader-${{ github.run_id }}-review
+          restore-keys: |
+            ashare-state-leader-
+      - name: Preserve leader research journal
+        working-directory: private-source
+        run: |
+          if [ -f data/research_journal.jsonl ]; then
+            cp data/research_journal.jsonl /tmp/self-evolution-handoffs/leader.jsonl
+          fi
+
+      - name: Restore catch-up failure evidence
+        working-directory: private-source
+        run: rm -f data/research_journal.jsonl
+      - uses: actions/cache/restore@v4
+        with:
+          path: private-source/data
+          key: ashare-state-catch_up-${{ github.run_id }}-review
+          restore-keys: |
+            ashare-state-catch_up-
+      - name: Preserve catch-up research journal
+        working-directory: private-source
+        run: |
+          if [ -f data/research_journal.jsonl ]; then
+            cp data/research_journal.jsonl /tmp/self-evolution-handoffs/catch_up.jsonl
+          fi
+
+      - name: Restore legacy-leader-revival failure evidence
+        working-directory: private-source
+        run: rm -f data/research_journal.jsonl
+      - uses: actions/cache/restore@v4
+        with:
+          path: private-source/data
+          key: ashare-state-legacy_leader_revival-${{ github.run_id }}-review
+          restore-keys: |
+            ashare-state-legacy_leader_revival-
+      - name: Preserve legacy-leader-revival research journal
+        working-directory: private-source
+        run: |
+          if [ -f data/research_journal.jsonl ]; then
+            cp data/research_journal.jsonl /tmp/self-evolution-handoffs/legacy_leader_revival.jsonl
+          fi
+
+      - name: Restore latent-setup failure evidence
+        working-directory: private-source
+        run: rm -f data/research_journal.jsonl
+      - uses: actions/cache/restore@v4
+        with:
+          path: private-source/data
+          key: ashare-state-latent_setup-${{ github.run_id }}-review
+          restore-keys: |
+            ashare-state-latent_setup-
+      - name: Preserve latent-setup research journal
+        working-directory: private-source
+        run: |
+          if [ -f data/research_journal.jsonl ]; then
+            cp data/research_journal.jsonl /tmp/self-evolution-handoffs/latent_setup.jsonl
+          fi
+
+      - name: Restore market-ecology failure evidence
+        working-directory: private-source
+        run: rm -f data/research_journal.jsonl
+      - uses: actions/cache/restore@v4
+        with:
+          path: private-source/data
+          key: ashare-state-market_ecology-${{ github.run_id }}-review
+          restore-keys: |
+            ashare-state-market_ecology-
+      - name: Preserve market-ecology research journal
+        working-directory: private-source
+        run: |
+          if [ -f data/research_journal.jsonl ]; then
+            cp data/research_journal.jsonl /tmp/self-evolution-handoffs/market_ecology.jsonl
+          fi
+
+      - name: Restore own state and merge read-only strategy evidence
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          rm -rf data
+          tar -xzf /tmp/self-evolution-own-data.tgz -C .
+          mkdir -p data
+          touch data/research_journal.jsonl
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("data")
+          handoffs = Path("/tmp/self-evolution-handoffs")
+          sources = [root / "research_journal.jsonl"] + sorted(handoffs.glob("*.jsonl"))
+          merged = {}
+          for source in sources:
+              if not source.exists():
+                  continue
+              for line_number, line in enumerate(source.read_text(encoding="utf-8").splitlines(), 1):
+                  try:
+                      row = json.loads(line)
+                  except json.JSONDecodeError as exc:
+                      raise ValueError(f"invalid_self_evolution_journal:{source}:{line_number}") from exc
+                  record_id = row.get("record_id")
+                  if not record_id:
+                      continue
+                  previous = merged.get(record_id)
+                  if previous is not None and previous != row:
+                      raise ValueError("conflicting_self_evolution_record:" + record_id)
+                  merged[record_id] = row
+          target = root / "research_journal.jsonl"
+          target.write_text(
+              "".join(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n"
+                      for row in merged.values()),
+              encoding="utf-8",
+          )
+          print("Self-evolution evidence records merged:", len(merged))
+          PY
+
+      - name: Install dependencies
+        working-directory: private-source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Run self-evolution unit tests
+        working-directory: private-source
+        run: |
+          python -m unittest discover -s tests -p 'test_self_evolution_loop.py'
+          python -m unittest discover -s tests -p 'test_evolution_propose_cli.py'
+
+      - name: Run propose-only self-evolution
+        working-directory: private-source
+        env:
+          ASHARE_RUN_MODE: production_shadow
+        run: |
+          set -euo pipefail
+          python -m ashare.cli evolution-propose \
+            --journal data/research_journal.jsonl \
+            --store data/evolution_proposals.jsonl \
+            --module-id strategy_pipeline \
+            | tee /tmp/self-evolution-result.json
+
+      - name: Append this unit's independent receipt
+        if: always()
+        env:
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          PRIVATE_SOURCE_SHA: ${{ env.PRIVATE_SOURCE_SHA }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from datetime import datetime
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+          root = Path("private-source/data") if Path("private-source").exists() else Path("/tmp/self-evolution-receipts")
+          root.mkdir(parents=True, exist_ok=True)
+          result_path = Path("/tmp/self-evolution-result.json")
+          result = json.loads(result_path.read_text(encoding="utf-8")) if result_path.exists() else {}
+          receipt = {
+              "record_type": "self_evolution_run_receipt",
+              "run_id": int(os.environ["RUN_ID"]),
+              "run_attempt": int(os.environ["RUN_ATTEMPT"]),
+              "private_source_sha": os.environ.get("PRIVATE_SOURCE_SHA") or None,
+              "occurred_at": datetime.now(ZoneInfo("Asia/Shanghai")).isoformat(),
+              "job_status_at_receipt": os.environ["JOB_STATUS"],
+              "result_status": result.get("status", "workflow_failed_before_proposal_result"),
+              "proposal_id": result.get("proposal_id"),
+              "sample_count": (result.get("metric_snapshot") or result.get("snapshot") or {}).get("sample_count"),
+              "advisory_only": result.get("advisory_only") is True,
+              "apply_path": result.get("apply_path", "absent_by_design"),
+          }
+          path = root / "self_evolution_receipts.jsonl"
+          with path.open("a", encoding="utf-8") as stream:
+              stream.write(json.dumps(receipt, ensure_ascii=False, sort_keys=True) + "\n")
+          print(json.dumps(receipt, ensure_ascii=False, sort_keys=True))
+          PY
+
+      - name: Save only this unit's own state
+        if: always() && hashFiles('private-source/data/self_evolution_receipts.jsonl') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: private-source/data
+          key: ashare-state-self-evolution-${{ github.run_id }}
+
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
