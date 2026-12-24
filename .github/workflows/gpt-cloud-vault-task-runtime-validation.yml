@@ -96,6 +96,9 @@ jobs:
       - name: Run central governance outcome tests
         working-directory: private-source
         run: node --test governance/tests/*.test.mjs
+      - name: Audit canonical task index and capacity snapshot
+        working-directory: private-source
+        run: node governance/task-index.mjs
       - name: Record exact source and validation receipt
         run: |
           {
