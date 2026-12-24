@@ -91,9 +91,25 @@ jobs:
           python -m ashare.cli learning-list --store data/learning_cases.jsonl
           python - <<'PY'
           import json
-          rows=[json.loads(line) for line in open("data/learning_cases.jsonl",encoding="utf-8") if line.strip()]
-          case_ids=[row.get("case_id") for row in rows]
-          assert len(case_ids)==len(set(case_ids)), "learning case IDs are not unique"
+          raw_rows=[json.loads(line) for line in open("data/learning_cases.jsonl",encoding="utf-8") if line.strip()]
+          by_case_id={}
+          duplicate_rows=0
+          for row in raw_rows:
+            case_id=row.get("case_id")
+            assert case_id, "learning case row missing case_id"
+            canonical=json.dumps(row,ensure_ascii=False,sort_keys=True,separators=(",",":"))
+            if case_id in by_case_id:
+              assert by_case_id[case_id][0]==canonical, f"conflicting duplicate case_id: {case_id}"
+              by_case_id[case_id][1]+=1
+              duplicate_rows+=1
+            else:
+              by_case_id[case_id]=[canonical,1,row]
+          # Keep the append-only source archive untouched. Identical duplicate rows
+          # are one logical case; conflicting rows with the same ID still fail closed.
+          rows=[item[2] for item in by_case_id.values()]
+          print(f"RAW_LEARNING_CASE_ROWS={len(raw_rows)}")
+          print(f"UNIQUE_LEARNING_CASE_COUNT={len(rows)}")
+          print(f"IDENTICAL_DUPLICATE_CASE_ROWS={duplicate_rows}")
           cross=[row for row in rows if row.get("case_id")=="learn-20261224-xiaoyi-crossproject-integration"]
           assert len(cross)==1, "missing cross-project integration learning case"
           assert "liyinghui0002/xiaoyi-astock#64" in cross[0].get("source_links", [])
@@ -118,7 +134,7 @@ jobs:
           print("DOUBAO_CASE_PROVENANCE=PASS")
           print("XIAOYI_WORK_CASE_PROVENANCE=PASS")
           print("XIAOYI_DRIFT_SENTINEL_PROVENANCE=PASS")
-          print(f"LEARNING_CASE_COUNT={len(rows)}")
+          print(f"LOGICAL_LEARNING_CASE_COUNT={len(rows)}")
           PY
       - name: Generate isolated weekly review
         working-directory: private-source
