@@ -1,4 +1,4 @@
 gpt/outcome-ledger-jsonl-boundary-guard-20261224
 GOVERNANCE-OUTCOME-LEDGER-FOCUSED
-c78eee1f01aec4f2a5c35d7c3c9ce1b6a3909de2
-recheck=pr147-validation-harness-learning-writeback-20261224
+d078efc3fd00ade92f7ff8070da32871ce47d966
+recheck=phase4-pr147-mainline-merge-preserve-jsonl-and-docs-20261224
