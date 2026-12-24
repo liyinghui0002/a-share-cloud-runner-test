@@ -1,4 +1,4 @@
-gpt/recurrence-controls-port-20261224
-GPT-SELF-LEARNING-PR139
-89a04fe8c23e03fedaaeedce196e9da6c1a8d3a8
-recheck=final-progress-outcome-archive-89a04fe8
+gpt/ready-contract-mainline-port-20261224
+TASK-INDEX-READY-CONTRACT
+859f39bbd8a456f294453bcdb14de6be0896b561
+recheck=after-main-ledger-sync-pr146
