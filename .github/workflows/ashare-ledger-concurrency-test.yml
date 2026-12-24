@@ -1,0 +1,43 @@
+name: A-share shared run-ledger concurrency guard
+
+on:
+  push:
+    branches: ["gpt/ashare-ledger-writer-serialization-20261223"]
+    paths:
+      - ".github/workflows/ashare-runtime.yml"
+      - ".github/workflows/ashare-session-runtime.yml"
+      - ".github/workflows/ashare-unified-manual-capture.yml"
+      - "tests/ashare-run-ledger-concurrency.test.mjs"
+      - ".github/workflows/ashare-ledger-concurrency-test.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/ashare-runtime.yml"
+      - ".github/workflows/ashare-session-runtime.yml"
+      - ".github/workflows/ashare-unified-manual-capture.yml"
+      - "tests/ashare-run-ledger-concurrency.test.mjs"
+      - ".github/workflows/ashare-ledger-concurrency-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ashare-ledger-concurrency-static-test
+  cancel-in-progress: false
+
+jobs:
+  static-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Enumerate shared ledger writers and verify common lane
+        run: node --test tests/ashare-run-ledger-concurrency.test.mjs
+
+# 2026-12-24 exact-head revalidation after non-force latest-main sync; no test behavior changed.

@@ -3,7 +3,7 @@ name: ashare-shadow-runtime
 # Lightweight scheduled business runtime. Full source tests remain in private-system-check.yml.
 # This intentionally preserves the existing trigger cadence; it does NOT claim continuous 5-minute T execution.
 # GitHub schedule events are best-effort. Runtime outputs remain shadow/research-only; no orders are possible.
-# Shared ledgers are serialized with full CI because both workflows restore/save the same rolling cache.
+# All writers of ashare-run-ledger-* must share the same a-share-stateful-${{ github.ref }} concurrency lane; do not give ledger writers per-workflow groups.
 
 on:
   push:
@@ -32,6 +32,7 @@ jobs:
   shadow-runtime:
     concurrency:
       group: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_shadow_runtime == true)) && format('a-share-stateful-{0}', github.ref) || format('a-share-runtime-validation-{0}', github.ref) }}
+      queue: max
       cancel-in-progress: false
     if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'push' || github.actor == 'liyinghui0002')
     runs-on: ubuntu-latest
