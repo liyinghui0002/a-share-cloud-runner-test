@@ -1,4 +1,4 @@
 gpt/repo-visibility-and-role-inventory-20261224
 GOVERNANCE-OUTCOME-LEDGER
-1d4c5c23b4a73d6f6b3404e326929165b498836e
-phase13-pr148-mainline-sync-exact-full-suite-20261225
+4e8fbe35fba3781bd9c8ed00b75e836d26464ce3
+phase13-pr148-final-head-after-latest-main-claim-sync-20261225
