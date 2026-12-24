@@ -1,4 +1,4 @@
 gpt/outcome-ledger-jsonl-boundary-guard-20261224
 GOVERNANCE-OUTCOME-LEDGER-FOCUSED
-c050c70397f9950bbed43ec6be91746a88e4a644
-recheck=pr147-phase5-current-main-nonforce-sync-20261224
+5b0ad8d31db6dcb1dead1c3adf4924fac4e01dbe
+recheck=pr147-final-ledger-release-progress-sync-20261224
