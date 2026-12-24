@@ -1,3 +1,3 @@
 gpt/outcome-ledger-jsonl-boundary-guard-20261224
 GOVERNANCE-OUTCOME-LEDGER
-b1ec972a4156abb5eea900754fec249f3a3a559c
+bdd602dfeaf0fe03a9ac839ead5b255cbd3a4842
