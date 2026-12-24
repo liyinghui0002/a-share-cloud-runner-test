@@ -58,14 +58,16 @@ jobs:
           python-version: "3.11"
       - name: Compile router and run offline tests
         run: |
-          python -m py_compile free-ai-hub/hub.py
-          if [ -d free-ai-hub/tests ]; then
-            python -m unittest discover -s free-ai-hub/tests -v
+          set -euo pipefail
+          cd free-ai-hub
+          python -m py_compile hub.py
+          if [ -d tests ]; then
+            python -m unittest discover -s tests -v
           else
             echo "No unit-test directory in source snapshot."
           fi
-          python free-ai-hub/hub.py policy
-          python free-ai-hub/hub.py list --profile development_test
+          python hub.py policy
+          python hub.py list --profile development_test
 
   awaiting-source-access:
     needs: preflight

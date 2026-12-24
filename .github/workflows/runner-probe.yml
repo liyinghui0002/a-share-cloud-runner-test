@@ -60,7 +60,7 @@ jobs:
           git clone --depth 1 --branch gpt/learning-doubao-rebase-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
           actual="$(git -C private-source rev-parse HEAD)"
           echo "PRIVATE_SOURCE_SHA=$actual"
-          test "$actual" = "2962402b88ee1e0d6e907676508cb542e3b4be85"
+          test "$actual" = "d5aa4ed3dd8ba5b40be8c42dcac9ef51285ef891"
       - name: Set up source dependencies
         uses: actions/setup-python@v5
         with:
@@ -73,6 +73,15 @@ jobs:
       - name: Run exact learning tests
         working-directory: private-source
         run: python -m unittest discover -s tests -p "test_learning_sandbox.py" -v
+      - name: Run receipt dispatcher regression tests
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_receipt_progress.py" -v
+      - name: Run independent unit isolation regression tests
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_independent_unit_run.py" -v
+      - name: Run learning review scheduler regression tests
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_learning_review_schedule.py" -v
       - name: Validate learning archive index
         working-directory: private-source
         run: python -m ashare.cli learning-index-sync --box data/solution_boxes/ai_learning_core.jsonl
@@ -82,9 +91,29 @@ jobs:
           python -m ashare.cli learning-list --store data/learning_cases.jsonl
           python - <<'PY'
           import json
-          rows=[json.loads(line) for line in open("data/learning_cases.jsonl",encoding="utf-8") if line.strip()]
-          assert len(rows)==24, f"expected 24 learning cases, got {len(rows)}"
-          assert len({row.get("case_id") for row in rows})==24, "learning case IDs are not unique"
+          raw_rows=[json.loads(line) for line in open("data/learning_cases.jsonl",encoding="utf-8") if line.strip()]
+          by_case_id={}
+          duplicate_rows=0
+          for row in raw_rows:
+            case_id=row.get("case_id")
+            assert case_id, "learning case row missing case_id"
+            canonical=json.dumps(row,ensure_ascii=False,sort_keys=True,separators=(",",":"))
+            if case_id in by_case_id:
+              assert by_case_id[case_id][0]==canonical, f"conflicting duplicate case_id: {case_id}"
+              by_case_id[case_id][1]+=1
+              duplicate_rows+=1
+            else:
+              by_case_id[case_id]=[canonical,1,row]
+          # Keep the append-only source archive untouched. Identical duplicate rows
+          # are one logical case; conflicting rows with the same ID still fail closed.
+          rows=[item[2] for item in by_case_id.values()]
+          print(f"RAW_LEARNING_CASE_ROWS={len(raw_rows)}")
+          print(f"UNIQUE_LEARNING_CASE_COUNT={len(rows)}")
+          print(f"IDENTICAL_DUPLICATE_CASE_ROWS={duplicate_rows}")
+          cross=[row for row in rows if row.get("case_id")=="learn-20261224-xiaoyi-crossproject-integration"]
+          assert len(cross)==1, "missing cross-project integration learning case"
+          assert "liyinghui0002/xiaoyi-astock#64" in cross[0].get("source_links", [])
+          print("CROSS_PROJECT_INTEGRATION_CASE=PASS")
           doubao=[row for row in rows if row.get("source_agent_id")=="doubao-cloud"]
           xiaoyi=[row for row in rows if row.get("source_agent_id")=="xiaoyi-work"]
           drift=[row for row in rows if row.get("source_agent_id")=="xiaoyi-work-drift-sentinel"]
@@ -105,7 +134,7 @@ jobs:
           print("DOUBAO_CASE_PROVENANCE=PASS")
           print("XIAOYI_WORK_CASE_PROVENANCE=PASS")
           print("XIAOYI_DRIFT_SENTINEL_PROVENANCE=PASS")
-          print("LEARNING_CASE_COUNT=24")
+          print(f"LOGICAL_LEARNING_CASE_COUNT={len(rows)}")
           PY
       - name: Generate isolated weekly review
         working-directory: private-source

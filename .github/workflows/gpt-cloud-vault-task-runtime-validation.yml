@@ -10,6 +10,11 @@ on:
         description: Exact private Cloud Vault source SHA to validate
         required: true
         default: 2af5181cd8189065c7fc0cca7f8158dd6f0b3d35
+  push:
+    branches: [main]
+    paths:
+      - validation/gpt-cloud-vault-task-runtime-validation.trigger.md
+
 permissions:
   contents: read
 concurrency:
@@ -21,8 +26,8 @@ jobs:
     timeout-minutes: 20
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
-      SOURCE_REF: ${{ github.event_name == 'push' && 'gpt/issue119-file-backed-pending-claim-store-20261224' || inputs.source_ref }}
-      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && '5215b84e7f40b8c3b9d735214b7e31d9759399b4' || inputs.expected_source_sha }}
+      SOURCE_REF: ${{ github.event_name == 'push' && 'gpt/ready-contract-mainline-port-20261224' || inputs.source_ref }}
+      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && 'a91f98d2000f70e6cd5da1fa633a87dd618bdc0f' || inputs.expected_source_sha }}
     steps:
       - name: Checkout public validation workflow
         uses: actions/checkout@v4
@@ -91,6 +96,9 @@ jobs:
       - name: Run central governance outcome tests
         working-directory: private-source
         run: node --test governance/tests/*.test.mjs
+      - name: Audit canonical task index and capacity snapshot
+        working-directory: private-source
+        run: node governance/task-index.mjs
       - name: Record exact source and validation receipt
         run: |
           {
