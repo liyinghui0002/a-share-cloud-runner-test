@@ -109,7 +109,7 @@ jobs:
           print("DOUBAO_CASE_PROVENANCE=PASS")
           print("XIAOYI_WORK_CASE_PROVENANCE=PASS")
           print("XIAOYI_DRIFT_SENTINEL_PROVENANCE=PASS")
-          print("LEARNING_CASE_COUNT=24")
+          print(f"LEARNING_CASE_COUNT={len(rows)}")
           PY
       - name: Generate isolated weekly review
         working-directory: private-source
