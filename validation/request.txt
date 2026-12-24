@@ -1,4 +1,4 @@
-gpt/repo-visibility-and-role-inventory-20261224
-GOVERNANCE-OUTCOME-LEDGER-FOCUSED
-d0fdd30472b0b535cf6c78fe40d28550fa9fa718
-recheck=pr148-current-head-focused-ledger-after-shared-full-suite-fixture-diagnosis-20261224
+gpt/outcome-ledger-jsonl-boundary-guard-20261224
+GOVERNANCE-OUTCOME-LEDGER
+8009a442517bf1f0d7aa53c430e6cde4212f718e
+phase12-pr147-dynamic-task-index-fixture-exact-full-suite-20261225
