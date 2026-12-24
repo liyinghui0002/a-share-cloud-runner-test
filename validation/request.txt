@@ -1,3 +1,3 @@
 gpt/ready-contract-mainline-port-20261224
 PR-146-EXACT-HEAD
-2833732e25bfda8506686c0b65a5e1a1dc5f274c
+658dcda1f10d5545b8aca7a19691c87113b49720
