@@ -1,0 +1,4 @@
+gpt/task-index-explicit-ready-contract-20261224
+PR-138-EXISTING-PARKED-READY-PROMOTION
+d2fe1c405a5be4e1f781d003248ca668a2437bc0
+# final PR head after main sync and progress/error/outcome receipt readback
