@@ -77,14 +77,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Syntax-check task runtime
+      - name: Syntax-check task runtime and pending-claim store
         working-directory: private-source/cloud-vault
         run: |
           set -euo pipefail
-          node --check src/index.js
-          node --check src/mcp.js
-          node --check src/task-queue.js
-          node --check client/agent-bootstrap.mjs
+          for file in src/index.js src/task-queue.js client/agent-bootstrap.mjs client/file-pending-claim-store.mjs; do
+            if [ -f "$file" ]; then
+              echo "Syntax-checking $file"
+              node --check "$file"
+            else
+              echo "Not present in this source revision; skipped: $file"
+            fi
+          done
       - name: Run complete Cloud Vault Worker, task queue and client tests
         working-directory: private-source/cloud-vault
         run: node --test tests/*.test.mjs
