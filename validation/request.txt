@@ -1,4 +1,3 @@
-gpt/recurrence-controls-port-20261224
-GPT-SELF-LEARNING-PR139
-60707aee7d7b8522aeff2f894a3aa124d6d03f5a
-# latest-receipt-audit-cli-and-startup-contract
+gpt/task-index-explicit-ready-contract-20261224
+TASK-INDEX-READY-CONTRACT
+97d73b366c685001be64522f3acd8826ea3fb7e4
