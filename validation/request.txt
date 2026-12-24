@@ -1,4 +1,4 @@
 gpt/issue143-phase6-parallel-claim-20261224
 GOVERNANCE-OUTCOME-LEDGER
-1e220c6f994bf17748e3e9af4aa497b79907243d
-recheck=phase7-pr149-final-archive-head-full-suite-20261224
+c2301d2014f106602dfd4702598e1d4bdcfa103a
+recheck=phase7-pr149-final-progress-outcome-writeback-20261224
