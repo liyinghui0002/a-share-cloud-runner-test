@@ -1,4 +1,4 @@
 gpt/issue7-credential-alerts-safe-v3-20261223
 CREDENTIAL-LIFECYCLE-EXACT-HEAD
-2c413e90f8ea0069707a3730e446660184a49512
-recheck=pr132-latest-main-nonforce-sync-exact-source-20261224
+d64162a3b26f83e84be09c105d30506bf64c610c
+recheck=pr132-final-progress-and-claim-release-exact-sha-20261224
