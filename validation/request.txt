@@ -1,4 +1,4 @@
-gpt/issue143-phase6-parallel-claim-20261224
+gpt/repo-visibility-and-role-inventory-20261224
 GOVERNANCE-OUTCOME-LEDGER-FOCUSED
-9da5fcf1f502ccb3fcb6b07382b5772592653d55
-recheck=phase7-pr149-final-ledger-progress-writeback-focused-20261224
+d0fdd30472b0b535cf6c78fe40d28550fa9fa718
+recheck=pr148-current-head-focused-ledger-after-shared-full-suite-fixture-diagnosis-20261224
