@@ -1,4 +1,4 @@
 gpt/recurrence-controls-port-20261224
 GPT-SELF-LEARNING-PR139
-34705dba1c25a4dd96c66af81f0a6d00d2617006
-recheck=matcher-cli-callable-entrypoint-20261224-1220
+ed298bb87872bc25ba56189ae09237b290639885
+recheck=matcher-cli-syntax-fix-20261224-1225
