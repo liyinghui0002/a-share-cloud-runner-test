@@ -1,0 +1,134 @@
+name: CloudOps scoped code writer exact-ref validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "validation/code-writer-request.txt"
+      - ".github/workflows/cloudops-code-writer-exact-ref.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudops-code-writer-exact-ref
+  cancel-in-progress: false
+
+jobs:
+  validate-scoped-code-writer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout validation request
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Read and validate exact source pin
+        id: request
+        run: |
+          set -euo pipefail
+          SOURCE_REPO="$(sed -n '1p' validation/code-writer-request.txt | tr -d '\r\n')"
+          SOURCE_REF="$(sed -n '2p' validation/code-writer-request.txt | tr -d '\r\n')"
+          EXPECTED_SHA="$(sed -n '3p' validation/code-writer-request.txt | tr -d '\r\n')"
+          REQUEST_ID="$(sed -n '4p' validation/code-writer-request.txt | tr -d '\r\n')"
+          test "$SOURCE_REPO" = "liyinghui0002/cloudops-control"
+          test "$SOURCE_REF" = "gpt/scoped-writer-final-dirfd-20261223"
+          test "$REQUEST_ID" = "CLOUDOPS-SCOPED-WRITER-PR28"
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          echo "source_repo=$SOURCE_REPO" >> "$GITHUB_OUTPUT"
+          echo "source_ref=$SOURCE_REF" >> "$GITHUB_OUTPUT"
+          echo "expected_sha=$EXPECTED_SHA" >> "$GITHUB_OUTPUT"
+          echo "request_id=$REQUEST_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Configure CloudOps repository-scoped read-only deploy key
+        env:
+          DEPLOY_KEY: ${{ secrets.CLOUDOPS_CONTROL_READONLY_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing CLOUDOPS_CONTROL_READONLY_DEPLOY_KEY; tests NOT_RUN." >&2; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Checkout exact CloudOps source read-only
+        id: source
+        env:
+          SOURCE_REF: ${{ steps.request.outputs.source_ref }}
+          EXPECTED_SHA: ${{ steps.request.outputs.expected_sha }}
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$SOURCE_REF" git@github.com:liyinghui0002/cloudops-control.git source
+          SOURCE_SHA="$(git -C source rev-parse HEAD)"
+          echo "source_sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
+          echo "Exact source branch checked out: $SOURCE_REF"
+          echo "Exact source SHA: $SOURCE_SHA"
+          test "$SOURCE_SHA" = "$EXPECTED_SHA" || { echo "source SHA mismatch" >&2; exit 1; }
+
+      - name: Set up Python and Node
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Syntax-check fixed executors
+        working-directory: source
+        run: |
+          set -euo pipefail
+          bash -n runner.sh execute-task.sh task-types/scoped_code_change.sh
+          python3 -m py_compile scripts/scoped_code_writer.py tests/test_scoped_code_writer.py
+
+      - name: Run scoped code writer isolated local integration tests
+        working-directory: source
+        run: python3 tests/test_scoped_code_writer.py
+
+      - name: Run whitelist and task-ID boundary tests
+        working-directory: source
+        run: bash tests/whitelist-runner.test.sh
+
+      - name: Run existing runner state and concurrency regressions
+        working-directory: source
+        run: |
+          set -euo pipefail
+          bash tests/runner-state.test.sh
+          bash tests/runner-single-instance.test.sh
+          bash tests/runner-push-retry.test.sh
+          bash tests/runner-commit-retry.test.sh
+          bash tests/runner-heartbeat.test.sh
+
+      - name: Run existing Cloud Vault and heartbeat regressions
+        working-directory: source
+        run: |
+          set -euo pipefail
+          python3 tests/test_cloud_vault_heartbeat.py
+          python3 tests/test_cloud_vault_poller.py
+          node --test tests/heartbeat-worker.test.mjs
+
+      - name: Remove read-only SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+
+      - name: Record exact source receipt
+        if: always() && steps.source.outcome == 'success'
+        env:
+          REQUEST_ID: ${{ steps.request.outputs.request_id }}
+          SOURCE_REF: ${{ steps.request.outputs.source_ref }}
+          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
+          EXPECTED_SHA: ${{ steps.request.outputs.expected_sha }}
+        run: |
+          {
+            echo "## CloudOps scoped code writer exact-ref validation"
+            echo "- Request: $REQUEST_ID"
+            echo "- Source ref: $SOURCE_REF"
+            echo "- Exact source SHA: $SOURCE_SHA"
+            echo "- Expected SHA: $EXPECTED_SHA"
+            echo "- Local temp Git remotes and fake gh only; no real repository write."
+            echo "- No host activation, secret, live dispatch, merge or deployment."
+          } >> "$GITHUB_STEP_SUMMARY"
