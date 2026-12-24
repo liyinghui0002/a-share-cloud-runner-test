@@ -91,7 +91,7 @@ jobs:
 
       - name: Run Cloud Vault Worker and bootstrap tests
         id: cloud_vault_tests
-        if: always()
+        if: always() && steps.source.outcome == 'success'
         working-directory: private-source/cloud-vault
         run: npm test
 
