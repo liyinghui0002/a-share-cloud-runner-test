@@ -1,0 +1,67 @@
+name: Deploy CloudOps heartbeat collector
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_production_deploy:
+        description: "Explicitly confirm deployment of the authenticated heartbeat collector"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudops-heartbeat-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: inputs.confirm_production_deploy == true
+    environment: cloudflare-production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN_ROTATED }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      HEARTBEAT_TOKEN: ${{ secrets.HEARTBEAT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate deployment prerequisites without revealing secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${CLOUDFLARE_API_TOKEN:-}" || { echo "Missing CF_API_TOKEN_ROTATED Actions secret"; exit 2; }
+          test -n "${CLOUDFLARE_ACCOUNT_ID:-}" || { echo "Missing CF_ACCOUNT_ID Actions secret"; exit 2; }
+          test -n "${HEARTBEAT_TOKEN:-}" || { echo "Missing HEARTBEAT_TOKEN Actions secret; configure the same value on the Runner host"; exit 2; }
+          [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-fA-F0-9]{32}$ ]] || { echo "CF_ACCOUNT_ID format invalid"; exit 2; }
+          test "${#HEARTBEAT_TOKEN}" -ge 32 || { echo "HEARTBEAT_TOKEN must be at least 32 characters"; exit 2; }
+          echo "Required secrets are present; values suppressed."
+          npx --yes wrangler@4 whoami >/dev/null
+          echo "Cloudflare token authentication succeeded; identity details suppressed."
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Deploy Worker and Durable Object migration
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4 deploy --config cloudflare/wrangler.toml
+      - name: Set authenticated collector secret
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s' "$HEARTBEAT_TOKEN" | npx --yes wrangler@4 secret put HEARTBEAT_TOKEN --config cloudflare/wrangler.toml
+      - name: Record deployment boundary
+        run: |
+          {
+            echo "## CloudOps heartbeat collector deployment"
+            echo "- Worker and Durable Object migration deployment command completed."
+            echo "- HEARTBEAT_TOKEN configured as a Cloudflare secret; value suppressed."
+            echo "- No D1 database created."
+            echo "- Runner host still requires HEARTBEAT_URL and the same HEARTBEAT_TOKEN."
+            echo "- Do not declare remote heartbeat active until a real Runner heartbeat is received and read back from /status."
+          } >> "$GITHUB_STEP_SUMMARY"
