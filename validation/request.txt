@@ -1,4 +1,4 @@
-gpt/issue7-credential-alerts-safe-v3-20261223
-CREDENTIAL-LIFECYCLE-EXACT-HEAD
-387afa4950688108f331ac75d7d937f16e538429
-recheck=pr132-credential-only-runner-guard-fix-20261224
+gpt/recurrence-controls-port-20261224
+GPT-SELF-LEARNING-PR139
+0464da7b4395b90600e99cdb16da9b60859635fb
+recheck=summary-evidence-chain-false-green-20261224-1205
