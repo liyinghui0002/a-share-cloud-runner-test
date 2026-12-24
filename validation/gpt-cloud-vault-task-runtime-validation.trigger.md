@@ -32,3 +32,11 @@
 - Compare at request: 18 ahead / 0 behind; merge base e812ee9ad26a3cd2d24e69f4f7953522b8e47dcb.
 - Scope: exact checkout, Node 22 syntax, complete Cloud Vault Worker/queue/client tests, governance tests, canonical task-index CLI and SSH cleanup.
 - Mode: public trusted-main read-only validation only; no D1/Worker deployment, no production API call, no task dispatch or live claim.
+
+
+## 2026-12-25 final PR146 latest-main receipt sync validation
+- Source repository: `liyinghui0002/ai-cloud-workstation`
+- Source branch: `gpt/ready-contract-mainline-port-20261224`
+- Expected source SHA: `a91f98d2000f70e6cd5da1fa633a87dd618bdc0f`
+- Scope: exact checkout, Node 22 syntax, complete Cloud Vault Worker/queue/client tests, governance tests, canonical task-index CLI and SSH cleanup.
+- Mode: public trusted-main read-only validation only; no D1/Worker deployment, no production API call, no task dispatch or live claim.
