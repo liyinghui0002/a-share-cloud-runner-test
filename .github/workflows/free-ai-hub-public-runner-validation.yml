@@ -6,11 +6,6 @@ on:
     paths:
       - validation/free-ai-hub-public-runner.trigger.md
       - .github/workflows/free-ai-hub-public-runner-validation.yml
-  pull_request:
-    branches: [main]
-    paths:
-      - validation/free-ai-hub-public-runner.trigger.md
-      - .github/workflows/free-ai-hub-public-runner-validation.yml
   workflow_dispatch:
 
 permissions:
@@ -21,8 +16,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Secret-bearing validation is restricted to trusted main refs only.
+  # No pull_request event may execute this credentialed job.
   preflight:
-    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'gpt/free-ai-hub-pr5-exact-sha-')
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
       key_available: ${{ steps.check.outputs.key_available }}
