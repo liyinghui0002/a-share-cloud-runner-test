@@ -27,7 +27,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
       SOURCE_REF: ${{ github.event_name == 'push' && 'gpt/task-index-explicit-ready-contract-20261224' || inputs.source_ref }}
-      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && 'fd943f625edebcf0ff6938bfe1614d34cafddcc8' || inputs.expected_source_sha }}
+      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && '8e5bacec80c53cfea636fa9b369746f50fc969e4' || inputs.expected_source_sha }}
     steps:
       - name: Checkout public validation workflow
         uses: actions/checkout@v4
