@@ -60,7 +60,7 @@ jobs:
           git clone --depth 1 --branch gpt/learning-doubao-rebase-20261221 git@github.com:liyinghui0002/a-share-independent-system.git private-source
           actual="$(git -C private-source rev-parse HEAD)"
           echo "PRIVATE_SOURCE_SHA=$actual"
-          test "$actual" = "298ae8c302a2587a60ecd58a391bab37822493c8"
+          test "$actual" = "d5aa4ed3dd8ba5b40be8c42dcac9ef51285ef891"
       - name: Set up source dependencies
         uses: actions/setup-python@v5
         with:
