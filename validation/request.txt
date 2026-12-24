@@ -1,4 +1,4 @@
-gpt/outcome-ledger-jsonl-boundary-guard-20261224
-GOVERNANCE-OUTCOME-LEDGER-FOCUSED
-5b0ad8d31db6dcb1dead1c3adf4924fac4e01dbe
-recheck=pr147-final-ledger-release-progress-sync-20261224
+gpt/issue7-credential-alerts-safe-v3-20261223
+CREDENTIAL-LIFECYCLE-EXACT-HEAD
+387afa4950688108f331ac75d7d937f16e538429
+recheck=pr132-current-main-synced-head-20261224
