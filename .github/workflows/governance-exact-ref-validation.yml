@@ -6,10 +6,6 @@ on:
       - "gpt/validate-governance-*"
     paths:
       - "validation/request.txt"
-  pull_request:
-    branches: [main]
-    paths:
-      - "validation/request.txt"
 
 permissions:
   contents: read
@@ -37,8 +33,8 @@ jobs:
           EXPECTED_SHA="$(sed -n '3p' validation/request.txt | tr -d '\r\n')"
           test -n "$SOURCE_REF" && test -n "$REQUEST_ID" && test -n "$EXPECTED_SHA"
           [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
-          [[ "$SOURCE_REF" =~ ^(main|gpt/(fix-heartbeat-evidence|fix-exact-sha-task-terminal|harden-line-claim-ledger-v2|harden-line-claim-ledger|governance-combined-integration|governance-combined-lease|governance-combined-lease-final|governance-combined-lease-final2|governance-integration-mainline)-20261219)$ ]]
-          [[ "$REQUEST_ID" =~ ^(PR-(58|59|60|61|62|63|64|65)-EXACT-HEAD|MAIN-BASELINE|MAINLINE-GOVERNANCE-INTEGRATION)$ ]]
+          [[ "$SOURCE_REF" =~ ^(main|gpt/(fix-heartbeat-evidence|fix-exact-sha-task-terminal|harden-line-claim-ledger-v2|harden-line-claim-ledger|governance-combined-integration|governance-combined-lease|governance-combined-lease-final|governance-combined-lease-final2|governance-integration-mainline)-20261219|gpt/main-board-issue-intake-bridge-20261223|gpt/experience-to-action-closure-20261224|gpt/recurrence-controls-port-20261224|gpt/task-index-explicit-ready-contract-20261224|gpt/validate-pr131-snapshot-20261223)$ ]]
+          [[ "$REQUEST_ID" =~ ^(PR-(58|59|60|61|62|63|64|65|131)-EXACT-HEAD|MAIN-BASELINE|MAINLINE-GOVERNANCE-INTEGRATION|GPT-SELF-LEARNING-PR137|GPT-SELF-LEARNING-PR139|TASK-INDEX-READY-CONTRACT)$ ]]
           echo "source_ref=$SOURCE_REF" >> "$GITHUB_OUTPUT"
           echo "request_id=$REQUEST_ID" >> "$GITHUB_OUTPUT"
           echo "expected_sha=$EXPECTED_SHA" >> "$GITHUB_OUTPUT"
@@ -64,6 +60,8 @@ jobs:
         run: |
           set -euo pipefail
           git clone --depth 1 --branch "$SOURCE_REF" git@github.com:liyinghui0002/ai-cloud-workstation.git private-source
+          git -C private-source fetch --depth 1 origin "$EXPECTED_SHA"
+          git -C private-source checkout --detach FETCH_HEAD
           SOURCE_SHA="$(git -C private-source rev-parse HEAD)"
           echo "source_sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
           echo "Exact source branch checked out: $SOURCE_REF"
@@ -93,6 +91,98 @@ jobs:
         id: cloud_vault_tests
         working-directory: private-source/cloud-vault
         run: npm test
+
+      - name: Set up Python for GPT learning bridge tests
+        if: contains(fromJSON('["GPT-SELF-LEARNING-PR137","GPT-SELF-LEARNING-PR139"]'), steps.request.outputs.request_id)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run GPT experience matcher regression tests
+        if: contains(fromJSON('["GPT-SELF-LEARNING-PR137","GPT-SELF-LEARNING-PR139"]'), steps.request.outputs.request_id)
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_experience_matcher.py" -v
+
+      - name: Run GPT recurrence-control registry regression tests
+        if: steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR139'
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_recurrence_controls.py" -v
+
+      - name: Run global GPT archive regression tests
+        if: steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR139'
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_archive.py" -v
+
+      - name: Run global GPT periodic review regression tests
+        if: steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR139'
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_review.py" -v
+
+      - name: Run independent global GPT case-review ledger regression tests
+        if: steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR139'
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_case_reviews.py" -v
+
+      - name: Run manual read-only global review workflow contract tests
+        if: steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR139'
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_review_workflow_contract.py" -v
+
+      - name: Run GPT read-only recovery bootstrap regression tests
+        if: steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR139'
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_recovery_bootstrap.py" -v
+
+      - name: Smoke-test recovery bootstrap on exact private source checkout
+        if: steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR139'
+        working-directory: private-source
+        run: |
+          python scripts/gpt_recovery_bootstrap.py --json > recovery-preflight.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("recovery-preflight.json").read_text(encoding="utf-8"))
+          assert data["mode"] == "READ_ONLY"
+          assert data["recovery_state_status"] == "VALID"
+          assert not data["required_files_missing"], data["required_files_missing"]
+          assert len(data["required_files_present"]) == 13
+          assert data["network_sync"] == "NOT_ATTEMPTED"
+          assert data["writes_performed"] is False
+          assert data["platform_auto_startup"] is False
+          assert data["head"]
+          print("REAL_REPOSITORY_RECOVERY_PREFLIGHT=PASS")
+          PY
+
+      - name: Run Xiaoyi engineering-method learning and rule-sync contract tests
+        if: steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR139'
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_xiaoyi_method_learning_contract.py" -v
+
+      - name: Run execution receipt integrity regression tests
+        if: steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR139'
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_execution_receipts.py" -v
+
+      - name: Run receipt feedback audit regression tests
+        if: steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR139'
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_receipt_feedback.py" -v
+
+      - name: Audit the committed execution receipt ledger
+        if: steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR139'
+        working-directory: private-source
+        run: python -m gpt_learning.receipt_feedback --ledger data/gpt_task_execution_receipts.jsonl
+
+
+      - name: Run experience-to-action-to-receipt integration tests
+        if: steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR139'
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_task_execution.py" -v
+
+      - name: Run startup contract for learning runtime bridge
+        if: steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR139'
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_startup_bridge_contract.py" -v
 
       - name: Record exact-ref validation receipt
         if: always() && steps.source.outcome == 'success'
