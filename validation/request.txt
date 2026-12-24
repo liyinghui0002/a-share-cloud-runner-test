@@ -1,4 +1,4 @@
-gpt/issue143-phase6-parallel-claim-20261224
-ISSUE-CLAIM-WRITEBACK-EXACT-HEAD
-06196b2c2ee571ae9e7fd42b1ac7ef7c2206a8b3
-recheck=issue-claim-sync-fail-closed-and-exact-source-20261224
+gpt/repo-visibility-and-role-inventory-20261224
+GOVERNANCE-OUTCOME-LEDGER-FOCUSED
+ec19e6907c70c9d63059b2d90b1d13269ba331ed
+recheck=pr148-latest-main-sync-exact-sha-20261224
