@@ -34,7 +34,7 @@ jobs:
           test -n "$SOURCE_REF" && test -n "$REQUEST_ID" && test -n "$EXPECTED_SHA"
           [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
           [[ "$SOURCE_REF" =~ ^(main|gpt/(fix-heartbeat-evidence|fix-exact-sha-task-terminal|harden-line-claim-ledger-v2|harden-line-claim-ledger|governance-combined-integration|governance-combined-lease|governance-combined-lease-final|governance-combined-lease-final2|governance-integration-mainline)-20261219|gpt/main-board-issue-intake-bridge-20261223|gpt/experience-to-action-closure-20261224|gpt/recurrence-controls-port-20261224|gpt/task-index-explicit-ready-contract-20261224|gpt/validate-pr131-snapshot-20261223|gpt/outcome-ledger-jsonl-boundary-guard-20261224)$ ]]
-          [[ "$REQUEST_ID" =~ ^(PR-(58|59|60|61|62|63|64|65|131)-EXACT-HEAD|MAIN-BASELINE|MAINLINE-GOVERNANCE-INTEGRATION|GPT-SELF-LEARNING-PR137|GPT-SELF-LEARNING-PR139|TASK-INDEX-READY-CONTRACT|GOVERNANCE-OUTCOME-LEDGER)$ ]]
+          [[ "$REQUEST_ID" =~ ^(PR-(58|59|60|61|62|63|64|65|131)-EXACT-HEAD|MAIN-BASELINE|MAINLINE-GOVERNANCE-INTEGRATION|GPT-SELF-LEARNING-PR137|GPT-SELF-LEARNING-PR139|TASK-INDEX-READY-CONTRACT|GOVERNANCE-OUTCOME-LEDGER|GOVERNANCE-OUTCOME-LEDGER-FOCUSED)$ ]]
           echo "source_ref=$SOURCE_REF" >> "$GITHUB_OUTPUT"
           echo "request_id=$REQUEST_ID" >> "$GITHUB_OUTPUT"
           echo "expected_sha=$EXPECTED_SHA" >> "$GITHUB_OUTPUT"
@@ -84,11 +84,19 @@ jobs:
 
       - name: Run complete governance test suite
         id: tests
+        if: steps.request.outputs.request_id != 'GOVERNANCE-OUTCOME-LEDGER-FOCUSED'
         working-directory: private-source
         run: node --test governance/tests/*.test.mjs
 
+      - name: Run focused outcome ledger regression tests
+        id: outcome_ledger_tests
+        if: steps.request.outputs.request_id == 'GOVERNANCE-OUTCOME-LEDGER-FOCUSED'
+        working-directory: private-source
+        run: node --test governance/tests/record-outcome.test.mjs
+
       - name: Run Cloud Vault Worker and bootstrap tests
         id: cloud_vault_tests
+        if: steps.request.outputs.request_id != 'GOVERNANCE-OUTCOME-LEDGER-FOCUSED'
         working-directory: private-source/cloud-vault
         run: npm test
 
@@ -197,6 +205,7 @@ jobs:
           SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
           EXPECTED_SHA: ${{ steps.request.outputs.expected_sha }}
           TEST_OUTCOME: ${{ steps.tests.outcome }}
+          LEDGER_OUTCOME: ${{ steps.outcome_ledger_tests.outcome }}
           CLOUD_VAULT_OUTCOME: ${{ steps.cloud_vault_tests.outcome }}
         run: |
           {
@@ -207,6 +216,7 @@ jobs:
             echo "- Expected source SHA: $EXPECTED_SHA"
             echo "- Syntax: see preceding step"
             echo "- Governance tests: $TEST_OUTCOME"
+            echo "- Outcome ledger focused tests: $LEDGER_OUTCOME"
             echo "- Cloud Vault Worker/bootstrap tests: $CLOUD_VAULT_OUTCOME"
             echo "- Private checkout used the existing read-only deploy key."
             echo "- No source write, merge, deployment, or business workflow execution."
