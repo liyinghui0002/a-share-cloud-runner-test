@@ -1,3 +1,3 @@
-gpt/ready-contract-mainline-port-20261224
-TASK-INDEX-READY-CONTRACT
-cc25800c54fbde26652f95c53026a21e21fd1b82
+gpt/outcome-ledger-jsonl-boundary-guard-20261224
+GOVERNANCE-OUTCOME-LEDGER-FOCUSED
+b2b4abbdcd3524e58a78867d67904e2fd2c73df2
