@@ -13,3 +13,5 @@
 - Regression follow-up: validate current-snapshot-derived task-index counts at `1174ed274d35c04a8516b268b126f578e6da6f19`.
 
 - Final sync follow-up: validate latest-main merge commit `1174ed274d35c04a8516b268b126f578e6da6f19`.
+
+- Recheck request: 2026-12-24T07:xxZ — rerun the existing trusted-main exact-SHA workflow against the pinned source SHA above; read-only only.
