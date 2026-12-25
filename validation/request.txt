@@ -1,4 +1,4 @@
-gpt/active-task-index-15-card-capacity-20261223
-PR-65-EXACT-HEAD
-1b3af15a4ca4e3b352d6b19f35ea7e0dd01e3a9c
-diagnostic=active-task-index-never-dispatches-night-plan-and-startup-boundary
+gpt/pr137-core-modules-current-main-20261225-1710
+GPT-SELF-LEARNING-PR154
+05782facca5e1c4b8efbaa844296457c7df86c50
+gpt-self-learning-core-exact-head-validation
