@@ -1,3 +1,3 @@
-gpt/ready-contract-mainline-port-20261224
-PR-146-EXACT-HEAD
-9c896c14dd87360bf6873b9d179a079c26c26617
+gpt/claim-first-parallel-board-continuation-20261225
+PR-146-149-COMBINED-EXACT-HEAD
+f57c67c2bac182d8941d9cc9713861f6370dde3b
