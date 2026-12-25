@@ -1,3 +1,3 @@
 gpt/issue143-phase6-parallel-claim-20261224
 PR-149-CLAIM-WRITEBACK-EXACT-HEAD
-a36c88c4aa5adb893fdb520efb7251415caa12ad
+6197f4bcda13518b8e3db7d858bc5ee7bf3370fa
