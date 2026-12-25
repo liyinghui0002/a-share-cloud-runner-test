@@ -1,4 +1,4 @@
 gpt/pr137-core-modules-current-main-20261225-1710
 GPT-SELF-LEARNING-PR154
 05782facca5e1c4b8efbaa844296457c7df86c50
-gpt-self-learning-core-exact-head-validation-v2
+gpt-self-learning-core-exact-head-validation-v3
