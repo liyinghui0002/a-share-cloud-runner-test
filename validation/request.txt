@@ -1,3 +1,3 @@
-gpt/pr146-pr149-combined-code-only-20261225
-PR-151-CODE-ONLY-EXACT-HEAD
-dcc546b5e24970fa48a677d223ab476d28b633ba
+gpt/issue143-phase6-parallel-claim-20261224
+PR-149-CLAIM-WRITEBACK-EXACT-HEAD
+f64b8d361ff0defad2a5c1719244b71b8bafd0c6
