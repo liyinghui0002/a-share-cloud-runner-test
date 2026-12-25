@@ -26,8 +26,8 @@ jobs:
     timeout-minutes: 20
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
-      SOURCE_REF: ${{ github.event_name == 'push' && 'gpt/ready-contract-mainline-port-20261224' || inputs.source_ref }}
-      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && 'a91f98d2000f70e6cd5da1fa633a87dd618bdc0f' || inputs.expected_source_sha }}
+      SOURCE_REF: ${{ github.event_name == 'push' && 'gpt/pr151-current-main-refresh-20261225-0902' || inputs.source_ref }}
+      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'push' && '637524febeeb5c453134239739af515ddaf1e36f' || inputs.expected_source_sha }}
     steps:
       - name: Checkout public validation workflow
         uses: actions/checkout@v4
