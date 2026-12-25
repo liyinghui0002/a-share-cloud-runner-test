@@ -12,7 +12,7 @@ on:
         description: Exact 40-character private source commit SHA
         required: true
         type: string
-        default: 367fe6718c3ebdb46479796eba97ed63bbcae7c9
+        default: 09da98fb64ae20328a41e6e699f1f03d23ff3eef
   push:
     branches: [main]
     paths:
@@ -32,7 +32,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
       SOURCE_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.source_ref || 'gpt/recurrence-controls-port-20261224' }}
-      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_source_sha || '367fe6718c3ebdb46479796eba97ed63bbcae7c9' }}
+      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_source_sha || '09da98fb64ae20328a41e6e699f1f03d23ff3eef' }}
     steps:
       - name: Checkout public validation workflow
         uses: actions/checkout@v4
