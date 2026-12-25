@@ -1,6 +1,18 @@
 name: GPT self-learning core exact-SHA validation
 
 on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Exact private ai-cloud-workstation branch
+        required: true
+        type: string
+        default: gpt/recurrence-controls-port-20261224
+      expected_source_sha:
+        description: Exact 40-character private source commit SHA
+        required: true
+        type: string
+        default: 0ee27313c9937bf955b52dc6deb2bef8cad17939
   push:
     branches: [main]
     paths:
@@ -19,8 +31,8 @@ jobs:
     timeout-minutes: 15
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
-      SOURCE_REF: gpt/recurrence-controls-port-20261224
-      EXPECTED_SOURCE_SHA: 5539dac40e85280492cc39589f30f4be53937b2b
+      SOURCE_REF: ${{ inputs.source_ref || 'gpt/recurrence-controls-port-20261224' }}
+      EXPECTED_SOURCE_SHA: ${{ inputs.expected_source_sha || '0ee27313c9937bf955b52dc6deb2bef8cad17939' }}
     steps:
       - name: Checkout public validation workflow
         uses: actions/checkout@v4
