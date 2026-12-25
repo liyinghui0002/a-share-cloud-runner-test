@@ -40,3 +40,11 @@
 - Expected source SHA: `a91f98d2000f70e6cd5da1fa633a87dd618bdc0f`
 - Scope: exact checkout, Node 22 syntax, complete Cloud Vault Worker/queue/client tests, governance tests, canonical task-index CLI and SSH cleanup.
 - Mode: public trusted-main read-only validation only; no D1/Worker deployment, no production API call, no task dispatch or live claim.
+
+
+## 2026-12-25 17:15 +08｜PR152 current-main exact-SHA read-only validation request
+- Source repository: `liyinghui0002/ai-cloud-workstation`
+- Source branch: `gpt/pr151-current-main-refresh-20261225-0902`
+- Expected source SHA: `637524febeeb5c453134239739af515ddaf1e36f`
+- Scope: exact checkout, Node 22 syntax, complete Cloud Vault Worker/queue/client tests, governance tests, canonical task-index CLI, SSH cleanup.
+- Mode: public trusted-main read-only validation only; no D1/Worker deployment, no production API call, no task dispatch or live claim.
