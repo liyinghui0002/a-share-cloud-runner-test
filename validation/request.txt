@@ -1,4 +1,4 @@
 gpt/pr151-current-main-refresh-20261225-0902
 PR-152-EXACT-HEAD
-9b50c8fe34deff2fa4ccdc62903522faf6fc7b97
-pr152-closed-issue-claim-sync-exact-head-validation
+a31aacb42e55cd8f0723b984073117fe0f82171a
+pr152-closed-issue-claim-sync-exact-head-validation-v2
