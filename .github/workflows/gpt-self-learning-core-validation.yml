@@ -1,0 +1,89 @@
+name: GPT self-learning core exact-SHA validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - validation/gpt-self-learning-core-validation.trigger.md
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gpt-self-learning-core-exact-sha
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SOURCE_REPO: liyinghui0002/ai-cloud-workstation
+      SOURCE_REF: gpt/pr137-core-modules-current-main-20261225-1710
+      EXPECTED_SOURCE_SHA: b9a9fa40e124d6e2f8e5ff23e021a27056a248b5
+    steps:
+      - name: Checkout public validation workflow
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure existing read-only source key
+        env:
+          DEPLOY_KEY: ${{ secrets.GPT_CLOUD_VAULT_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing existing read-only source key"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+      - name: Checkout exact private source SHA read-only
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$SOURCE_REF" "git@github.com:$SOURCE_REPO.git" private-source
+          SHA="$(git -C private-source rev-parse HEAD)"
+          echo "PRIVATE_SOURCE_SHA=$SHA" >> "$GITHUB_ENV"
+          test "$SHA" = "$EXPECTED_SOURCE_SHA"
+          echo "Private source checkout exact SHA: $SHA"
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate experience-to-action matcher
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_experience_matcher.py" -v
+      - name: Validate append-only execution receipts
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_execution_receipts.py" -v
+      - name: Validate repository evidence contracts
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_repository_evidence_contract.py" -v
+      - name: Validate committed execution receipt ledger
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from gpt_learning.execution_receipts import validate_execution_receipt
+          path = Path("data/gpt_task_execution_receipts.jsonl")
+          rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+          assert rows, "execution receipt ledger must not be empty"
+          seen = set()
+          for row in rows:
+              validate_execution_receipt(row)
+              assert row["receipt_id"] not in seen, "duplicate receipt_id"
+              seen.add(row["receipt_id"])
+          print(f"Committed execution receipt ledger PASS: {len(rows)} record(s)")
+          PY
+      - name: Record exact validation receipt
+        run: |
+          {
+            echo "- Source SHA: $PRIVATE_SOURCE_SHA"
+            echo "- Scope: experience matcher, append-only execution receipts, repository evidence contracts"
+            echo "- Mode: read-only exact-SHA validation; no production writes or deployment"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
