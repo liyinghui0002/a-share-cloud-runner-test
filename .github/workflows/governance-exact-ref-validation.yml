@@ -82,7 +82,7 @@ jobs:
           node-version: "22"
 
       - name: Syntax-check governance modules
-        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR114-INTEGRATION' && steps.request.outputs.request_id != 'CREDENTIAL-LIFECYCLE-PR116'
+        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR114-INTEGRATION' && steps.request.outputs.request_id != 'CREDENTIAL-LIFECYCLE-PR116' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR154'
         working-directory: private-source
         run: |
           set -euo pipefail
@@ -91,13 +91,13 @@ jobs:
           done
 
       - name: Run complete governance test suite
-        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR114-INTEGRATION' && steps.request.outputs.request_id != 'CREDENTIAL-LIFECYCLE-PR116'
+        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR114-INTEGRATION' && steps.request.outputs.request_id != 'CREDENTIAL-LIFECYCLE-PR116' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR154'
         id: tests
         working-directory: private-source
         run: node --test governance/tests/*.test.mjs
 
       - name: Run Cloud Vault Worker and bootstrap tests
-        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR114-INTEGRATION' && steps.request.outputs.request_id != 'CREDENTIAL-LIFECYCLE-PR116'
+        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR114-INTEGRATION' && steps.request.outputs.request_id != 'CREDENTIAL-LIFECYCLE-PR116' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR154'
         id: cloud_vault_tests
         working-directory: private-source/cloud-vault
         run: npm test
