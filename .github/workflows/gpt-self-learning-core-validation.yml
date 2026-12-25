@@ -19,8 +19,8 @@ jobs:
     timeout-minutes: 15
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
-      SOURCE_REF: gpt/pr137-core-modules-current-main-20261225-1710
-      EXPECTED_SOURCE_SHA: b9a9fa40e124d6e2f8e5ff23e021a27056a248b5
+      SOURCE_REF: gpt/recurrence-controls-port-20261224
+      EXPECTED_SOURCE_SHA: 5539dac40e85280492cc39589f30f4be53937b2b
     steps:
       - name: Checkout public validation workflow
         uses: actions/checkout@v4
@@ -54,6 +54,15 @@ jobs:
       - name: Validate experience-to-action matcher
         working-directory: private-source
         run: python -m unittest discover -s tests -p "test_gpt_experience_matcher.py" -v
+      - name: Validate task execution adapter and action isolation
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_task_execution.py" -v
+      - name: Validate stage-aware sandbox acceptance and one-shot market validation
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_stage_acceptance.py" -v
+      - name: Validate startup invocation bridge and sandbox rule binding
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_startup_bridge_contract.py" -v
       - name: Validate append-only execution receipts
         working-directory: private-source
         run: python -m unittest discover -s tests -p "test_gpt_execution_receipts.py" -v
@@ -81,7 +90,7 @@ jobs:
         run: |
           {
             echo "- Source SHA: $PRIVATE_SOURCE_SHA"
-            echo "- Scope: experience matcher, append-only execution receipts, repository evidence contracts"
+            echo "- Scope: experience matcher, task execution adapter, stage acceptance, startup bridge, append-only execution receipts, repository evidence contracts"
             echo "- Mode: read-only exact-SHA validation; no production writes or deployment"
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Remove SSH material
