@@ -31,8 +31,8 @@ jobs:
     timeout-minutes: 15
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
-      SOURCE_REF: ${{ inputs.source_ref || 'gpt/recurrence-controls-port-20261224' }}
-      EXPECTED_SOURCE_SHA: ${{ inputs.expected_source_sha || '0ee27313c9937bf955b52dc6deb2bef8cad17939' }}
+      SOURCE_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.source_ref || 'gpt/recurrence-controls-port-20261224' }}
+      EXPECTED_SOURCE_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_source_sha || '0ee27313c9937bf955b52dc6deb2bef8cad17939' }}
     steps:
       - name: Checkout public validation workflow
         uses: actions/checkout@v4
