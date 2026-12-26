@@ -1,0 +1,90 @@
+name: Xiaoyi watchdog schedule registry validation
+
+on:
+  push:
+    branches:
+      - validation/xiaoyi-watchdog-registry-20261226
+    paths:
+      - ".github/workflows/xiaoyi-watchdog-registry-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xiaoyi-watchdog-registry-validation
+  cancel-in-progress: false
+
+jobs:
+  exact-source-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SOURCE_REPO: liyinghui0002/xiaoyi-astock
+      SOURCE_REF: gpt/watchdog-live-smoke-code-only-refresh-20261226
+      EXPECTED_SOURCE_SHA: 88b66ac62d7e895fe961a1f210e72ffefa142ccc
+    steps:
+      - name: Checkout public validation controller
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Checkout exact public Xiaoyi source read-only
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$SOURCE_REF" "https://github.com/$SOURCE_REPO.git" private-source
+          SOURCE_SHA="$(git -C private-source rev-parse HEAD)"
+          echo "SOURCE_SHA=$SOURCE_SHA" >> "$GITHUB_ENV"
+          test "$SOURCE_SHA" = "$EXPECTED_SOURCE_SHA" || {
+            echo "Expected $EXPECTED_SOURCE_SHA, got $SOURCE_SHA" >&2
+            exit 1
+          }
+          echo "Exact source SHA verified: $SOURCE_SHA"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Stage historical evidence
+        working-directory: private-source
+        run: python scripts/stage_unit_replay_evidence.py
+
+      - name: Run focused schedule and watchdog contract tests
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p "test_schedule_registry_contract.py" -v
+          python -m unittest discover -s tests -p "test_watchdog_group_receipts.py" -v
+          python -m unittest discover -s tests -p "test_u28_independent_schedule.py" -v
+
+      - name: Run full deterministic test suite
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          python -W error::ResourceWarning -m unittest discover -s tests -v 2>&1 | tee unittest.log
+          grep -E "^Ran [0-9]+ tests|^OK$|^FAILED" unittest.log | tail -5 >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run read-only governance manifest
+        working-directory: private-source
+        run: python ci/governance_manifest.py --check --output "$RUNNER_TEMP/xiaoyi-unit-manifest.json"
+
+      - name: Record exact source receipt
+        if: always()
+        run: |
+          {
+            echo "## Xiaoyi watchdog/schedule registry validation"
+            echo "- Source repo: $SOURCE_REPO"
+            echo "- Source ref: $SOURCE_REF"
+            echo "- Exact source SHA: $SOURCE_SHA"
+            echo "- Expected source SHA: $EXPECTED_SOURCE_SHA"
+            echo "- No live market requests, schedule triggers, writes to source, merge, or production actions."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload read-only manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xiaoyi-watchdog-registry-manifest-\${{ github.run_id }}
+          path: \${{ runner.temp }}/xiaoyi-unit-manifest.json
+          if-no-files-found: ignore
+          retention-days: 14
