@@ -70,3 +70,5 @@ jobs:
             echo "- Runner: public GitHub-hosted runner in a-share-cloud-runner-test"
             echo "- Scope: complete isolated unit/replay test suite; no production workflow, cron, Secret, notification, or market-data request"
           } >> "$GITHUB_STEP_SUMMARY"
+
+# Trigger a fresh public-runner validation for the pinned source SHA.
