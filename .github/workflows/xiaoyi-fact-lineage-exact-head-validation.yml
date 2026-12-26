@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: liyinghui0002/xiaoyi-astock
-          ref: 1f0db5b221d02cd5a8357c0a526b17c6bdbe71dc
+          ref: 139ec216fce15e1bc33eeee29210bebec3e16f25
           path: xiaoyi-source
           persist-credentials: false
       - name: Verify source pin
@@ -34,7 +34,7 @@ jobs:
         run: |
           set -euo pipefail
           actual="$(git rev-parse HEAD)"
-          expected="1f0db5b221d02cd5a8357c0a526b17c6bdbe71dc"
+          expected="139ec216fce15e1bc33eeee29210bebec3e16f25"
           echo "XIAOYI_SOURCE_SHA=$actual" >> "$GITHUB_ENV"
           test "$actual" = "$expected"
           echo "Validated exact xiaoyi source SHA: $actual"
@@ -42,7 +42,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run receipt-lineage focused regressions
+      - name: Run receipt-lineage focused regressions and learning-rule source receipt
         working-directory: xiaoyi-source
         run: |
           set -euo pipefail
@@ -60,7 +60,7 @@ jobs:
         run: |
           {
             echo "## xiaoyi fact-lineage exact-head validation"
-            echo "- Source SHA: 1f0db5b221d02cd5a8357c0a526b17c6bdbe71dc"
+            echo "- Source SHA: 139ec216fce15e1bc33eeee29210bebec3e16f25"
             echo "- Runner SHA: ${{ github.sha }}"
             echo "- Mode: public runner, read-only source checkout, deterministic tests only"
             echo "- Production schedules, secrets, notifications and holdings: untouched"
