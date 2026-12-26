@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: liyinghui0002/xiaoyi-astock
-          ref: a5f812c1d28577a12326fcae2e6b1102f9aa75c6
+          ref: 924d275a079542c12f99e66dc015ac050414f1fc
           path: xiaoyi-source
           persist-credentials: false
 
