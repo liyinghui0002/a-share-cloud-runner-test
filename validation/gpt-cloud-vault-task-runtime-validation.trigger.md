@@ -48,3 +48,11 @@
 - Expected source SHA: `637524febeeb5c453134239739af515ddaf1e36f`
 - Scope: exact checkout, Node 22 syntax, complete Cloud Vault Worker/queue/client tests, governance tests, canonical task-index CLI, SSH cleanup.
 - Mode: public trusted-main read-only validation only; no D1/Worker deployment, no production API call, no task dispatch or live claim.
+
+
+## 2026-12-26 09:08 +08｜PR152 current-head sandbox regression validation
+- Private source repository: `liyinghui0002/ai-cloud-workstation`
+- Source branch: `gpt/pr151-current-main-refresh-20261225-0902`
+- Expected source SHA: `b787420096306c6ed9d7554ecbd745e7088c9f33`
+- Scope: exact read-only checkout; Node 22 syntax; full Cloud Vault Worker/task/client tests; governance tests; canonical task-index audit; SSH cleanup.
+- Mode: public runner validation only; no D1/Worker deployment, no production API call, no task dispatch or live claim.
