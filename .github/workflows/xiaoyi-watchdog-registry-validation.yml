@@ -21,7 +21,7 @@ jobs:
     env:
       SOURCE_REPO: liyinghui0002/xiaoyi-astock
       SOURCE_REF: gpt/watchdog-live-smoke-code-only-refresh-20261226
-      EXPECTED_SOURCE_SHA: 63ca0f373e2925b9d644018bc2cbcde077587402
+      EXPECTED_SOURCE_SHA: 970e2ecaeec00474a275a8118a212d49f432e113
     steps:
       - name: Checkout public validation controller
         uses: actions/checkout@v4
