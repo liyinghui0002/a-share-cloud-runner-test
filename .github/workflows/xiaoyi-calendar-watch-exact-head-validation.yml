@@ -1,0 +1,62 @@
+name: xiaoyi-calendar-watch-exact-head-validation
+on:
+  push:
+    branches:
+      - gpt/xiaoyi-fact-lineage-validation-20261226
+    paths:
+      - ".github/workflows/xiaoyi-calendar-watch-exact-head-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xiaoyi-calendar-watch-exact-head-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout public runner
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Checkout exact public xiaoyi source commit
+        uses: actions/checkout@v4
+        with:
+          repository: liyinghui0002/xiaoyi-astock
+          ref: 836c0eeb616305ec12a74990197265446e15709a
+          path: xiaoyi-source
+          persist-credentials: false
+      - name: Verify source pin
+        working-directory: xiaoyi-source
+        run: |
+          set -euo pipefail
+          actual="$(git rev-parse HEAD)"
+          expected="836c0eeb616305ec12a74990197265446e15709a"
+          test "$actual" = "$expected"
+          echo "Validated exact xiaoyi source SHA: $actual"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run calendar watcher regression
+        working-directory: xiaoyi-source
+        run: python -m unittest discover -s tests -p "test_calendar_watch.py" -v
+      - name: Run complete deterministic test suite
+        working-directory: xiaoyi-source
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -v 2>&1 | tee /tmp/xiaoyi-unittest.log
+          grep -E "^Ran [0-9]+ tests|^OK$|^FAILED" /tmp/xiaoyi-unittest.log | tail -5
+      - name: Record exact validation receipt
+        if: always()
+        run: |
+          {
+            echo "## xiaoyi calendar watcher exact-head validation"
+            echo "- Source SHA: 836c0eeb616305ec12a74990197265446e15709a"
+            echo "- Runner SHA: ${{ github.sha }}"
+            echo "- Mode: public runner, read-only source checkout, deterministic tests only"
+            echo "- Production schedules, secrets, notifications and holdings: untouched"
+          } >> "$GITHUB_STEP_SUMMARY"
