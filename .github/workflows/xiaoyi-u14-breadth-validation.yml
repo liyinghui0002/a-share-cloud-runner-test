@@ -38,7 +38,7 @@ jobs:
           set -euo pipefail
           actual="$(git rev-parse HEAD)"
           echo "SOURCE_SHA=$actual" >> "$GITHUB_ENV"
-          test "$actual" = "a5f812c1d28577a12326fcae2e6b1102f9aa75c6"
+          test "$actual" = "924d275a079542c12f99e66dc015ac050414f1fc"
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -65,7 +65,7 @@ jobs:
           {
             echo "## Exact-head validation"
             echo "- Source repository: liyinghui0002/xiaoyi-astock"
-            echo "- Source commit: a5f812c1d28577a12326fcae2e6b1102f9aa75c6"
+            echo "- Source commit: 924d275a079542c12f99e66dc015ac050414f1fc"
             echo "- Actual source SHA: \${SOURCE_SHA:-not reached}"
             echo "- Runner: public GitHub-hosted runner"
             echo "- Scope: isolated unit/replay tests and read-only governance audit; no production workflow, cron, Secret, notification, or live market-data request"
