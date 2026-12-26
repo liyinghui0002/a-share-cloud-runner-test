@@ -1,0 +1,72 @@
+name: xiaoyi-fact-lineage-exact-head-validation
+on:
+  push:
+    branches:
+      - gpt/xiaoyi-fact-lineage-validation-20261226
+    paths:
+      - ".github/workflows/xiaoyi-fact-lineage-exact-head-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xiaoyi-fact-lineage-exact-head-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout public runner
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Checkout exact public xiaoyi source commit
+        uses: actions/checkout@v4
+        with:
+          repository: liyinghui0002/xiaoyi-astock
+          ref: 1f0db5b221d02cd5a8357c0a526b17c6bdbe71dc
+          path: xiaoyi-source
+          persist-credentials: false
+      - name: Verify source pin
+        working-directory: xiaoyi-source
+        run: |
+          set -euo pipefail
+          actual="$(git rev-parse HEAD)"
+          expected="1f0db5b221d02cd5a8357c0a526b17c6bdbe71dc"
+          echo "XIAOYI_SOURCE_SHA=$actual" >> "$GITHUB_ENV"
+          test "$actual" = "$expected"
+          echo "Validated exact xiaoyi source SHA: $actual"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: xiaoyi-source/requirements.txt
+      - name: Install xiaoyi test dependencies
+        working-directory: xiaoyi-source
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Run receipt-lineage focused regressions
+        working-directory: xiaoyi-source
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p "test_fact_lineage.py" -v
+          python -m unittest discover -s tests -p "test_run_group_lineage_receipt.py" -v
+          python -m unittest discover -s tests -p "test_unit_receipt_write_lineage.py" -v
+      - name: Run complete deterministic test suite
+        working-directory: xiaoyi-source
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -v 2>&1 | tee /tmp/xiaoyi-unittest.log
+          grep -E "^Ran [0-9]+ tests|^OK$|^FAILED" /tmp/xiaoyi-unittest.log | tail -5
+      - name: Record exact validation receipt
+        if: always()
+        run: |
+          {
+            echo "## xiaoyi fact-lineage exact-head validation"
+            echo "- Source SHA: 1f0db5b221d02cd5a8357c0a526b17c6bdbe71dc"
+            echo "- Runner SHA: ${{ github.sha }}"
+            echo "- Mode: public runner, read-only source checkout, deterministic tests only"
+            echo "- Production schedules, secrets, notifications and holdings: untouched"
+          } >> "$GITHUB_STEP_SUMMARY"
