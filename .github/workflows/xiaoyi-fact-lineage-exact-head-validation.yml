@@ -42,11 +42,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: xiaoyi-source/requirements.txt
-      - name: Install xiaoyi test dependencies
-        working-directory: xiaoyi-source
-        run: python -m pip install --disable-pip-version-check -r requirements.txt
       - name: Run receipt-lineage focused regressions
         working-directory: xiaoyi-source
         run: |
