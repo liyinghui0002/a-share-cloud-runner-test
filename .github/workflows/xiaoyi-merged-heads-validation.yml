@@ -1,0 +1,86 @@
+name: xiaoyi-merged-heads-exact-validation
+
+on:
+  push:
+    branches:
+      - validation/xiaoyi-merged-heads-20261226
+    paths:
+      - .github/workflows/xiaoyi-merged-heads-validation.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xiaoyi-merged-heads-exact-validation
+  cancel-in-progress: false
+
+jobs:
+  exact-head-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pr: 130
+            sha: bea6ed6821042a0003db9f1fac0a33732966d393
+          - pr: 142
+            sha: 3703a65b1f4560da4fa57650f5f051b21783a175
+    name: PR ${{ matrix.pr }} exact-head tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout public validation runner
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Checkout exact Xiaoyi source commit read-only
+        uses: actions/checkout@v4
+        with:
+          repository: liyinghui0002/xiaoyi-astock
+          ref: ${{ matrix.sha }}
+          path: xiaoyi-source
+          persist-credentials: false
+
+      - name: Verify exact source HEAD
+        working-directory: xiaoyi-source
+        env:
+          EXPECTED_SHA: ${{ matrix.sha }}
+        run: |
+          set -euo pipefail
+          actual="$(git rev-parse HEAD)"
+          echo "SOURCE_SHA=$actual" >> "$GITHUB_ENV"
+          test "$actual" = "$EXPECTED_SHA"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Stage historical replay evidence
+        working-directory: xiaoyi-source
+        run: python scripts/stage_unit_replay_evidence.py
+
+      - name: Run complete Xiaoyi unit and replay test suite
+        working-directory: xiaoyi-source
+        run: python -m unittest discover -s tests -v
+
+      - name: Run read-only governance manifest audit
+        if: always()
+        continue-on-error: true
+        working-directory: xiaoyi-source
+        run: python ci/governance_manifest.py --check --output "$RUNNER_TEMP/xiaoyi-pr-${{ matrix.pr }}-manifest.json"
+
+      - name: Record exact source receipt
+        if: always()
+        env:
+          PR_NUMBER: ${{ matrix.pr }}
+          EXPECTED_SHA: ${{ matrix.sha }}
+        run: |
+          {
+            echo "## Exact-head validation"
+            echo "- Xiaoyi PR: #$PR_NUMBER"
+            echo "- Expected source SHA: $EXPECTED_SHA"
+            echo "- Actual source SHA: ${SOURCE_SHA:-not reached}"
+            echo "- Runner: public GitHub-hosted runner"
+            echo "- Scope: isolated unit/replay tests and read-only governance audit; no production workflow, cron, Secret, notification, or live market-data request"
+          } >> "$GITHUB_STEP_SUMMARY"
