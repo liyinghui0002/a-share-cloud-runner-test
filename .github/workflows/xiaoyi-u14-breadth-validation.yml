@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: liyinghui0002/xiaoyi-astock
-          ref: 480049d66ecb4b6a25844ffb369b232ced4a4eda
+          ref: 448bb1947e1e0b231e83ee1b9e9cb7572d158edb
           path: xiaoyi-source
           persist-credentials: false
 
@@ -38,7 +38,7 @@ jobs:
           set -euo pipefail
           actual="$(git rev-parse HEAD)"
           echo "SOURCE_SHA=$actual" >> "$GITHUB_ENV"
-          test "$actual" = "480049d66ecb4b6a25844ffb369b232ced4a4eda"
+          test "$actual" = "448bb1947e1e0b231e83ee1b9e9cb7572d158edb"
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -65,7 +65,7 @@ jobs:
           {
             echo "## Exact-head validation"
             echo "- Source repository: liyinghui0002/xiaoyi-astock"
-            echo "- Source commit: 480049d66ecb4b6a25844ffb369b232ced4a4eda"
+            echo "- Source commit: 448bb1947e1e0b231e83ee1b9e9cb7572d158edb"
             echo "- Actual source SHA: \${SOURCE_SHA:-not reached}"
             echo "- Runner: public GitHub-hosted runner"
             echo "- Scope: isolated unit/replay tests and read-only governance audit; no production workflow, cron, Secret, notification, or live market-data request"
