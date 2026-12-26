@@ -1,0 +1,72 @@
+name: xiaoyi-pr121-calendar-watch-exact-head-validation
+
+on:
+  push:
+    branches:
+      - validation/xiaoyi-u13-pr130-20261226
+    paths:
+      - .github/workflows/xiaoyi-pr121-calendar-watch-validation.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xiaoyi-pr121-calendar-watch-validation
+  cancel-in-progress: false
+
+jobs:
+  exact-head-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout public validation runner
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Checkout exact Xiaoyi PR #121 source commit read-only
+        uses: actions/checkout@v4
+        with:
+          repository: liyinghui0002/xiaoyi-astock
+          ref: 03c2940bdbbd7c7c0a071f3b566a86ad880d1094
+          path: xiaoyi-source
+          persist-credentials: false
+
+      - name: Verify exact source HEAD
+        working-directory: xiaoyi-source
+        run: |
+          set -euo pipefail
+          actual="$(git rev-parse HEAD)"
+          echo "SOURCE_SHA=$actual" >> "$GITHUB_ENV"
+          test "$actual" = "03c2940bdbbd7c7c0a071f3b566a86ad880d1094"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Stage historical replay evidence
+        working-directory: xiaoyi-source
+        run: python scripts/stage_unit_replay_evidence.py
+
+      - name: Run complete Xiaoyi unit and replay test suite
+        working-directory: xiaoyi-source
+        run: python -m unittest discover -s tests -v
+
+      - name: Run read-only governance manifest audit
+        if: always()
+        continue-on-error: true
+        working-directory: xiaoyi-source
+        run: python ci/governance_manifest.py --check --output "$RUNNER_TEMP/xiaoyi-pr121-manifest.json"
+
+      - name: Record validation receipt
+        if: always()
+        run: |
+          {
+            echo "## Exact-head validation"
+            echo "- Source repository: liyinghui0002/xiaoyi-astock"
+            echo "- Source commit: 03c2940bdbbd7c7c0a071f3b566a86ad880d1094"
+            echo "- Source SHA verified: ${SOURCE_SHA:-not reached}"
+            echo "- Runner: public GitHub-hosted runner in a-share-cloud-runner-test"
+            echo "- Scope: complete isolated unit/replay test suite; no production workflow, cron, Secret, notification, or market-data request"
+          } >> "$GITHUB_STEP_SUMMARY"
