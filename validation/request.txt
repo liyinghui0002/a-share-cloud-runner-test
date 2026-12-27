@@ -1,0 +1,4 @@
+gpt/task-index-mainline-refresh-v4-20261223
+PR-130-EXACT-HEAD
+a0778d5727d121acebfad7b9cd0adbb907dbb675
+# cli-validation-run
