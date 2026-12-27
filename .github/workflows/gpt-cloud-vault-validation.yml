@@ -6,7 +6,7 @@ on:
       source_ref:
         description: Private ai-cloud-workstation branch or commit to test
         required: true
-        default: feat/gpt-cloud-vault-heartbeat-20261217
+        default: feat/public-ai-onboarding-agent-identity-20261218
 permissions:
   contents: read
   actions: read
@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 15
     env:
       SOURCE_REPO: liyinghui0002/ai-cloud-workstation
-      SOURCE_REF: ${{ inputs.source_ref || 'feat/gpt-cloud-vault-heartbeat-20261217' }}
+      SOURCE_REF: ${{ inputs.source_ref || 'feat/public-ai-onboarding-agent-identity-20261218' }}
     steps:
       - name: Checkout public runner workflow
         uses: actions/checkout@v4
@@ -47,9 +47,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Syntax check
+      - name: Syntax check Worker and reference client
         working-directory: private-source/cloud-vault
-        run: node --check src/index.js
+        run: |
+          node --check src/index.js
+          node --check client/agent-bootstrap.mjs
+      - name: Run reference client bootstrap and heartbeat tests
+        id: client_tests
+        working-directory: private-source/cloud-vault
+        run: node --test tests/agent-bootstrap.test.mjs
       - name: Run complete Cloud Vault Worker and SQLite test suite
         id: worker_tests
         working-directory: private-source/cloud-vault
@@ -115,6 +121,7 @@ jobs:
         if: always() && steps.private_checkout.outcome == 'success'
         working-directory: private-source
         env:
+          CLIENT_TEST_OUTCOME: ${{ steps.client_tests.outcome }}
           WORKER_TEST_OUTCOME: ${{ steps.worker_tests.outcome }}
           GOVERNANCE_TEST_OUTCOME: ${{ steps.governance_tests.outcome }}
           HISTORY_RESTORE_OUTCOME: ${{ steps.restore_history.outcome }}
@@ -124,7 +131,7 @@ jobs:
           ACTION_RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
-          if [ "$WORKER_TEST_OUTCOME" != "success" ] || [ "$GOVERNANCE_TEST_OUTCOME" != "success" ]; then
+          if [ "$CLIENT_TEST_OUTCOME" != "success" ] || [ "$WORKER_TEST_OUTCOME" != "success" ] || [ "$GOVERNANCE_TEST_OUTCOME" != "success" ]; then
             RESULT=failure
             SUMMARY="One or more test suites failed"
           elif [ "$HISTORY_RESTORE_OUTCOME" != "success" ]; then
@@ -147,6 +154,7 @@ jobs:
             "revision": "$SOURCE_REVISION",
             "run_id": "$ACTION_RUN_ID",
             "evidence": [
+              "client_tests=$CLIENT_TEST_OUTCOME",
               "worker_tests=$WORKER_TEST_OUTCOME",
               "governance_tests=$GOVERNANCE_TEST_OUTCOME",
               "history_restore=$HISTORY_RESTORE_OUTCOME",
@@ -178,7 +186,7 @@ jobs:
             echo "- Source ref: $SOURCE_REF"
             echo "- Source commit: $PRIVATE_SOURCE_SHA"
             echo "- Runtime: Node.js 22"
-            echo "- Tests: node --test tests/worker.test.mjs"
+            echo "- Tests: node --test tests/agent-bootstrap.test.mjs; node --test tests/worker.test.mjs; node --test governance/tests/*.test.mjs"
             echo "- Private source was cloned read-only; no source was published as an artifact."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Remove SSH material
