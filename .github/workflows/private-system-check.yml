@@ -123,7 +123,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      SOURCE_REF: ${{ github.ref == 'refs/heads/gpt/ashare-ledger-writer-serialization-20261223' && 'work/strategy-feature-framework-20261216' || (github.event_name == 'push' && 'main' || inputs.source_ref || 'work/strategy-feature-framework-20261216') }}
+      SOURCE_REF: ${{ github.event_name == 'workflow_dispatch' && (inputs.source_ref || 'work/strategy-feature-framework-20261216') || 'work/strategy-feature-framework-20261216' }}
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public runner workflow source
