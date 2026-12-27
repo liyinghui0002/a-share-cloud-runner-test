@@ -84,9 +84,12 @@ name: private-system-readonly-check
 
 on:
   push:
-    branches: [main]
+    branches: [main, gpt/ashare-ledger-writer-serialization-20261223]
     paths:
       - .github/workflows/private-system-check.yml
+      - .github/workflows/ashare-runtime.yml
+      - .github/workflows/ashare-session-runtime.yml
+      - .github/workflows/ashare-unified-manual-capture.yml
   workflow_dispatch:
     inputs:
       source_ref:
@@ -116,11 +119,11 @@ jobs:
     concurrency:
       group: a-share-validation-${{ github.ref }}
       cancel-in-progress: false
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'push' || github.actor == 'liyinghui0002')
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/gpt/ashare-ledger-writer-serialization-20261223') && (github.event_name == 'schedule' || github.event_name == 'push' || github.actor == 'liyinghui0002')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      SOURCE_REF: ${{ github.event_name == 'push' && 'main' || inputs.source_ref || 'work/strategy-feature-framework-20261216' }}
+      SOURCE_REF: ${{ github.event_name == 'workflow_dispatch' && (inputs.source_ref || 'work/strategy-feature-framework-20261216') || 'work/strategy-feature-framework-20261216' }}
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public runner workflow source
@@ -226,7 +229,7 @@ jobs:
             run_cli_if_supported schedule-audit --workflow ../.github/workflows/ashare-runtime.yml
           fi
           run_cli_if_supported demo
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "${{ inputs.run_provider_smoke }}" = "true" ]; then
+          if { [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "${{ inputs.run_provider_smoke }}" = "true" ]; } || { [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/gpt/ashare-ledger-writer-serialization-20261223" ]; }; then
             run_cli_if_supported provider-smoke
           else
             echo "Validation-only run: no scheduled business runtime, bootstrap capture, live provider smoke, or notification dispatch."
