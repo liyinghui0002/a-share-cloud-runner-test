@@ -29,7 +29,7 @@ jobs:
           set -euo pipefail
           test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
           install -m 700 -d ~/.ssh
-          printf '%s\\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
           chmod 600 ~/.ssh/known_hosts
@@ -74,9 +74,9 @@ jobs:
           import os, sys
           title = "A股系统通知通道测试"
           body = (
-              "这是一条由 GitHub Actions 手动触发的固定测试消息。\\n\\n"
-              f"测试运行编号：{os.environ.get('TEST_RUN_ID', 'unknown')}\\n"
-              "用途：仅验证当前配置的 PushPlus 微信推送与 SMTP 邮件发送通道。\\n"
+              "这是一条由 GitHub Actions 手动触发的固定测试消息。\n\n"
+              f"测试运行编号：{os.environ.get('TEST_RUN_ID', 'unknown')}\n"
+              "用途：仅验证当前配置的 PushPlus 微信推送与 SMTP 邮件发送通道。\n"
               "本次不运行选股任务、不修改数据、不触发交易。"
           )
           result = send_notification_bundle(title, body)
