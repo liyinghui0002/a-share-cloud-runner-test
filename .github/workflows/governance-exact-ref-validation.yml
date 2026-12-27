@@ -37,8 +37,8 @@ jobs:
           EXPECTED_SHA="$(sed -n '3p' validation/request.txt | tr -d '\r\n')"
           test -n "$SOURCE_REF" && test -n "$REQUEST_ID" && test -n "$EXPECTED_SHA"
           [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
-          [[ "$SOURCE_REF" =~ ^(main|gpt/(fix-heartbeat-evidence|fix-exact-sha-task-terminal|harden-line-claim-ledger-v2|harden-line-claim-ledger|governance-combined-integration|governance-combined-lease|governance-combined-lease-final|governance-combined-lease-final2|governance-integration-mainline)-20261219)$ ]]
-          [[ "$REQUEST_ID" =~ ^(PR-(58|59|60|61|62|63|64|65)-EXACT-HEAD|MAIN-BASELINE|MAINLINE-GOVERNANCE-INTEGRATION)$ ]]
+          [[ "$SOURCE_REF" =~ ^(main|gpt/(fix-heartbeat-evidence|fix-exact-sha-task-terminal|harden-line-claim-ledger-v2|harden-line-claim-ledger|governance-combined-integration|governance-combined-lease|governance-combined-lease-final|governance-combined-lease-final2|governance-integration-mainline)-20261219|gpt/self-learning-controls-mainline-20261221|gpt/self-learning-controls-rebased-20261221|gpt/global-self-learning-current-main-20261221|gpt/global-self-learning-final-20261221|gpt/global-self-learning-reconciled-20261221|gpt/global-self-learning-mainline-integration-20261221|gpt/self-learning-practical-execution-rules-20261222|gpt/recovery-entry-repair-20261222|gpt/global-self-learning-integration-20261222|gpt/global-experience-convergence-20261222|gpt/pr105-pr110-integration-review-20261223|gpt/issue7-actionable-credential-alerts-20261223|gpt/issue56-cache-scope-board-sha-20261223|gpt/issue56-claim-id-uuid-20261223|gpt/active-task-index-15-card-capacity-20261223|gpt/pr137-core-modules-current-main-20261225-1710|gpt/pr151-current-main-refresh-20261225-0902)$ ]]
+          [[ "$REQUEST_ID" =~ ^(PR-(58|59|60|61|62|63|64|65)-EXACT-HEAD|MAIN-BASELINE|MAINLINE-GOVERNANCE-INTEGRATION|GPT-SELF-LEARNING-RECURRENCE-PR96|GPT-SELF-LEARNING-RECURRENCE-PR99|GPT-SELF-LEARNING-RECURRENCE-PR103|GPT-SELF-LEARNING-RECURRENCE-PR105|GPT-SELF-LEARNING-RECOVERY-PR106|GPT-SELF-LEARNING-RECOVERY-PR110|GPT-SELF-LEARNING-CONVERGENCE-20261222|GPT-SELF-LEARNING-PR114-INTEGRATION|CREDENTIAL-LIFECYCLE-PR116|GPT-SELF-LEARNING-PR154|PR-152-EXACT-HEAD)$ ]]
           echo "source_ref=$SOURCE_REF" >> "$GITHUB_OUTPUT"
           echo "request_id=$REQUEST_ID" >> "$GITHUB_OUTPUT"
           echo "expected_sha=$EXPECTED_SHA" >> "$GITHUB_OUTPUT"
@@ -63,20 +63,26 @@ jobs:
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
-          git clone --depth 1 --branch "$SOURCE_REF" git@github.com:liyinghui0002/ai-cloud-workstation.git private-source
+          git clone --filter=blob:none --no-checkout git@github.com:liyinghui0002/ai-cloud-workstation.git private-source
+          git -C private-source fetch origin "refs/heads/$SOURCE_REF:refs/remotes/origin/$SOURCE_REF"
+          git -C private-source cat-file -e "$EXPECTED_SHA^{commit}"
+          git -C private-source merge-base --is-ancestor "$EXPECTED_SHA" "refs/remotes/origin/$SOURCE_REF" || { echo "expected SHA is not in the requested source branch history" >&2; exit 1; }
+          git -C private-source checkout --detach "$EXPECTED_SHA"
           SOURCE_SHA="$(git -C private-source rev-parse HEAD)"
           echo "source_sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
-          echo "Exact source branch checked out: $SOURCE_REF"
-          echo "Exact source SHA: $SOURCE_SHA"
+          echo "Exact source branch history verified: $SOURCE_REF"
+          echo "Exact source SHA checked out: $SOURCE_SHA"
           test "$SOURCE_SHA" = "$EXPECTED_SHA" || { echo "source SHA mismatch" >&2; exit 1; }
           echo "Exact source SHA matched expected pin."
 
       - name: Set up Node.js 22
+        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR114-INTEGRATION' && steps.request.outputs.request_id != 'CREDENTIAL-LIFECYCLE-PR116' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR154'
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
       - name: Syntax-check governance modules
+        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR114-INTEGRATION' && steps.request.outputs.request_id != 'CREDENTIAL-LIFECYCLE-PR116' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR154'
         working-directory: private-source
         run: |
           set -euo pipefail
@@ -85,14 +91,275 @@ jobs:
           done
 
       - name: Run complete governance test suite
+        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR114-INTEGRATION' && steps.request.outputs.request_id != 'CREDENTIAL-LIFECYCLE-PR116' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR154'
         id: tests
         working-directory: private-source
         run: node --test governance/tests/*.test.mjs
 
       - name: Run Cloud Vault Worker and bootstrap tests
+        if: steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECURRENCE-PR99' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR106' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-RECOVERY-PR110' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR114-INTEGRATION' && steps.request.outputs.request_id != 'CREDENTIAL-LIFECYCLE-PR116' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR154'
         id: cloud_vault_tests
         working-directory: private-source/cloud-vault
         run: npm test
+
+      - name: Set up Python for GPT self-learning recurrence tests
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR106' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR110' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-CONVERGENCE-20261222' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR114-INTEGRATION' || steps.request.outputs.request_id == 'CREDENTIAL-LIFECYCLE-PR116' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR154')
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Verify exact private source HEAD checkout
+        if: steps.request.outputs.request_id != 'CREDENTIAL-LIFECYCLE-PR116' && steps.request.outputs.request_id != 'PR-65-EXACT-HEAD' && steps.request.outputs.request_id != 'GPT-SELF-LEARNING-PR154' && steps.request.outputs.request_id != 'PR-152-EXACT-HEAD'
+        id: source_sha_gate
+        working-directory: private-source
+        env:
+          EXPECTED_HEAD_SHA: ${{ steps.request.outputs.expected_sha }}
+        run: python scripts/verify_current_ci_evidence.py
+
+      - name: Run exact GPT self-learning core module tests
+        id: gpt_learning_core_tests
+        if: always() && steps.source.outcome == 'success' && steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR154'
+        working-directory: private-source
+        run: |
+          python -m py_compile gpt_learning/repository_evidence.py gpt_learning/experience_matcher.py gpt_learning/execution_receipts.py
+          python -m unittest discover -s tests -p "test_gpt_repository_evidence_contract.py" -v
+          python -m unittest discover -s tests -p "test_gpt_experience_matcher.py" -v
+          python -m unittest discover -s tests -p "test_gpt_execution_receipts.py" -v
+
+      - name: Run credential lifecycle metadata tests
+        id: credential_lifecycle_tests
+        if: always() && steps.source.outcome == 'success' && steps.request.outputs.request_id == 'CREDENTIAL-LIFECYCLE-PR116'
+        working-directory: private-source
+        run: |
+          python -m py_compile credential-lifecycle/check_expiry.py
+          PYTHONPATH=credential-lifecycle python -m unittest discover -s credential-lifecycle/tests -v
+
+      - name: Run exact GPT global experience convergence tests
+        id: gpt_convergence_tests
+        if: always() && steps.source.outcome == 'success' && steps.request.outputs.request_id == 'GPT-SELF-LEARNING-CONVERGENCE-20261222'
+        working-directory: private-source
+        run: |
+          python -m py_compile gpt_learning/convergence.py
+          python -m py_compile gpt_learning/repository_truth.py scripts/verify_current_ci_evidence.py
+          python -m unittest discover -s tests -p "test_gpt_repository_truth.py" -v
+          python -m unittest discover -s tests -p "test_global_experience_convergence.py" -v
+          python -m py_compile gpt_learning/convergence_reviews.py
+          python -m unittest discover -s tests -p "test_convergence_reviews.py" -v
+          python -m unittest discover -s tests -p "test_sharded_ledger.py" -v
+          python -m unittest discover -s tests -p "test_gpt_recovery_bootstrap.py" -v
+          python -m unittest discover -s tests -p "test_gpt_learning_application_receipts.py" -v
+          python -m py_compile gpt_learning/task_lifecycle.py
+          python -m unittest discover -s tests -p "test_gpt_learning_task_lifecycle.py" -v
+          python -m unittest discover -s tests -p "test_source_delta_scan.py" -v
+          python -m py_compile gpt_learning/recurrence_controls.py gpt_learning/rule_lookup.py
+          python -m unittest discover -s tests -p "test_gpt_recurrence_controls.py" -v
+          python -m unittest discover -s tests -p "test_gpt_learning_rule_lookup.py" -v
+          python -m gpt_learning.rule_lookup --task-text "新聊天 继续任务 启动检查; CI Runner steps" --registry data/gpt_learning_rule_registry.json --recurrence-registry data/gpt_recurrence_controls.json
+          python -m py_compile gpt_learning/periodic_audit.py
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          manifest = json.loads(Path("data/convergence/shard_manifest.json").read_text(encoding="utf-8"))
+          item = next(x for x in manifest["shards"] if x["path"] == "shards/20261222-external-gpt-methods-20.jsonl")
+          path = Path("data/convergence") / item["path"]
+          raw = path.read_bytes()
+          rows = [json.loads(line) for line in raw.decode("utf-8").splitlines() if line.strip()]
+          assert item["compression"] == "none"
+          assert len(rows) == item["rows"] == 20
+          assert hashlib.sha256(raw).hexdigest() == item["sha256"] == item["payload_sha256"]
+          print("NEW_SHARD_BYTES=" + str(len(raw)))
+          print("NEW_SHARD_SHA256=" + hashlib.sha256(raw).hexdigest())
+          print("NEW_SHARD_ROWS=" + str(len(rows)))
+          print("NEW_SHARD_FORMAT=JSONL")
+          PY
+          python -m unittest discover -s tests -p "test_gpt_learning_periodic_audit.py" -v
+          python -m unittest discover -s tests -p "test_gpt_learning_periodic_audit_workflow_contract.py" -v
+          python -m gpt_learning.periodic_audit --base data/convergence/cases.jsonl --manifest data/convergence/shard_manifest.json --receipts data/gpt_learning_application_receipts.jsonl --start 2026-12-22 --end 2026-12-22 --period week
+          python -m gpt_learning.source_delta_scan --registry data/convergence/source_registry.json --manifest data/convergence/local_archive_manifest.json
+          python -m unittest discover -s tests -p "test_curated_external_shard.py" -v
+          python -m gpt_learning.sharded_ledger --base data/convergence/cases.jsonl --manifest data/convergence/shard_manifest.json
+          python -m gpt_learning.convergence validate-registry data/convergence/source_registry.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from gpt_learning.sharded_ledger import load_combined_ledger
+          rows = load_combined_ledger("data/convergence/cases.jsonl", "data/convergence/shard_manifest.json")
+          case_ids = [row["case"]["case_id"] for row in rows]
+          origin_ids = [row["case"].get("origin_case_id") or row["case"]["case_id"] for row in rows]
+          assert len(rows) == 294 and len(set(case_ids)) == 294 and len(set(origin_ids)) == 294
+          raw = "".join(json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n" for row in rows)
+          Path("/tmp/gpt-convergence-existing-ledger.jsonl").write_text(raw, encoding="utf-8")
+          Path("/tmp/gpt-convergence-cases.jsonl").write_text(raw, encoding="utf-8")
+          Path("/tmp/gpt-convergence-change-candidates.jsonl").write_text("", encoding="utf-8")
+          print("IMPORT_BASELINE_ROWS=294")
+          print("IMPORT_BASELINE_UNIQUE_CASE_IDS=294")
+          print("IMPORT_BASELINE_UNIQUE_ORIGIN_IDS=294")
+          PY
+          python -m gpt_learning.convergence import-archives --repo-root . --manifest data/convergence/local_archive_manifest.json --ledger /tmp/gpt-convergence-cases.jsonl --batches /tmp/gpt-convergence-batches --allowlist data/convergence/case_scope_allowlist.json --change-candidates /tmp/gpt-convergence-change-candidates.jsonl --stage-new-candidates
+          python - <<'PY'
+          from gpt_learning.convergence_reviews import load_review_context
+          context = load_review_context("data/convergence/cases.jsonl", "data/convergence/shard_manifest.json", "/tmp/gpt-convergence-change-candidates.jsonl")
+          assert context["canonical_case_count"] == 294
+          assert context["candidate_case_count"] == 4
+          candidates = [row for row in context["cases_by_id"].values() if row.get("review_eligibility") in {"CHANGE_CANDIDATE_REQUIRES_REVIEW", "NEW_CASE_CANDIDATE_REQUIRES_REVIEW"}]
+          origins = {row["origin_case_id"] for row in candidates}
+          assert origins == {"SUCCESS-20261222-003", "ERR-2026-12-22-GPT-CURATED-SHARD-JSONL-READER-001", "SUCCESS-20261222-294", "SUCCESS-20261222-LIFECYCLE-001"}
+          print("CHANGE_CANDIDATE_REVIEW_CONTEXT=VERIFIED")
+          print("CHANGE_CANDIDATE_COUNT=4")
+          PY
+          cp /tmp/gpt-convergence-cases.jsonl /tmp/gpt-convergence-temp-import-ledger.jsonl
+          python -m gpt_learning.convergence import-archives --repo-root . --manifest data/convergence/local_archive_manifest.json --ledger /tmp/gpt-convergence-cases.jsonl --batches /tmp/gpt-convergence-replay-batches --allowlist data/convergence/case_scope_allowlist.json --change-candidates /tmp/gpt-convergence-change-candidates.jsonl --stage-new-candidates
+
+      - name: Upload isolated archive import receipt and ledger
+        if: always() && steps.gpt_convergence_tests.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpt-convergence-import
+          path: |
+            /tmp/gpt-convergence-cases.jsonl
+            /tmp/gpt-convergence-batches/*.json
+            /tmp/gpt-convergence-existing-ledger.jsonl
+            /tmp/gpt-convergence-change-candidates.jsonl
+            /tmp/gpt-convergence-replay-batches/*.json
+            /tmp/gpt-convergence-temp-import-ledger.jsonl
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Run exact GPT recovery bootstrap regression tests
+        id: gpt_recovery_bootstrap_tests
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR106' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECOVERY-PR110' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR114-INTEGRATION')
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_recovery_bootstrap.py" -v
+
+      - name: Run exact GPT recurrence-control tests
+        id: gpt_recurrence_tests
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99' || (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR114-INTEGRATION'))
+        working-directory: private-source
+        run: |
+          python -m py_compile gpt_learning/repository_truth.py scripts/verify_current_ci_evidence.py
+          python -m unittest discover -s tests -p "test_gpt_recurrence_controls.py" -v
+          python -m unittest discover -s tests -p "test_gpt_repository_truth.py" -v
+
+      - name: Run exact global GPT learning archive boundary tests
+        id: gpt_archive_tests
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99' || (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR114-INTEGRATION'))
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_archive.py" -v
+
+      - name: Run global GPT periodic review and append-only archive tests
+        id: gpt_review_tests
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99' || (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR114-INTEGRATION'))
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_review.py" -v
+
+      - name: Validate manual-only global GPT review workflow contract
+        id: gpt_review_workflow_contract
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR114-INTEGRATION')
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_review_workflow_contract.py" -v
+
+      - name: Build and verify isolated weekly review manifest
+        id: gpt_review_build_smoke
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR114-INTEGRATION')
+        working-directory: private-source
+        run: |
+          python -m gpt_learning.review --period week > /tmp/gpt-review-run-metadata.json
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          meta = json.loads(Path("/tmp/gpt-review-run-metadata.json").read_text(encoding="utf-8"))
+          source = Path("data/gpt_learning_cases.jsonl").read_bytes()
+          output = Path(meta["archive_path"]).read_bytes()
+          assert hashlib.sha256(source).hexdigest() == meta["source_archive_sha256"]
+          assert hashlib.sha256(output).hexdigest() == meta["output_archive_sha256"]
+          assert meta["review_id"] and meta["case_count"] == len(meta["case_ids"])
+          assert meta["automatic_promotion"] is False
+          assert meta["status"] in {"appended", "duplicate_skipped"}
+          print("GLOBAL_REVIEW_CLI_BUILD=PASS")
+          print("GLOBAL_REVIEW_SOURCE_AND_OUTPUT_HASHES=PASS")
+          print("GLOBAL_REVIEW_AUTOMATIC_PROMOTION=FALSE")
+          PY
+
+      - name: Validate manual-only global GPT review archive workflow
+        if: always() && steps.source.outcome == 'success' && steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96'
+        working-directory: private-source
+        run: |
+          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/gpt-learning-review-archive.yml"); puts "GLOBAL_REVIEW_WORKFLOW_YAML=PASS"'
+          python - <<'PY'
+          from pathlib import Path
+          source=Path(".github/workflows/gpt-learning-review-archive.yml").read_text(encoding="utf-8")
+          assert "workflow_dispatch:" in source
+          assert "contents: write" in source
+          assert "git push origin HEAD:main" in source
+          assert "GLOBAL_REVIEW_REMOTE_READBACK=PASS" in source
+          assert "  schedule:" not in source
+          assert "retention-days: 90" in source
+          print("GLOBAL_REVIEW_MANUAL_ARCHIVE_CONTRACT=PASS")
+          PY
+
+      - name: Run independent GPT case-review ledger tests
+        id: gpt_case_review_tests
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR96' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR99' || (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR103' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR114-INTEGRATION'))
+        working-directory: private-source
+        run: python -m unittest discover -s tests -p "test_gpt_learning_case_reviews.py" -v
+
+      - name: Build and verify isolated monthly review manifest
+        id: gpt_month_review_build_smoke
+        if: always() && steps.source.outcome == 'success' && (steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105' || steps.request.outputs.request_id == 'GPT-SELF-LEARNING-PR114-INTEGRATION')
+        working-directory: private-source
+        run: |
+          python -m gpt_learning.review --period month > /tmp/gpt-month-review-run-metadata.json
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          meta = json.loads(Path("/tmp/gpt-month-review-run-metadata.json").read_text(encoding="utf-8"))
+          source = Path("data/gpt_learning_cases.jsonl").read_bytes()
+          output = Path(meta["archive_path"]).read_bytes()
+          assert meta["period"] == "month"
+          assert hashlib.sha256(source).hexdigest() == meta["source_archive_sha256"]
+          assert hashlib.sha256(output).hexdigest() == meta["output_archive_sha256"]
+          assert meta["review_id"] and meta["case_count"] == len(meta["case_ids"])
+          assert meta["automatic_promotion"] is False
+          assert meta["status"] in {"appended", "duplicate_skipped"}
+          print("GLOBAL_MONTH_REVIEW_CLI_BUILD=PASS")
+          print("GLOBAL_MONTH_REVIEW_SOURCE_AND_OUTPUT_HASHES=PASS")
+          print("GLOBAL_MONTH_REVIEW_AUTOMATIC_PROMOTION=FALSE")
+          print(f"GLOBAL_MONTH_REVIEW_WINDOW={meta['start']}..{meta['end']}")
+          print(f"GLOBAL_MONTH_REVIEW_CASE_COUNT={meta['case_count']}")
+          PY
+
+      - name: Create sanitized review artifact smoke manifest
+        id: gpt_artifact_smoke_manifest
+        if: success() && steps.source.outcome == 'success' && steps.request.outputs.request_id == 'GPT-SELF-LEARNING-RECURRENCE-PR105'
+        env:
+          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
+        run: |
+          mkdir -p /tmp/gpt-review-artifact-smoke
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          payload = {
+              "kind": "sanitized_gpt_review_artifact_smoke",
+              "source_sha": os.environ["SOURCE_SHA"],
+              "validated_periods": ["week", "month"],
+              "artifact_upload_only": True,
+              "automatic_promotion": False,
+              "contains_case_data": False,
+          }
+          Path("/tmp/gpt-review-artifact-smoke/manifest.json").write_text(
+              json.dumps(payload, sort_keys=True), encoding="utf-8"
+          )
+          print("SANITIZED_REVIEW_ARTIFACT_MANIFEST=PASS")
+          PY
+
+      - name: Upload sanitized review artifact smoke
+        if: success() && steps.gpt_artifact_smoke_manifest.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpt-review-artifact-smoke-${{ github.run_id }}
+          path: /tmp/gpt-review-artifact-smoke/manifest.json
+          retention-days: 1
+          if-no-files-found: error
 
       - name: Record exact-ref validation receipt
         if: always() && steps.source.outcome == 'success'
@@ -103,6 +370,15 @@ jobs:
           EXPECTED_SHA: ${{ steps.request.outputs.expected_sha }}
           TEST_OUTCOME: ${{ steps.tests.outcome }}
           CLOUD_VAULT_OUTCOME: ${{ steps.cloud_vault_tests.outcome }}
+          GPT_RECURRENCE_OUTCOME: ${{ steps.gpt_recurrence_tests.outcome }}
+          GPT_ARCHIVE_OUTCOME: ${{ steps.gpt_archive_tests.outcome }}
+          GPT_REVIEW_OUTCOME: ${{ steps.gpt_review_tests.outcome }}
+          GPT_REVIEW_WORKFLOW_CONTRACT_OUTCOME: ${{ steps.gpt_review_workflow_contract.outcome }}
+          GPT_REVIEW_BUILD_SMOKE_OUTCOME: ${{ steps.gpt_review_build_smoke.outcome }}
+          GPT_CASE_REVIEW_OUTCOME: ${{ steps.gpt_case_review_tests.outcome }}
+          GPT_RECOVERY_BOOTSTRAP_OUTCOME: ${{ steps.gpt_recovery_bootstrap_tests.outcome }}
+          GPT_CONVERGENCE_OUTCOME: ${{ steps.gpt_convergence_tests.outcome }}
+          GPT_SELF_LEARNING_CORE_OUTCOME: ${{ steps.gpt_learning_core_tests.outcome }}
         run: |
           {
             echo "## Exact-ref governance and Cloud Vault validation"
@@ -113,6 +389,15 @@ jobs:
             echo "- Syntax: see preceding step"
             echo "- Governance tests: $TEST_OUTCOME"
             echo "- Cloud Vault Worker/bootstrap tests: $CLOUD_VAULT_OUTCOME"
+            echo "- GPT recurrence-control tests: $GPT_RECURRENCE_OUTCOME"
+            echo "- GPT global archive boundary tests: $GPT_ARCHIVE_OUTCOME"
+            echo "- GPT periodic review tests: $GPT_REVIEW_OUTCOME"
+            echo "- GPT review workflow contract tests: $GPT_REVIEW_WORKFLOW_CONTRACT_OUTCOME"
+            echo "- GPT review CLI build smoke: $GPT_REVIEW_BUILD_SMOKE_OUTCOME"
+            echo "- GPT independent case-review ledger tests: $GPT_CASE_REVIEW_OUTCOME"
+            echo "- GPT recovery bootstrap tests: $GPT_RECOVERY_BOOTSTRAP_OUTCOME"
+            echo "- GPT global experience convergence tests: $GPT_CONVERGENCE_OUTCOME"
+            echo "- GPT self-learning core module tests: $GPT_SELF_LEARNING_CORE_OUTCOME"
             echo "- Private checkout used the existing read-only deploy key."
             echo "- No source write, merge, deployment, or business workflow execution."
           } >> "$GITHUB_STEP_SUMMARY"
