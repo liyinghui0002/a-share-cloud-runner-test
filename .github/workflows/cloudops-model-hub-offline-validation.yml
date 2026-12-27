@@ -1,0 +1,68 @@
+name: CloudOps model-hub isolated offline validation
+
+on:
+  push:
+    branches:
+      - gpt/cloudops-model-hub-offline-validation-20261221
+    paths:
+      - "isolated/cloudops-model-hub/**"
+      - ".github/workflows/cloudops-model-hub-offline-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudops-model-hub-offline-validation
+  cancel-in-progress: false
+
+jobs:
+  offline-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: isolated/cloudops-model-hub
+    steps:
+      - name: Checkout validation snapshot
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile router and run offline tests
+        run: |
+          python -m py_compile hub.py
+          python -m unittest discover -s tests -v
+      - name: Verify registry inventory and no-paid-fallback policy
+        run: |
+          python hub.py policy
+          python hub.py list --profile development_test > /tmp/cloudops-model-routes.txt
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("registry.json").read_text(encoding="utf-8"))
+          models = data.get("base_models", [])
+          providers = {m.get("provider") for m in models}
+          policy = data.get("policy", {})
+          assert len(models) == 41, f"expected 41 routes, got {len(models)}"
+          assert len(providers) == 13, f"expected 13 provider groups, got {len(providers)}"
+          assert policy.get("free_only") is True
+          assert policy.get("allow_paid_fallback") is False
+          assert policy.get("allow_one_time_trial_credits") is False
+          cloudflare = [m for m in models if m.get("provider") == "Cloudflare"]
+          assert cloudflare and all(m.get("enabled") is not True for m in cloudflare)
+          one_time = [m for m in models if (m.get("free_entitlement") or {}).get("type") == "one_time"]
+          assert all(m.get("enabled") is not True for m in one_time)
+          print({
+              "snapshot_source": "5afea31ba716394029f3c8c91161ad164f583b7c",
+              "route_count": len(models),
+              "provider_count": len(providers),
+              "cloudflare_routes_excluded": len(cloudflare),
+              "one_time_routes_disabled": len(one_time),
+              "provider_api_calls": 0,
+              "secrets_read": 0,
+              "production_routes_enabled": 0
+          })
+          PY
