@@ -1,0 +1,22 @@
+name: Cross-repository reusable freshness smoke
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: reusable-freshness-smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  freshness:
+    name: Reuse Xiaoyi canonical freshness checker
+    uses: liyinghui0002/xiaoyi-astock/.github/workflows/pr-branch-freshness.yml@main
+    permissions:
+      contents: read
+      pull-requests: read
