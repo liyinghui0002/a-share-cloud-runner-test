@@ -139,6 +139,31 @@ jobs:
       - name: Generate isolated weekly review
         working-directory: private-source
         run: python -m ashare.cli learning-review --period week --start 2026-12-14 --end 2026-12-21 --store data/learning_cases.jsonl --promotions data/learning_promotions.jsonl --output /tmp/learning_reviews.jsonl
+      - name: Write weekly review provenance manifest
+        if: success()
+        run: |
+          set -euo pipefail
+          report_sha256="$(sha256sum /tmp/learning_reviews.jsonl | awk '{print $1}')"
+          {
+            echo "workflow=public-runner-probe"
+            echo "run_id=$GITHUB_RUN_ID"
+            echo "run_number=$GITHUB_RUN_NUMBER"
+            echo "run_attempt=$GITHUB_RUN_ATTEMPT"
+            echo "source_repository=liyinghui0002/a-share-independent-system"
+            echo "source_sha=2962402b88ee1e0d6e907676508cb542e3b4be85"
+            echo "report_sha256=$report_sha256"
+          } > /tmp/learning_review_manifest.txt
+          echo "LEARNING_REVIEW_REPORT_SHA256=$report_sha256"
+      - name: Upload weekly review artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: learning-weekly-review-${{ github.run_id }}
+          path: |
+            /tmp/learning_reviews.jsonl
+            /tmp/learning_review_manifest.txt
+          if-no-files-found: error
+          retention-days: 90
       - name: Remove SSH material
         if: always()
         run: rm -f ~/.ssh/id_ed25519
