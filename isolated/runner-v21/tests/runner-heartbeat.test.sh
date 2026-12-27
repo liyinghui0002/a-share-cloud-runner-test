@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+mkdir -p "$TMP/repo/scripts" "$TMP/repo/tasks" "$TMP/repo/done" "$TMP/repo/failed" "$TMP/repo/logs"
+cp "$ROOT/scripts/publish-heartbeat.sh" "$TMP/repo/scripts/publish-heartbeat.sh"
+cat > "$TMP/bin-curl" <<'MOCK'
+#!/usr/bin/env bash
+printf '%s\n' "$@" > "$CURL_ARGS_FILE"
+exit "${CURL_EXIT_CODE:-0}"
+MOCK
+mkdir -p "$TMP/bin"
+mv "$TMP/bin-curl" "$TMP/bin/curl"
+chmod +x "$TMP/bin/curl"
+export PATH="$TMP/bin:$PATH"
+export HEARTBEAT_URL="https://collector.example/heartbeat"
+export HEARTBEAT_TOKEN="test-only-token"
+export CURL_ARGS_FILE="$TMP/curl.args"
+set -- "$TMP/repo"
+RUNNER_TEST_MODE=1 source "$ROOT/runner.sh"
+
+# Healthy delivery: event is written locally, sent, then removed from outbox.
+LAST_HB_EPOCH=0
+LAST_HB_DELIVERY_EPOCH=0
+CURL_EXIT_CODE=0
+export CURL_EXIT_CODE
+append_heartbeat
+test "$(wc -l < "$HEARTBEAT")" -eq 1
+shopt -s nullglob
+queued=("$HEARTBEAT_OUTBOX"/*.json)
+test "${#queued[@]}" -eq 0
+
+# Collector outage: local JSONL and durable outbox both retain the event.
+LAST_HB_EPOCH=0
+LAST_HB_DELIVERY_EPOCH=0
+CURL_EXIT_CODE=28
+export CURL_EXIT_CODE
+append_heartbeat
+queued=("$HEARTBEAT_OUTBOX"/*.json)
+test "${#queued[@]}" -eq 1
+test -s "${queued[0]}"
+
+# Recovery: the same event is retried and removed only after successful POST.
+CURL_EXIT_CODE=0
+export CURL_EXIT_CODE
+LAST_HB_DELIVERY_EPOCH=0
+flush_heartbeat_outbox
+queued=("$HEARTBEAT_OUTBOX"/*.json)
+test "${#queued[@]}" -eq 0
+test "$(wc -l < "$HEARTBEAT")" -eq 2
+echo "runner heartbeat outbox tests passed"

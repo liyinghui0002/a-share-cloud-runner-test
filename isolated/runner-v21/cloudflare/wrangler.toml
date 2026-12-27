@@ -1,0 +1,11 @@
+name = "cloudops-heartbeat-collector"
+main = "cloudflare/heartbeat-worker.mjs"
+compatibility_date = "2026-12-19"
+
+[[durable_objects.bindings]]
+name = "HEARTBEAT_LEDGER"
+class_name = "HeartbeatLedger"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["HeartbeatLedger"]

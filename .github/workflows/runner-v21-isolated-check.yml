@@ -1,0 +1,31 @@
+name: isolated-cloudops-runner-v21-validation
+on:
+  push:
+    branches:
+      - gpt/runner-v21-validation
+    paths:
+      - "isolated/runner-v21/**"
+      - ".github/workflows/runner-v21-isolated-check.yml"
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: isolated/runner-v21
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Bash syntax
+        run: |
+          bash -n runner.sh
+          bash -n scripts/publish-heartbeat.sh
+          bash -n tests/publisher.test.sh
+          bash -n tests/runner-heartbeat.test.sh
+      - name: Publisher contract
+        run: bash tests/publisher.test.sh
+      - name: Durable heartbeat outbox
+        run: bash tests/runner-heartbeat.test.sh
+      - name: Worker unit tests
+        run: node --test tests/heartbeat-worker.test.mjs
