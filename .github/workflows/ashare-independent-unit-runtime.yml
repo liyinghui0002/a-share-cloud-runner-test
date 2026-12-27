@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      SOURCE_REF: main
+      SOURCE_REF: gpt/standalone-unit-runner-entrypoint-20261221
       TASK_ID: ${{ inputs.task_id || (github.event.schedule == '26 1 * * 1-5' && 'auction_snapshot') || (github.event.schedule == '45 1 * * 1-5' && 'overnight_and_sector_verify') || (github.event.schedule == '0 2 * * 1-5' && 'morning_stock_selection') || (github.event.schedule == '5 2 * * 1-5' && 'sector_anomaly_scan') || (github.event.schedule == '10 7 * * 1-5' && 'close_review_and_signal_archive') || (github.event.schedule == '0 8 * * 1-5' && 'announcement_investigation') || (github.event.schedule == '30 9 * * 1-5' && 'limitup_pool_archive') }}
     steps:
       - name: Checkout public runner workflow
@@ -60,15 +60,18 @@ jobs:
           ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
           chmod 600 ~/.ssh/known_hosts
 
-      - name: Checkout current private A-share mainline
+      - name: Checkout exact pinned independent-unit source
         env:
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
-          test "$SOURCE_REF" = "main"
+          test "$SOURCE_REF" = "gpt/standalone-unit-runner-entrypoint-20261221"
           test -n "$TASK_ID"
           git clone --depth 1 --branch "$SOURCE_REF" git@github.com:liyinghui0002/a-share-independent-system.git private-source
           PRIVATE_SHA="$(git -C private-source rev-parse HEAD)"
+          EXPECTED_SHA="$(head -n 1 .github/ashare-private-source-pin.txt)"
+          test "$PRIVATE_SHA" = "$EXPECTED_SHA" || { echo "Unexpected private source SHA: $PRIVATE_SHA"; exit 1; }
+          echo "PRIVATE_SOURCE_SHA=$PRIVATE_SHA" >> "$GITHUB_ENV"
           echo "Private source SHA: $PRIVATE_SHA"
           echo "Unit task ID: $TASK_ID"
           {
