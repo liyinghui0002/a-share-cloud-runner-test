@@ -1,0 +1,92 @@
+name: notification-channel-smoke-test
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_send:
+        description: "Send one fixed test message to the configured email and PushPlus WeChat channels"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notification-channel-smoke-test
+  cancel-in-progress: false
+
+jobs:
+  send-test:
+    if: inputs.confirm_send == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Configure read-only SSH access
+        env:
+          DEPLOY_KEY: ${{ secrets.ASHARE_PRIVATE_REPO_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY" || { echo "Missing ASHARE_PRIVATE_REPO_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Checkout the established private notification implementation
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch work/strategy-feature-framework-20261216 git@github.com:liyinghui0002/a-share-independent-system.git private-source
+          test -f private-source/ashare/notifications.py
+          test -f private-source/requirements.txt
+
+      - name: Install notification dependencies
+        working-directory: private-source
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Send one fixed test to each configured channel
+        working-directory: private-source
+        env:
+          PUSHPLUS_ACCESS_KEY: ${{ secrets.PUSHPLUS_ACCESS_KEY }}
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          PUSHPLUSTOKEN: ${{ secrets.PUSHPLUSTOKEN }}
+          SMTPHOST: ${{ secrets.SMTPHOST }}
+          SMTPPORT: ${{ secrets.SMTPPORT }}
+          SMTPUSER: ${{ secrets.SMTPUSER }}
+          SMTPPASS: ${{ secrets.SMTPPASS }}
+          MAILTO: ${{ secrets.MAILTO }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          REPORT_TO: ${{ secrets.REPORT_TO }}
+          REPORT_FROM: ${{ secrets.REPORT_FROM }}
+          TEST_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from ashare.notifications import send_notification_bundle
+          import os, sys
+          title = "A股系统通知通道测试"
+          body = (
+              "这是一条由 GitHub Actions 手动触发的固定测试消息。\\n\\n"
+              f"测试运行编号：{os.environ.get('TEST_RUN_ID', 'unknown')}\\n"
+              "用途：仅验证当前配置的 PushPlus 微信推送与 SMTP 邮件发送通道。\\n"
+              "本次不运行选股任务、不修改数据、不触发交易。"
+          )
+          result = send_notification_bundle(title, body)
+          print(f"channels={result.channel}")
+          print(f"accepted={result.ok}")
+          print(f"detail={result.detail}")
+          if not result.ok:
+              sys.exit(1)
+          PY
+
+      - name: Remove SSH material
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
