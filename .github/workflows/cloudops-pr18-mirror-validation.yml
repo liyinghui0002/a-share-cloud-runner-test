@@ -1,0 +1,29 @@
+name: CloudOps PR18 public mirror validation
+
+on:
+  pull_request:
+    paths:
+      - "isolated/cloudops-pr18/**"
+      - "tests/cloudops-pr18-deploy-guard.test.sh"
+      - ".github/workflows/cloudops-pr18-mirror-validation.yml"
+  push:
+    branches:
+      - gpt/cloudops-pr18-public-mirror-validation-20261220
+    paths:
+      - "isolated/cloudops-pr18/**"
+      - "tests/cloudops-pr18-deploy-guard.test.sh"
+      - ".github/workflows/cloudops-pr18-mirror-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bash syntax
+        run: bash -n tests/cloudops-pr18-deploy-guard.test.sh
+      - name: Validate inert CloudOps PR18 source mirror
+        run: bash tests/cloudops-pr18-deploy-guard.test.sh

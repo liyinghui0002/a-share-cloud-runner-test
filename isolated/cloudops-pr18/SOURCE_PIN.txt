@@ -1,0 +1,6 @@
+source_repository=liyinghui0002/cloudops-control
+source_branch=gpt/cloudops-heartbeat-deploy-preflight-20261220
+source_commit=b6489a148d15fb97a3b562f87d68008494974bc3
+preflight_blob=f0e87a25670e11803fff53c65d696b317e0102d9
+deploy_workflow_blob=6a5027a61c5e655a2ff425022816ef6bc30d655d
+copy_mode=inert_validation_fixture_only
