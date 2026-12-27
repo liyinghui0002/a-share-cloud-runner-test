@@ -1,0 +1,4 @@
+liyinghui0002/cloudops-control
+gpt/scoped-writer-final-dirfd-20261223
+e23bfc3c5dabb6011bdccaff4335682387f479be
+CLOUDOPS-SCOPED-WRITER-PR28
