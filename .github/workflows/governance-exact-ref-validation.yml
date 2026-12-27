@@ -37,8 +37,8 @@ jobs:
           EXPECTED_SHA="$(sed -n '3p' validation/request.txt | tr -d '\r\n')"
           test -n "$SOURCE_REF" && test -n "$REQUEST_ID" && test -n "$EXPECTED_SHA"
           [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
-          [[ "$SOURCE_REF" =~ ^(main|gpt/(fix-heartbeat-evidence|fix-exact-sha-task-terminal|harden-line-claim-ledger-v2|harden-line-claim-ledger|governance-combined-integration|governance-combined-lease|governance-combined-lease-final|governance-combined-lease-final2|governance-integration-mainline)-20261219)$ ]]
-          [[ "$REQUEST_ID" =~ ^(PR-(58|59|60|61|62|63|64|65)-EXACT-HEAD|MAIN-BASELINE|MAINLINE-GOVERNANCE-INTEGRATION)$ ]]
+          [[ "$SOURCE_REF" =~ ^(main|gpt/(fix-heartbeat-evidence|fix-exact-sha-task-terminal|harden-line-claim-ledger-v2|harden-line-claim-ledger|governance-combined-integration|governance-combined-lease|governance-combined-lease-final|governance-combined-lease-final2|governance-integration-mainline)-20261219|gpt/task-index-explicit-ready-contract-20261224)$ ]]
+          [[ "$REQUEST_ID" =~ ^(PR-(58|59|60|61|62|63|64|65)-EXACT-HEAD|MAIN-BASELINE|MAINLINE-GOVERNANCE-INTEGRATION|PR-138-EXISTING-PARKED-READY-PROMOTION)$ ]]
           echo "source_ref=$SOURCE_REF" >> "$GITHUB_OUTPUT"
           echo "request_id=$REQUEST_ID" >> "$GITHUB_OUTPUT"
           echo "expected_sha=$EXPECTED_SHA" >> "$GITHUB_OUTPUT"
