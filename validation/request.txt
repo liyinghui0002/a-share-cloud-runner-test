@@ -1,4 +1,4 @@
 fix/legacy-claim-lease-normalization-20261227
 PR-177-LEGACY-CLAIM-LEASE-NORMALIZATION
-62359e637b0c816637444884b6c2d5b2bcd3427b
+ab73b24c39272e71e85bb5e230fb4eeba3158423
 # exact private source ref is explicitly allowlisted; exact HEAD pin; read-only validation only
