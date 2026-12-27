@@ -84,9 +84,12 @@ name: private-system-readonly-check
 
 on:
   push:
-    branches: [main]
+    branches: [main, gpt/ashare-ledger-writer-serialization-20261223]
     paths:
       - .github/workflows/private-system-check.yml
+      - .github/workflows/ashare-runtime.yml
+      - .github/workflows/ashare-session-runtime.yml
+      - .github/workflows/ashare-unified-manual-capture.yml
   workflow_dispatch:
     inputs:
       source_ref:
@@ -116,11 +119,11 @@ jobs:
     concurrency:
       group: a-share-validation-${{ github.ref }}
       cancel-in-progress: false
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'push' || github.actor == 'liyinghui0002')
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/gpt/ashare-ledger-writer-serialization-20261223') && (github.event_name == 'schedule' || github.event_name == 'push' || github.actor == 'liyinghui0002')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      SOURCE_REF: ${{ github.event_name == 'push' && 'main' || inputs.source_ref || 'work/strategy-feature-framework-20261216' }}
+      SOURCE_REF: ${{ github.ref == 'refs/heads/gpt/ashare-ledger-writer-serialization-20261223' && 'work/strategy-feature-framework-20261216' || (github.event_name == 'push' && 'main' || inputs.source_ref || 'work/strategy-feature-framework-20261216') }}
       ASHARE_RUN_MODE: validation
     steps:
       - name: Checkout public runner workflow source
