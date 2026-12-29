@@ -6,11 +6,14 @@ doc = Path("docs/CENTRAL_TASK_INDEX_REFRESH.md").read_text(encoding="utf-8")
 required = [
     'cron: "*/15 * * * *"',
     "workflow_dispatch:",
+    "actions/create-github-app-token@v3",
+    "client-id: ${{ secrets.TASK_INDEX_READ_APP_CLIENT_ID }}",
+    "client-id: ${{ secrets.TASK_INDEX_WRITE_APP_CLIENT_ID }}",
     "vars.TASK_INDEX_REFRESH_ENABLED == 'true'",
     "default: true",
-    "TASK_INDEX_READ_APP_ID",
+    "TASK_INDEX_READ_APP_CLIENT_ID",
     "TASK_INDEX_READ_APP_PRIVATE_KEY",
-    "TASK_INDEX_WRITE_APP_ID",
+    "TASK_INDEX_WRITE_APP_CLIENT_ID",
     "TASK_INDEX_WRITE_APP_PRIVATE_KEY",
     "permission-contents: read",
     "permission-issues: read",
@@ -31,12 +34,12 @@ if any(line.strip().startswith("if:") and '"' in line for line in workflow.split
     raise SystemExit("github_actions_if_expression_must_use_single_quotes")
 if r"\${{" in workflow:
     raise SystemExit("github_actions_expression_was_escaped")
-if "${{ secrets.TASK_INDEX_READ_APP_ID }}" not in workflow or "${{ steps.read-token.outputs.token }}" not in workflow:
+if "${{ secrets.TASK_INDEX_READ_APP_CLIENT_ID }}" not in workflow or "${{ steps.read-token.outputs.token }}" not in workflow:
     raise SystemExit("github_actions_expression_missing")
 if "pull_request_target" in workflow:
     raise SystemExit("unsafe_pull_request_target_not_allowed")
 if "push --force" in workflow or "push -f" in workflow:
     raise SystemExit("force_push_not_allowed")
-if "TASK_INDEX_READ_APP_ID" not in doc or "inventory_complete=false" not in doc:
+if "TASK_INDEX_READ_APP_CLIENT_ID" not in doc or "inventory_complete=false" not in doc:
     raise SystemExit("documentation_contract_missing")
 print("central task-index public refresh contract: PASS")
