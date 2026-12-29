@@ -13,7 +13,7 @@ It never converts PRs or workflow runs into task cards. It never interprets a su
 
 ## Required GitHub Apps and encrypted secrets
 
-Create two dedicated GitHub Apps. Do not reuse the ChatGPT Codex connector installation: its platform token is not exposed as an Actions secret and cannot be used as one.
+Create two dedicated GitHub Apps. Store each App's Client ID (not the numeric App ID) and private key. The workflow uses the current v3 token action. Do not reuse the ChatGPT Codex connector installation: its platform token is not exposed as an Actions secret and cannot be used as one.
 
 ### Read-only inventory App
 
@@ -30,7 +30,7 @@ Grant only:
 - Actions: read
 
 Add these encrypted repository secrets to \`a-share-cloud-runner-test\`:
-- \`TASK_INDEX_READ_APP_ID\`
+- \`TASK_INDEX_READ_APP_CLIENT_ID\`
 - \`TASK_INDEX_READ_APP_PRIVATE_KEY\`
 
 ### Central-only writeback App
@@ -43,7 +43,7 @@ Grant only:
 Do not grant Issues, Pull requests, Actions, Administration, Workflows, Secrets or bypass permissions.
 
 Add these encrypted repository secrets to \`a-share-cloud-runner-test\`:
-- \`TASK_INDEX_WRITE_APP_ID\`
+- \`TASK_INDEX_WRITE_APP_CLIENT_ID\`
 - \`TASK_INDEX_WRITE_APP_PRIVATE_KEY\`
 
 Never paste either private key into chat or commit it to a repository. The workflow mints short-lived installation tokens and masks them as Actions secrets.
