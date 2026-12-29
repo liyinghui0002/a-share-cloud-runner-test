@@ -7,7 +7,8 @@ The private central repository remains the authority for task cards and governan
 The workflow runs every 15 minutes and supports a manual preview. Its feature branch also has a push-only exact-source validation job that reuses the existing read-only `GPT_CLOUD_VAULT_DEPLOY_KEY`; it does not modify the shared `governance-exact-ref-validation.yml` workflow or `validation/request.txt` used by other open validation PRs. It checks out the private central repository using a short-lived read token, refreshes:
 1. GitHub Issues into parked task cards (`active-task-index.json`);
 2. Pull request metadata and Actions run activity into a separate `operational-activity.json`;
-3. generate the managed summary block in `TASK_SYSTEM_PROGRESS_BOARD.md` for preview only; writeback is deferred while Draft PR #191 owns that shared file.
+3. sanitized xiaoyi notification outbox receipt counts by status/channel/day, without message content, recipients, message IDs or provider responses. Provider `accepted` is not proof of device receipt;
+4. generate the managed summary block in `TASK_SYSTEM_PROGRESS_BOARD.md` for preview only; writeback is deferred while Draft PR #191 owns that shared file.
 
 It never converts PRs or workflow runs into task cards. It never interprets a successful workflow as proof of report generation, notification acceptance or device delivery.
 
