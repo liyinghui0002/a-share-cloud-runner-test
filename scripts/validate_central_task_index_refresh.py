@@ -10,7 +10,7 @@ required = [
     "validate_exact_source:",
     "GPT_CLOUD_VAULT_DEPLOY_KEY",
     "node governance/task-index.mjs",
-    "EXPECTED_SHA: 61a1bef0fcee0e0cd614e2496a7ab632ad80dea2",
+    "EXPECTED_SHA: 20f9c1389b0383497be3e20fd4c11c9cd85f683e",
     "actions/create-github-app-token@v3",
     "client-id: ${{ vars.TASK_INDEX_READ_APP_CLIENT_ID }}",
     "client-id: ${{ vars.TASK_INDEX_WRITE_APP_CLIENT_ID }}",
