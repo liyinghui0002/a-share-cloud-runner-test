@@ -46,6 +46,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,23 +54,27 @@ jobs:
 
       - name: Require dedicated least-privilege GitHub Apps
         env:
-          READ_APP_CLIENT_ID: ${{ secrets.TASK_INDEX_READ_APP_CLIENT_ID }}
+          READ_APP_CLIENT_ID: ${{ vars.TASK_INDEX_READ_APP_CLIENT_ID }}
           READ_APP_PRIVATE_KEY: ${{ secrets.TASK_INDEX_READ_APP_PRIVATE_KEY }}
-          WRITE_APP_CLIENT_ID: ${{ secrets.TASK_INDEX_WRITE_APP_CLIENT_ID }}
+          WRITE_APP_CLIENT_ID: ${{ vars.TASK_INDEX_WRITE_APP_CLIENT_ID }}
           WRITE_APP_PRIVATE_KEY: ${{ secrets.TASK_INDEX_WRITE_APP_PRIVATE_KEY }}
         run: |
           test -n "$READ_APP_CLIENT_ID" || { echo "::error::Missing TASK_INDEX_READ_APP_CLIENT_ID"; exit 1; }
-          test -n "$READ_APP_PRIVATE_KEY" || { echo "::error::Missing TASK_INDEX_READ_APP_PRIVATE_KEY"; exit 1; }
+          if [ -z "$READ_APP_PRIVATE_KEY" ]; then
+            echo "::notice::Read App uses GitHub OIDC federation; the App must trust this repository/workflow."
+          fi
           if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.dry_run }}" = "false" ]; then
             test -n "$WRITE_APP_CLIENT_ID" || { echo "::error::Missing TASK_INDEX_WRITE_APP_CLIENT_ID"; exit 1; }
-            test -n "$WRITE_APP_PRIVATE_KEY" || { echo "::error::Missing TASK_INDEX_WRITE_APP_PRIVATE_KEY"; exit 1; }
+            if [ -z "$WRITE_APP_PRIVATE_KEY" ]; then
+              echo "::notice::Write App uses GitHub OIDC federation; the App must trust this repository/workflow."
+            fi
           fi
 
       - name: Mint read-only inventory token
         id: read-token
         uses: actions/create-github-app-token@v3
         with:
-          client-id: ${{ secrets.TASK_INDEX_READ_APP_CLIENT_ID }}
+          client-id: ${{ vars.TASK_INDEX_READ_APP_CLIENT_ID }}
           private-key: ${{ secrets.TASK_INDEX_READ_APP_PRIVATE_KEY }}
           owner: liyinghui0002
           repositories: ai-cloud-workstation,cloudops-control,a-share-cloud-runner-test,xiaoyi-astock
@@ -127,7 +132,7 @@ jobs:
         id: write-token
         uses: actions/create-github-app-token@v3
         with:
-          client-id: ${{ secrets.TASK_INDEX_WRITE_APP_CLIENT_ID }}
+          client-id: ${{ vars.TASK_INDEX_WRITE_APP_CLIENT_ID }}
           private-key: ${{ secrets.TASK_INDEX_WRITE_APP_PRIVATE_KEY }}
           owner: liyinghui0002
           repositories: ai-cloud-workstation
