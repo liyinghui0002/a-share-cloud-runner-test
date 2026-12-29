@@ -15,6 +15,8 @@ required = [
     "TASK_INDEX_READ_APP_PRIVATE_KEY",
     "TASK_INDEX_WRITE_APP_CLIENT_ID",
     "TASK_INDEX_WRITE_APP_PRIVATE_KEY",
+    "READ_APP_CLIENT_ID",
+    "WRITE_APP_CLIENT_ID",
     "permission-contents: read",
     "permission-issues: read",
     "permission-pull-requests: read",
@@ -36,6 +38,10 @@ if r"\${{" in workflow:
     raise SystemExit("github_actions_expression_was_escaped")
 if "${{ secrets.TASK_INDEX_READ_APP_CLIENT_ID }}" not in workflow or "${{ steps.read-token.outputs.token }}" not in workflow:
     raise SystemExit("github_actions_expression_missing")
+if any(line.strip().startswith("git add") and "TASK_SYSTEM_PROGRESS_BOARD.md" in line for line in workflow.splitlines()):
+    raise SystemExit("shared_task_board_writeback_not_allowed_while_pr191_open")
+if "TASK_INDEX_REFRESH_ENABLED=true" not in doc or "preview only" not in doc:
+    raise SystemExit("activation_or_board_deferral_documentation_missing")
 if "pull_request_target" in workflow:
     raise SystemExit("unsafe_pull_request_target_not_allowed")
 if "push --force" in workflow or "push -f" in workflow:
