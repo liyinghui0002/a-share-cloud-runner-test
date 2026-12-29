@@ -1,0 +1,3 @@
+fix/central-task-index-multi-source-20261230
+PR-192-EXACT-HEAD
+c96e3bf29eb424c03aecd7c38ee1cd1ac2d15242
