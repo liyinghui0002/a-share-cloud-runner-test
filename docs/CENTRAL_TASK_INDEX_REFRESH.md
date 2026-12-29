@@ -13,7 +13,7 @@ It never converts PRs or workflow runs into task cards. It never interprets a su
 
 ## Required GitHub Apps and encrypted secrets
 
-Create two dedicated GitHub Apps. Store each App's Client ID (not the numeric App ID) and private key. The workflow uses the current v3 token action. Do not reuse the ChatGPT Codex connector installation: its platform token is not exposed as an Actions secret and cannot be used as one.
+Create two dedicated GitHub Apps. Store each App's Client ID as a repository variable (not the numeric App ID). Preferred authentication is OIDC workload federation using the current v3 token action; a private-key secret is an optional fallback only. Do not reuse the ChatGPT Codex connector installation: its platform token is not exposed as an Actions secret and cannot be used as one.
 
 ### Read-only inventory App
 
@@ -44,7 +44,7 @@ Add repository variable `TASK_INDEX_WRITE_APP_CLIENT_ID` to `a-share-cloud-runne
 
 Also add repository variable `TASK_INDEX_REFRESH_ENABLED=true` only after both Apps, their scoped installations and their OIDC policies or private-key fallbacks are verified. The refresh job is skipped unless this variable is exactly `true`; merging the workflow alone cannot start polling or writeback.
 
-Never paste either private key into chat or commit it to a repository. The workflow mints short-lived installation tokens and masks them as Actions secrets.
+With OIDC federation, no private key secret is needed. If using the fallback, never paste the private key into chat or commit it to a repository. The workflow mints short-lived installation tokens.
 
 ## Activation and validation
 
