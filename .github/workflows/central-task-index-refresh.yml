@@ -218,9 +218,12 @@ jobs:
             if (!expected.every(repo => covered.includes(repo))) throw new Error("github_source_coverage_incomplete");
             if (!expected.every(repo => issueCovered.includes(repo))) throw new Error("github_issue_source_coverage_incomplete");
             if (activity.source_snapshot?.github_inventory_complete !== true) throw new Error("github_inventory_not_complete");
+            if (activity.source_snapshot?.notification_receipts_complete !== true) throw new Error("notification_receipts_not_complete");
+            if (activity.notification_receipts?.complete !== true) throw new Error("notification_receipts_payload_incomplete");
+            if (activity.notification_receipts?.source_repository !== "liyinghui0002/xiaoyi-astock") throw new Error("notification_receipt_source_mismatch");
             if (activity.source_snapshot?.inventory_complete !== false) throw new Error("global_inventory_must_remain_incomplete");
             if (index.source_snapshot?.inventory_complete !== false) throw new Error("task_index_global_inventory_must_remain_incomplete");
-            console.log(JSON.stringify({github_inventory_complete:true,global_inventory_complete:false,covered_repositories:covered,pull_requests:activity.pull_requests.length,workflow_runs:activity.workflow_runs.length}));
+            console.log(JSON.stringify({github_inventory_complete:true,global_inventory_complete:false,covered_repositories:covered,pull_requests:activity.pull_requests.length,workflow_runs:activity.workflow_runs.length,notification_receipts:activity.notification_receipts.totals}));
           '
 
       - name: Mint central-only writeback token

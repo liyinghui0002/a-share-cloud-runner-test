@@ -7,7 +7,8 @@ The private central repository remains the authority for task cards and governan
 The workflow runs every 15 minutes and supports a manual preview. Its feature branch also has a push-only exact-source validation job that reuses the existing read-only `GPT_CLOUD_VAULT_DEPLOY_KEY`; it does not modify the shared `governance-exact-ref-validation.yml` workflow or `validation/request.txt` used by other open validation PRs. It checks out the private central repository using a short-lived read token, refreshes:
 1. GitHub Issues into parked task cards (`active-task-index.json`);
 2. Pull request metadata and Actions run activity into a separate `operational-activity.json`;
-3. generate the managed summary block in `TASK_SYSTEM_PROGRESS_BOARD.md` for preview only; writeback is deferred while Draft PR #191 owns that shared file.
+3. sanitized xiaoyi notification outbox receipt counts by status/channel/day, without message content, recipients, message IDs or provider responses. Provider `accepted` is not proof of device receipt;
+4. generate the managed summary block in `TASK_SYSTEM_PROGRESS_BOARD.md` for preview only; writeback is deferred while Draft PR #191 owns that shared file.
 
 It never converts PRs or workflow runs into task cards. It never interprets a successful workflow as proof of report generation, notification acceptance or device delivery.
 
@@ -60,7 +61,7 @@ The workflow uses no `pull_request_target`, no force push, no branch-protection 
 ## Completeness and freshness
 
 - `github_inventory_complete=true` means every configured repository was scanned for Issues, PRs and Actions runs within the defined 30-day Actions window.
-- `inventory_complete=false` remains mandatory until Cloud Vault D1, host-local queues, other connected-app stores and Xiaoyi notification outbox delivery receipts are actually integrated.
+- `inventory_complete=false` remains mandatory until Cloud Vault D1, host-local queues, other connected-app stores and actual device-delivery confirmation are integrated; sanitized xiaoyi outbox receipt metadata is already covered separately.
 - A successful no-change scan persists a freshness heartbeat at most every 30 minutes, avoiding a commit every 15 minutes.
 - If a source scan, pagination, validation or writeback fails, no partial index is committed; the next scheduled run retries. GitHub Actions failure state is the current alert surface; a separate external push-alert sink is not configured by this change.
 
