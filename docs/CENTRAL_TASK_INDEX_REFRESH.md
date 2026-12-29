@@ -52,7 +52,7 @@ With OIDC federation, no private key secret is needed. If using the fallback, ne
 2. Create/install the two Apps with the exact repository and permission scopes above.
 3. Add the two App Client ID repository variables in Settings → Secrets and variables → Actions → Variables. If using private-key fallback, add only the relevant private key(s) under Secrets.
 4. Add repository variable `TASK_INDEX_REFRESH_ENABLED=true` in Settings → Secrets and variables → Actions → Variables. Keep it unset until the Apps, installations and authentication path are ready.
-5. Open Actions → `central-task-index-public-refresh` → Run workflow. Select the feature branch while testing and set `central_ref` to `fix/central-task-index-multi-source-20261230`; keep `dry_run=true` first. Inspect the uploaded preview artifact.
+5. After the public-runner PR is merged, open Actions → `central-task-index-public-refresh` → Run workflow from `main`. Set `central_ref` to `fix/central-task-index-multi-source-20261230`; keep `dry_run=true` first. This keeps the OIDC trust policy scoped to the protected public-runner `main` branch while testing the central candidate. Inspect the uploaded preview artifact.
 6. After preview and exact-HEAD tests pass, run manually with `dry_run=false` to test the writeback. The scheduled 15-minute run will then be the normal writer.
 
 The workflow uses no `pull_request_target`, no force push, no branch-protection bypass and no broad PAT. The board summary remains preview-only until PR #191 is resolved; the index and activity sidecar are the only files written back. A protected `main` branch may reject the write; if so, the workflow fails closed and the last known-good index remains intact.
