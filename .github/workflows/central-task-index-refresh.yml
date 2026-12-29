@@ -113,7 +113,9 @@ jobs:
             const activity = JSON.parse(fs.readFileSync("governance/operational-activity.json", "utf8"));
             const expected = ["liyinghui0002/ai-cloud-workstation","liyinghui0002/cloudops-control","liyinghui0002/a-share-cloud-runner-test","liyinghui0002/xiaoyi-astock"];
             const covered = activity.source_snapshot?.covered_repositories || [];
+            const issueCovered = index.source_snapshot?.covered_repositories || [];
             if (!expected.every(repo => covered.includes(repo))) throw new Error("github_source_coverage_incomplete");
+            if (!expected.every(repo => issueCovered.includes(repo))) throw new Error("github_issue_source_coverage_incomplete");
             if (activity.source_snapshot?.github_inventory_complete !== true) throw new Error("github_inventory_not_complete");
             if (activity.source_snapshot?.inventory_complete !== false) throw new Error("global_inventory_must_remain_incomplete");
             if (index.source_snapshot?.inventory_complete !== false) throw new Error("task_index_global_inventory_must_remain_incomplete");
