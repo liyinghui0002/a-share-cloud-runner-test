@@ -1,4 +1,4 @@
 fix/central-task-index-multi-source-20261230
 PR-192-EXACT-HEAD
 f1de59db1b8572220800a71f692d2706c226bab1
-# final exact HEAD after fallback staged-commit fix
+# OIDC-first token configuration and manual fallback checks
