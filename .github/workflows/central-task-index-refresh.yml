@@ -81,8 +81,8 @@ jobs:
       - name: Checkout exact central candidate read-only
         id: source
         env:
-          SOURCE_REF: fix/central-task-index-multi-source-20261230
-          EXPECTED_SHA: 20f9c1389b0383497be3e20fd4c11c9cd85f683e
+          SOURCE_REF: feat/xiaoyi-notification-receipts-20261230
+          EXPECTED_SHA: 6c5f2924e39e229a3a05d71c2b10cf29a7b02841
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
