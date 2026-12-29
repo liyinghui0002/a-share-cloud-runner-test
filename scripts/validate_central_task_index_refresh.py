@@ -7,8 +7,8 @@ required = [
     'cron: "*/15 * * * *"',
     "workflow_dispatch:",
     "actions/create-github-app-token@v3",
-    "client-id: ${{ secrets.TASK_INDEX_READ_APP_CLIENT_ID }}",
-    "client-id: ${{ secrets.TASK_INDEX_WRITE_APP_CLIENT_ID }}",
+    "client-id: ${{ vars.TASK_INDEX_READ_APP_CLIENT_ID }}",
+    "client-id: ${{ vars.TASK_INDEX_WRITE_APP_CLIENT_ID }}",
     "vars.TASK_INDEX_REFRESH_ENABLED == 'true'",
     "default: true",
     "TASK_INDEX_READ_APP_CLIENT_ID",
@@ -37,7 +37,7 @@ if any(line.strip().startswith("if:") and '"' in line for line in workflow.split
     raise SystemExit("github_actions_if_expression_must_use_single_quotes")
 if r"\${{" in workflow:
     raise SystemExit("github_actions_expression_was_escaped")
-if "${{ secrets.TASK_INDEX_READ_APP_CLIENT_ID }}" not in workflow or "${{ steps.read-token.outputs.token }}" not in workflow:
+if "${{ vars.TASK_INDEX_READ_APP_CLIENT_ID }}" not in workflow or "${{ vars.TASK_INDEX_WRITE_APP_CLIENT_ID }}" not in workflow or "${{ steps.read-token.outputs.token }}" not in workflow:
     raise SystemExit("github_actions_expression_missing")
 if any(line.strip().startswith("git add") and "TASK_SYSTEM_PROGRESS_BOARD.md" in line for line in workflow.splitlines()):
     raise SystemExit("shared_task_board_writeback_not_allowed_while_pr191_open")
@@ -47,6 +47,6 @@ if "pull_request_target" in workflow:
     raise SystemExit("unsafe_pull_request_target_not_allowed")
 if "push --force" in workflow or "push -f" in workflow:
     raise SystemExit("force_push_not_allowed")
-if "TASK_INDEX_READ_APP_CLIENT_ID" not in doc or "inventory_complete=false" not in doc:
+if "TASK_INDEX_READ_APP_CLIENT_ID" not in doc or "OIDC workload federation" not in doc or "inventory_complete=false" not in doc:
     raise SystemExit("documentation_contract_missing")
 print("central task-index public refresh contract: PASS")
