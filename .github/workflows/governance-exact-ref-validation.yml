@@ -96,6 +96,9 @@ jobs:
         working-directory: private-source
         run: node --test governance/tests/*.test.mjs
 
+      - name: Validate canonical task-index CLI and capacity snapshot
+        run: node governance/task-index.mjs
+
       - name: Run Cloud Vault Worker and bootstrap tests
         id: cloud_vault_tests
         working-directory: private-source/cloud-vault
