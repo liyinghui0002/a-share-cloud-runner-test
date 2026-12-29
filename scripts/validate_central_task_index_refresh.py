@@ -26,6 +26,10 @@ required = [
 missing = [item for item in required if item not in workflow]
 if missing:
     raise SystemExit("workflow_contract_missing:" + ",".join(missing))
+if r"\${{" in workflow:
+    raise SystemExit("github_actions_expression_was_escaped")
+if "${{ secrets.TASK_INDEX_READ_APP_ID }}" not in workflow or "${{ steps.read-token.outputs.token }}" not in workflow:
+    raise SystemExit("github_actions_expression_missing")
 if "pull_request_target" in workflow:
     raise SystemExit("unsafe_pull_request_target_not_allowed")
 if "push --force" in workflow or "push -f" in workflow:
