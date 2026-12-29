@@ -1,0 +1,35 @@
+from pathlib import Path
+
+workflow = Path(".github/workflows/central-task-index-refresh.yml").read_text(encoding="utf-8")
+doc = Path("docs/CENTRAL_TASK_INDEX_REFRESH.md").read_text(encoding="utf-8")
+
+required = [
+    'cron: "*/15 * * * *"',
+    "workflow_dispatch:",
+    "default: true",
+    "TASK_INDEX_READ_APP_ID",
+    "TASK_INDEX_READ_APP_PRIVATE_KEY",
+    "TASK_INDEX_WRITE_APP_ID",
+    "TASK_INDEX_WRITE_APP_PRIVATE_KEY",
+    "permission-contents: read",
+    "permission-issues: read",
+    "permission-pull-requests: read",
+    "permission-actions: read",
+    "permission-contents: write",
+    "governance/task-index-refresh.mjs",
+    "governance/task-index-operational-activity.mjs",
+    "github_inventory_complete",
+    "global_inventory_complete:false",
+    "git diff --cached --quiet",
+    "http.extraheader",
+]
+missing = [item for item in required if item not in workflow]
+if missing:
+    raise SystemExit("workflow_contract_missing:" + ",".join(missing))
+if "pull_request_target" in workflow:
+    raise SystemExit("unsafe_pull_request_target_not_allowed")
+if "push --force" in workflow or "push -f" in workflow:
+    raise SystemExit("force_push_not_allowed")
+if "TASK_INDEX_READ_APP_ID" not in doc or "inventory_complete=false" not in doc:
+    raise SystemExit("documentation_contract_missing")
+print("central task-index public refresh contract: PASS")
