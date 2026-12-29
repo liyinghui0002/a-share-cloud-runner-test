@@ -11,7 +11,7 @@ required = [
     "GPT_CLOUD_VAULT_DEPLOY_KEY",
     "node governance/task-index.mjs",
     "SOURCE_REF: feat/xiaoyi-notification-receipts-20261230",
-    "EXPECTED_SHA: 6c5f2924e39e229a3a05d71c2b10cf29a7b02841",
+    "EXPECTED_SHA: 38fe5a2211f1694704574e0755a0fd0eaf5bcfda",
     "actions/create-github-app-token@v3",
     "client-id: ${{ vars.TASK_INDEX_READ_APP_CLIENT_ID }}",
     "client-id: ${{ vars.TASK_INDEX_WRITE_APP_CLIENT_ID }}",
