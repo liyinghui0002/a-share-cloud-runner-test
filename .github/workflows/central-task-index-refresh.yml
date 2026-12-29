@@ -134,7 +134,7 @@ jobs:
           permission-contents: write
 
       - name: Commit and push generated index only
-        if: github.event_name == "schedule" || inputs.dry_run == false
+        if: github.event_name == 'schedule' || inputs.dry_run == false
         working-directory: central
         env:
           TASK_INDEX_WRITE_TOKEN: ${{ steps.write-token.outputs.token }}
