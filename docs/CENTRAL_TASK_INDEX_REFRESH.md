@@ -4,7 +4,7 @@
 
 The private central repository remains the authority for task cards and governance. The public `a-share-cloud-runner-test` repository provides the scheduled execution plane because the private central Actions runner has repeatedly failed before runner assignment.
 
-The workflow runs every 15 minutes and supports a manual preview. It checks out the private central repository using a short-lived read token, refreshes:
+The workflow runs every 15 minutes and supports a manual preview. Its feature branch also has a push-only exact-source validation job that reuses the existing read-only `GPT_CLOUD_VAULT_DEPLOY_KEY`; it does not modify the shared `governance-exact-ref-validation.yml` workflow or `validation/request.txt` used by other open validation PRs. It checks out the private central repository using a short-lived read token, refreshes:
 1. GitHub Issues into parked task cards (`active-task-index.json`);
 2. Pull request metadata and Actions run activity into a separate `operational-activity.json`;
 3. generate the managed summary block in `TASK_SYSTEM_PROGRESS_BOARD.md` for preview only; writeback is deferred while Draft PR #191 owns that shared file.
