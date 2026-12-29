@@ -6,6 +6,7 @@ doc = Path("docs/CENTRAL_TASK_INDEX_REFRESH.md").read_text(encoding="utf-8")
 required = [
     'cron: "*/15 * * * *"',
     "workflow_dispatch:",
+    "vars.TASK_INDEX_REFRESH_ENABLED == 'true'",
     "default: true",
     "TASK_INDEX_READ_APP_ID",
     "TASK_INDEX_READ_APP_PRIVATE_KEY",
