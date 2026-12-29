@@ -26,6 +26,8 @@ required = [
 missing = [item for item in required if item not in workflow]
 if missing:
     raise SystemExit("workflow_contract_missing:" + ",".join(missing))
+if any(line.strip().startswith("if:") and '"' in line for line in workflow.splitlines()):
+    raise SystemExit("github_actions_if_expression_must_use_single_quotes")
 if r"\${{" in workflow:
     raise SystemExit("github_actions_expression_was_escaped")
 if "${{ secrets.TASK_INDEX_READ_APP_ID }}" not in workflow or "${{ steps.read-token.outputs.token }}" not in workflow:
