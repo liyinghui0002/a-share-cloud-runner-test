@@ -53,15 +53,15 @@ jobs:
 
       - name: Require dedicated least-privilege GitHub Apps
         env:
-          READ_APP_ID: ${{ secrets.TASK_INDEX_READ_APP_CLIENT_ID }}
+          READ_APP_CLIENT_ID: ${{ secrets.TASK_INDEX_READ_APP_CLIENT_ID }}
           READ_APP_PRIVATE_KEY: ${{ secrets.TASK_INDEX_READ_APP_PRIVATE_KEY }}
-          WRITE_APP_ID: ${{ secrets.TASK_INDEX_WRITE_APP_CLIENT_ID }}
+          WRITE_APP_CLIENT_ID: ${{ secrets.TASK_INDEX_WRITE_APP_CLIENT_ID }}
           WRITE_APP_PRIVATE_KEY: ${{ secrets.TASK_INDEX_WRITE_APP_PRIVATE_KEY }}
         run: |
-          test -n "$READ_APP_ID" || { echo "::error::Missing TASK_INDEX_READ_APP_CLIENT_ID"; exit 1; }
+          test -n "$READ_APP_CLIENT_ID" || { echo "::error::Missing TASK_INDEX_READ_APP_CLIENT_ID"; exit 1; }
           test -n "$READ_APP_PRIVATE_KEY" || { echo "::error::Missing TASK_INDEX_READ_APP_PRIVATE_KEY"; exit 1; }
           if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.dry_run }}" = "false" ]; then
-            test -n "$WRITE_APP_ID" || { echo "::error::Missing TASK_INDEX_WRITE_APP_CLIENT_ID"; exit 1; }
+            test -n "$WRITE_APP_CLIENT_ID" || { echo "::error::Missing TASK_INDEX_WRITE_APP_CLIENT_ID"; exit 1; }
             test -n "$WRITE_APP_PRIVATE_KEY" || { echo "::error::Missing TASK_INDEX_WRITE_APP_PRIVATE_KEY"; exit 1; }
           fi
 
