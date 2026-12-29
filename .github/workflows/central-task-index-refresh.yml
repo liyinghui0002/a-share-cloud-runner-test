@@ -82,7 +82,7 @@ jobs:
         id: source
         env:
           SOURCE_REF: feat/xiaoyi-notification-receipts-20261230
-          EXPECTED_SHA: 38fe5a2211f1694704574e0755a0fd0eaf5bcfda
+          EXPECTED_SHA: f85bf0257bb9a4541dfc9f9286a2df68175f0e38
           GIT_SSH_COMMAND: ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
         run: |
           set -euo pipefail
