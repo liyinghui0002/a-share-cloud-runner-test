@@ -55,6 +55,6 @@ if "pull_request_target" in workflow:
     raise SystemExit("unsafe_pull_request_target_not_allowed")
 if "push --force" in workflow or "push -f" in workflow:
     raise SystemExit("force_push_not_allowed")
-if "TASK_INDEX_READ_APP_CLIENT_ID" not in doc or "OIDC workload federation" not in doc or "sanitized xiaoyi notification outbox receipts" not in doc or "inventory_complete=false" not in doc:
+if "TASK_INDEX_READ_APP_CLIENT_ID" not in doc or "OIDC workload federation" not in doc or "sanitized xiaoyi notification outbox receipt counts" not in doc or "inventory_complete=false" not in doc:
     raise SystemExit("documentation_contract_missing")
 print("central task-index public refresh contract: PASS")
