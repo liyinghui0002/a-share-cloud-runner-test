@@ -29,7 +29,8 @@ jobs:
           persist-credentials: false
 
       - name: Parse public refresh workflow YAML
-        run: ruby -e 'require "yaml"; YAML.load_file(".github/workflows/central-task-index-refresh.yml"); puts "public refresh workflow YAML: PASS"'
+        run: |
+          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/central-task-index-refresh.yml"); puts "public refresh workflow YAML: PASS"'
 
       - name: Validate central index public-runner workflow safety contract
         run: python scripts/validate_central_task_index_refresh.py
