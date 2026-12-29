@@ -29,9 +29,7 @@ Grant only:
 - Pull requests: read
 - Actions: read
 
-Add these encrypted repository secrets to `a-share-cloud-runner-test`:
-- `TASK_INDEX_READ_APP_CLIENT_ID`
-- `TASK_INDEX_READ_APP_PRIVATE_KEY`
+Add repository variable `TASK_INDEX_READ_APP_CLIENT_ID` to `a-share-cloud-runner-test`. Preferred authentication is GitHub App OIDC federation: create a workload-federation policy for this App that trusts only this repository, the protected `main` ref and `.github/workflows/central-task-index-refresh.yml`. If OIDC federation is unavailable, add `TASK_INDEX_READ_APP_PRIVATE_KEY` as an encrypted repository secret instead.
 
 ### Central-only writeback App
 
@@ -42,11 +40,9 @@ Grant only:
 
 Do not grant Issues, Pull requests, Actions, Administration, Workflows, Secrets or bypass permissions.
 
-Add these encrypted repository secrets to `a-share-cloud-runner-test`:
-- `TASK_INDEX_WRITE_APP_CLIENT_ID`
-- `TASK_INDEX_WRITE_APP_PRIVATE_KEY`
+Add repository variable `TASK_INDEX_WRITE_APP_CLIENT_ID` to `a-share-cloud-runner-test`. Preferred authentication is GitHub App OIDC federation with a policy trusting only this repository, protected `main` ref and this workflow. If OIDC federation is unavailable, add `TASK_INDEX_WRITE_APP_PRIVATE_KEY` as an encrypted repository secret instead.
 
-Also add repository variable `TASK_INDEX_REFRESH_ENABLED=true` only after both Apps are installed and all four secrets are verified. The refresh job is skipped unless this variable is exactly `true`; merging the workflow alone cannot start polling or writeback.
+Also add repository variable `TASK_INDEX_REFRESH_ENABLED=true` only after both Apps, their scoped installations and their OIDC policies or private-key fallbacks are verified. The refresh job is skipped unless this variable is exactly `true`; merging the workflow alone cannot start polling or writeback.
 
 Never paste either private key into chat or commit it to a repository. The workflow mints short-lived installation tokens and masks them as Actions secrets.
 
@@ -54,8 +50,8 @@ Never paste either private key into chat or commit it to a repository. The workf
 
 1. Merge the public-runner PR after reviewing its diff. This only adds a scheduled executor; it does not change A-share business schedules or notification behavior.
 2. Create/install the two Apps with the exact repository and permission scopes above.
-3. Add the four encrypted secrets to `a-share-cloud-runner-test` repository Settings → Secrets and variables → Actions.
-4. Add repository variable `TASK_INDEX_REFRESH_ENABLED=true` in Settings → Secrets and variables → Actions → Variables. Keep it unset until the Apps and secrets are ready.
+3. Add the two App Client ID repository variables in Settings → Secrets and variables → Actions → Variables. If using private-key fallback, add only the relevant private key(s) under Secrets.
+4. Add repository variable `TASK_INDEX_REFRESH_ENABLED=true` in Settings → Secrets and variables → Actions → Variables. Keep it unset until the Apps, installations and authentication path are ready.
 5. Open Actions → `central-task-index-public-refresh` → Run workflow. Select the feature branch while testing and set `central_ref` to `fix/central-task-index-multi-source-20261230`; keep `dry_run=true` first. Inspect the uploaded preview artifact.
 6. After preview and exact-HEAD tests pass, run manually with `dry_run=false` to test the writeback. The scheduled 15-minute run will then be the normal writer.
 
