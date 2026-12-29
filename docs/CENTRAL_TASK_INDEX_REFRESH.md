@@ -61,7 +61,7 @@ The workflow uses no `pull_request_target`, no force push, no branch-protection 
 ## Completeness and freshness
 
 - `github_inventory_complete=true` means every configured repository was scanned for Issues, PRs and Actions runs within the defined 30-day Actions window.
-- `inventory_complete=false` remains mandatory until Cloud Vault D1, host-local queues, other connected-app stores and Xiaoyi notification outbox delivery receipts are actually integrated.
+- `inventory_complete=false` remains mandatory until Cloud Vault D1, host-local queues, other connected-app stores and actual device-delivery confirmation are integrated; sanitized xiaoyi outbox receipt metadata is already covered separately.
 - A successful no-change scan persists a freshness heartbeat at most every 30 minutes, avoiding a commit every 15 minutes.
 - If a source scan, pagination, validation or writeback fails, no partial index is committed; the next scheduled run retries. GitHub Actions failure state is the current alert surface; a separate external push-alert sink is not configured by this change.
 
