@@ -5,6 +5,7 @@ doc = Path("docs/CENTRAL_TASK_INDEX_REFRESH.md").read_text(encoding="utf-8")
 
 required = [
     'cron: "*/15 * * * *"',
+    "group: central-task-index-public-refresh-${{ github.event_name }}",
     "workflow_dispatch:",
     "validate_exact_source:",
     "GPT_CLOUD_VAULT_DEPLOY_KEY",
