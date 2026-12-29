@@ -6,6 +6,10 @@ doc = Path("docs/CENTRAL_TASK_INDEX_REFRESH.md").read_text(encoding="utf-8")
 required = [
     'cron: "*/15 * * * *"',
     "workflow_dispatch:",
+    "validate_exact_source:",
+    "GPT_CLOUD_VAULT_DEPLOY_KEY",
+    "node governance/task-index.mjs",
+    "EXPECTED_SHA: 62ad575f37111ba3ce755d08e78536b6e9b801fe",
     "actions/create-github-app-token@v3",
     "client-id: ${{ vars.TASK_INDEX_READ_APP_CLIENT_ID }}",
     "client-id: ${{ vars.TASK_INDEX_WRITE_APP_CLIENT_ID }}",
